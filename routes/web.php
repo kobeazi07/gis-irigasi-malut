@@ -76,3 +76,7 @@ Route::get(
 Route::get('/survey', [DashboardController::class, 'indexsurvey'])->name('HalamanISurvey');
 Route::get('/tambahsurvey', [DashboardController::class, 'haltambahsurvey'])->name('HalamanTambahSurvey');
 Route::post('/storesurvey', [DashboardController::class, 'storesurvey'])->name('SimpanSurvey');
+
+
+Route::get('/shp', [DashboardController::class, 'indexshp'])->name('HalamanSHP');
+Route::get('/tambahshp', [DashboardController::class, 'haltambahshp'])->name('HalamanTambahSHP');

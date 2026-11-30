@@ -52,7 +52,8 @@
 
                 {{-- MANAJEMEN SHP --}}
                 <li>
-                    <a href="#" title="Manajemen SHP">
+                    <a href="{{ route('HalamanSHP') }}" class="{{ request()->routeIs('HalamanSHP') ? 'active' : '' }}"
+                        title="Dashboard">
 
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                             viewBox="0 0 16 16">

@@ -1,481 +1,260 @@
 @extends('dashboard.layouts.index')
 
-
 @section('konten')
-    <main class="main users chart-page" id="skip-target">
-        <div class="container">
-            <h2 class="main-title">Dashboard</h2>
-            <div class="row stat-cards">
-                <div class="col-md-6 col-xl-3">
-                    <article class="stat-cards-item">
-                        <div class="stat-cards-icon primary">
-                            <i data-feather="bar-chart-2" aria-hidden="true"></i>
-                        </div>
-                        <div class="stat-cards-info">
-                            <p class="stat-cards-info__num">1478 286</p>
-                            <p class="stat-cards-info__title">Total visits</p>
-                            <p class="stat-cards-info__progress">
-                                <span class="stat-cards-info__profit success">
-                                    <i data-feather="trending-up" aria-hidden="true"></i>4.07%
-                                </span>
-                                Last month
-                            </p>
-                        </div>
-                    </article>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <article class="stat-cards-item">
-                        <div class="stat-cards-icon warning">
-                            <i data-feather="file" aria-hidden="true"></i>
-                        </div>
-                        <div class="stat-cards-info">
-                            <p class="stat-cards-info__num">1478 286</p>
-                            <p class="stat-cards-info__title">Total visits</p>
-                            <p class="stat-cards-info__progress">
-                                <span class="stat-cards-info__profit success">
-                                    <i data-feather="trending-up" aria-hidden="true"></i>0.24%
-                                </span>
-                                Last month
-                            </p>
-                        </div>
-                    </article>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <article class="stat-cards-item">
-                        <div class="stat-cards-icon purple">
-                            <i data-feather="file" aria-hidden="true"></i>
-                        </div>
-                        <div class="stat-cards-info">
-                            <p class="stat-cards-info__num">1478 286</p>
-                            <p class="stat-cards-info__title">Total visits</p>
-                            <p class="stat-cards-info__progress">
-                                <span class="stat-cards-info__profit danger">
-                                    <i data-feather="trending-down" aria-hidden="true"></i>1.64%
-                                </span>
-                                Last month
-                            </p>
-                        </div>
-                    </article>
-                </div>
-                <div class="col-md-6 col-xl-3">
-                    <article class="stat-cards-item">
-                        <div class="stat-cards-icon success">
-                            <i data-feather="feather" aria-hidden="true"></i>
-                        </div>
-                        <div class="stat-cards-info">
-                            <p class="stat-cards-info__num">1478 286</p>
-                            <p class="stat-cards-info__title">Total visits</p>
-                            <p class="stat-cards-info__progress">
-                                <span class="stat-cards-info__profit warning">
-                                    <i data-feather="trending-up" aria-hidden="true"></i>0.00%
-                                </span>
-                                Last month
-                            </p>
-                        </div>
-                    </article>
+    <div class="container-fluid p-5">
+
+        {{-- HEADER --}}
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h4 class="fw-bold mb-1">Dashboard Data Irigasi</h4>
+                <p class="text-muted mb-0">
+                    Ringkasan kondisi dan pengelolaan daerah irigasi
+                </p>
+            </div>
+            <span class="badge bg-success">Data Statis</span>
+        </div>
+
+        {{-- RINGKASAN LUAS --}}
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Luas Baku</p>
+                        <h3 class="fw-bold text-primary">12.500</h3>
+                        <small class="text-muted">Hektare (Ha)</small>
+                    </div>
                 </div>
             </div>
-            <div class="row">
-                <div class="col-lg-9">
-                    <div class="chart">
-                        <canvas id="myChart" aria-label="Site statistics" role="img"></canvas>
-                    </div>
-                    <div class="users-table table-wrapper">
-                        <table class="posts-table">
-                            <thead>
-                                <tr class="users-table-info">
-                                    <th>
-                                        <label class="users-table__checkbox ms-20">
-                                            <input type="checkbox" class="check-all">Thumbnail
-                                        </label>
-                                    </th>
-                                    <th>Title</th>
-                                    <th>Author</th>
-                                    <th>Status</th>
-                                    <th>Date</th>
-                                    <th>Action</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td>
-                                        <label class="users-table__checkbox">
-                                            <input type="checkbox" class="check">
-                                            <div class="categories-table-img">
-                                                <picture>
-                                                    <source srcset="{{ asset('assets/dashboard/img/categories/01.webp') }}"
-                                                        type="image/webp">
-                                                    <img src="{{ asset('assets/dashboard/img/categories/01.jpg') }}"
-                                                        alt="category">
-                                                </picture>
-                                            </div>
-                                        </label>
-                                    </td>
-                                    <td>
-                                        Starting your traveling blog with Vasco
-                                    </td>
-                                    <td>
-                                        <div class="pages-table-img">
-                                            <picture>
-                                                <source
-                                                    srcset="{{ asset('assets/dashboard/img/avatar/avatar-face-04.webp') }}"
-                                                    type="image/webp"><img
-                                                    src="{{ asset('assets/dashboard/img/avatar/avatar-face-04.png') }}"
-                                                    alt="User Name">
-                                            </picture>
-                                            Jenny Wilson
-                                        </div>
-                                    </td>
-                                    <td><span class="badge-pending">Pending</span></td>
-                                    <td>17.04.2021</td>
-                                    <td>
-                                        <span class="p-relative">
-                                            <button class="dropdown-btn transparent-btn" type="button" title="More info">
-                                                <div class="sr-only">More info</div>
-                                                <i data-feather="more-horizontal" aria-hidden="true"></i>
-                                            </button>
-                                            <ul class="users-item-dropdown dropdown">
-                                                <li><a href="##">Edit</a></li>
-                                                <li><a href="##">Quick edit</a></li>
-                                                <li><a href="##">Trash</a></li>
-                                            </ul>
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <label class="users-table__checkbox">
-                                            <input type="checkbox" class="check">
-                                            <div class="categories-table-img">
-                                                <picture>
-                                                    <source srcset="{{ asset('assets/dashboard/img/categories/02.webp') }}"
-                                                        type="image/webp"><img
-                                                        src="{{ asset('assets/dashboard/img/categories/02.jpg') }}"
-                                                        alt="category">
-                                                </picture>
-                                            </div>
-                                        </label>
-                                    </td>
-                                    <td>
-                                        Start a blog to reach your creative peak
-                                    </td>
-                                    <td>
-                                        <div class="pages-table-img">
-                                            <picture>
-                                                <source
-                                                    srcset="{{ asset('assets/dashboard/img/avatar/avatar-face-03.webp') }}"
-                                                    type="image/webp"><img
-                                                    src="{{ asset('assets/dashboard/img/avatar/avatar-face-03.png') }}"
-                                                    alt="User Name">
-                                            </picture>
-                                            Annette Black
-                                        </div>
-                                    </td>
-                                    <td><span class="badge-pending">Pending</span></td>
-                                    <td>23.04.2021</td>
-                                    <td>
-                                        <span class="p-relative">
-                                            <button class="dropdown-btn transparent-btn" type="button"
-                                                title="More info">
-                                                <div class="sr-only">More info</div>
-                                                <i data-feather="more-horizontal" aria-hidden="true"></i>
-                                            </button>
-                                            <ul class="users-item-dropdown dropdown">
-                                                <li><a href="##">Edit</a></li>
-                                                <li><a href="##">Quick edit</a></li>
-                                                <li><a href="##">Trash</a></li>
-                                            </ul>
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <label class="users-table__checkbox">
-                                            <input type="checkbox" class="check">
-                                            <div class="categories-table-img">
-                                                <picture>
-                                                    <source srcset="{{ asset('assets/dashboard/img/categories/03.webp') }}"
-                                                        type="image/webp"><img
-                                                        src="{{ asset('assets/dashboard/img/categories/03.jpg') }}"
-                                                        alt="category">
-                                                </picture>
-                                            </div>
-                                        </label>
-                                    </td>
-                                    <td>
-                                        Helping a local business reinvent itself
-                                    </td>
-                                    <td>
-                                        <div class="pages-table-img">
-                                            <picture>
-                                                <source
-                                                    srcset="{{ asset('assets/dashboard/img/avatar/avatar-face-02.webp') }}"
-                                                    type="image/webp">
-                                                <img src="{{ asset('assets/dashboard/img/avatar/avatar-face-02.png') }}"
-                                                    alt="User Name">
-                                            </picture>
-                                            Kathryn Murphy
-                                        </div>
-                                    </td>
-                                    <td><span class="badge-active">Active</span></td>
-                                    <td>17.04.2021</td>
-                                    <td>
-                                        <span class="p-relative">
-                                            <button class="dropdown-btn transparent-btn" type="button"
-                                                title="More info">
-                                                <div class="sr-only">More info</div>
-                                                <i data-feather="more-horizontal" aria-hidden="true"></i>
-                                            </button>
-                                            <ul class="users-item-dropdown dropdown">
-                                                <li><a href="##">Edit</a></li>
-                                                <li><a href="##">Quick edit</a></li>
-                                                <li><a href="##">Trash</a></li>
-                                            </ul>
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <label class="users-table__checkbox">
-                                            <input type="checkbox" class="check">
-                                            <div class="categories-table-img">
-                                                <picture>
-                                                    <source
-                                                        srcset="{{ asset('assets/dashboard/img/categories/04.webp') }}"
-                                                        type="image/webp"><img
-                                                        src="{{ asset('assets/dashboard/img/categories/04.jpg') }}"
-                                                        alt="category">
-                                                </picture>
-                                            </div>
-                                        </label>
-                                    </td>
-                                    <td>
-                                        Caring is the new marketing
-                                    </td>
-                                    <td>
-                                        <div class="pages-table-img">
-                                            <picture>
-                                                <source
-                                                    srcset="{{ asset('assets/dashboard/img/avatar/avatar-face-05.webp') }}"
-                                                    type="image/webp">
-                                                <img src="{{ asset('assets/dashboard/img/avatar/avatar-face-05.png') }}"
-                                                    alt="User Name">
-                                            </picture>
-                                            Guy Hawkins
-                                        </div>
-                                    </td>
-                                    <td><span class="badge-active">Active</span></td>
-                                    <td>17.04.2021</td>
-                                    <td>
-                                        <span class="p-relative">
-                                            <button class="dropdown-btn transparent-btn" type="button"
-                                                title="More info">
-                                                <div class="sr-only">More info</div>
-                                                <i data-feather="more-horizontal" aria-hidden="true"></i>
-                                            </button>
-                                            <ul class="users-item-dropdown dropdown">
-                                                <li><a href="##">Edit</a></li>
-                                                <li><a href="##">Quick edit</a></li>
-                                                <li><a href="##">Trash</a></li>
-                                            </ul>
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <label class="users-table__checkbox">
-                                            <input type="checkbox" class="check">
-                                            <div class="categories-table-img">
-                                                <picture>
-                                                    <source
-                                                        srcset="{{ asset('assets/dashboard/img/categories/01.webp') }}"
-                                                        type="image/webp"><img
-                                                        src="{{ asset('assets/dashboard/img/categories/01.jpg') }}"
-                                                        alt="category">
-                                                </picture>
-                                            </div>
-                                        </label>
-                                    </td>
-                                    <td>
-                                        How to build a loyal community online and offline
-                                    </td>
-                                    <td>
-                                        <div class="pages-table-img">
-                                            <picture>
-                                                <source
-                                                    srcset="{{ asset('assets/dashboard/img/avatar/avatar-face-03.webp') }}"
-                                                    type="image/webp">
-                                                <img src="{{ asset('assets/dashboard/img/avatar/avatar-face-03.png') }}"
-                                                    alt="User Name">
-                                            </picture>
-                                            Robert Fox
-                                        </div>
-                                    </td>
-                                    <td><span class="badge-active">Active</span></td>
-                                    <td>17.04.2021</td>
-                                    <td>
-                                        <span class="p-relative">
-                                            <button class="dropdown-btn transparent-btn" type="button"
-                                                title="More info">
-                                                <div class="sr-only">More info</div>
-                                                <i data-feather="more-horizontal" aria-hidden="true"></i>
-                                            </button>
-                                            <ul class="users-item-dropdown dropdown">
-                                                <li><a href="##">Edit</a></li>
-                                                <li><a href="##">Quick edit</a></li>
-                                                <li><a href="##">Trash</a></li>
-                                            </ul>
-                                        </span>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td>
-                                        <label class="users-table__checkbox">
-                                            <input type="checkbox" class="check">
-                                            <div class="categories-table-img">
-                                                <picture>
-                                                    <source
-                                                        srcset="{{ asset('assets/dashboard/img/categories/03.webp') }}"
-                                                        type="image/webp">
-                                                    <img src="{{ asset('assets/dashboard/img/categories/03.jpg') }}"
-                                                        alt="category">
-                                                </picture>
-                                            </div>
-                                        </label>
-                                    </td>
-                                    <td>
-                                        How to build a loyal community online and offline
-                                    </td>
-                                    <td>
-                                        <div class="pages-table-img">
-                                            <picture>
-                                                <source
-                                                    srcset="{{ asset('assets/dashboard/img/avatar/avatar-face-03.webp') }}"
-                                                    type="image/webp">
-                                                <img src="{{ asset('assets/dashboard/img/avatar/avatar-face-03.png') }}"
-                                                    alt="User Name">
-                                            </picture>
-                                            Robert Fox
-                                        </div>
-                                    </td>
-                                    <td><span class="badge-active">Active</span></td>
-                                    <td>17.04.2021</td>
-                                    <td>
-                                        <span class="p-relative">
-                                            <button class="dropdown-btn transparent-btn" type="button"
-                                                title="More info">
-                                                <div class="sr-only">More info</div>
-                                                <i data-feather="more-horizontal" aria-hidden="true"></i>
-                                            </button>
-                                            <ul class="users-item-dropdown dropdown">
-                                                <li><a href="##">Edit</a></li>
-                                                <li><a href="##">Quick edit</a></li>
-                                                <li><a href="##">Trash</a></li>
-                                            </ul>
-                                        </span>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Luas Potensial</p>
+                        <h3 class="fw-bold text-success">10.250</h3>
+                        <small class="text-muted">Hektare (Ha)</small>
                     </div>
                 </div>
-                <div class="col-lg-3">
-                    <article class="customers-wrapper">
-                        <canvas id="customersChart" aria-label="Customers statistics" role="img"></canvas>
-                        <!--              <p class="customers__title">New Customers <span>+958</span></p>
-                      <p class="customers__date">28 Daily Avg.</p>
-                      <picture><source srcset="./img/svg/customers.svg" type="image/webp"><img src="./img/svg/customers.svg" alt=""></picture> -->
-                    </article>
-                    <article class="white-block">
-                        <div class="top-cat-title">
-                            <h3>Top categories</h3>
-                            <p>28 Categories, 1400 Posts</p>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Luas Fungsional</p>
+                        <h3 class="fw-bold text-warning">8.750</h3>
+                        <small class="text-muted">Hektare (Ha)</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-xl-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">Jumlah Daerah Irigasi</p>
+                        <h3 class="fw-bold text-info">35</h3>
+                        <small class="text-muted">Daerah Irigasi</small>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="row g-3 mb-4">
+
+            {{-- ASET --}}
+            <div class="col-xl-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="fw-bold mb-0">Jumlah Aset Irigasi</h6>
+                    </div>
+                    <div class="card-body">
+
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded">
+                                    <small class="text-muted">Bangunan</small>
+                                    <h3 class="fw-bold mb-1">245</h3>
+                                    <span class="badge bg-success">180 Baik</span>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="p-3 bg-light rounded">
+                                    <small class="text-muted">Saluran</small>
+                                    <h3 class="fw-bold mb-1">128</h3>
+                                    <span class="badge bg-warning text-dark">
+                                        32 Perlu Perbaikan
+                                    </span>
+                                </div>
+                            </div>
                         </div>
-                        <ul class="top-cat-list">
-                            <li>
-                                <a href="##">
-                                    <div class="top-cat-list__title">
-                                        Lifestyle <span>8.2k</span>
-                                    </div>
-                                    <div class="top-cat-list__subtitle">
-                                        Dailiy lifestyle articles <span class="purple">+472</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="##">
-                                    <div class="top-cat-list__title">
-                                        Tutorials <span>8.2k</span>
-                                    </div>
-                                    <div class="top-cat-list__subtitle">
-                                        Coding tutorials <span class="blue">+472</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="##">
-                                    <div class="top-cat-list__title">
-                                        Technology <span>8.2k</span>
-                                    </div>
-                                    <div class="top-cat-list__subtitle">
-                                        Dailiy technology articles <span class="danger">+472</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="##">
-                                    <div class="top-cat-list__title">
-                                        UX design <span>8.2k</span>
-                                    </div>
-                                    <div class="top-cat-list__subtitle">
-                                        UX design tips <span class="success">+472</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="##">
-                                    <div class="top-cat-list__title">
-                                        Interaction tips <span>8.2k</span>
-                                    </div>
-                                    <div class="top-cat-list__subtitle">
-                                        Interaction articles <span class="warning">+472</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="##">
-                                    <div class="top-cat-list__title">
-                                        App development <span>8.2k</span>
-                                    </div>
-                                    <div class="top-cat-list__subtitle">
-                                        Mobile development articles <span class="warning">+472</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="##">
-                                    <div class="top-cat-list__title">
-                                        Nature <span>8.2k</span>
-                                    </div>
-                                    <div class="top-cat-list__subtitle">
-                                        Wildlife animal articles <span class="warning">+472</span>
-                                    </div>
-                                </a>
-                            </li>
-                            <li>
-                                <a href="##">
-                                    <div class="top-cat-list__title">
-                                        Geography <span>8.2k</span>
-                                    </div>
-                                    <div class="top-cat-list__subtitle">
-                                        Geography articles <span class="primary">+472</span>
-                                    </div>
-                                </a>
-                            </li>
-                        </ul>
-                    </article>
+
+                        <hr>
+
+                        <h6 class="fw-semibold mb-3">Kondisi Aset</h6>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <small>Baik</small>
+                                <small>180</small>
+                            </div>
+                            <div class="progress" style="height: 9px">
+                                <div class="progress-bar bg-success" style="width: 73%"></div>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <small>Rusak Ringan</small>
+                                <small>45</small>
+                            </div>
+                            <div class="progress" style="height: 9px">
+                                <div class="progress-bar bg-warning" style="width: 18%"></div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <small>Rusak Berat</small>
+                                <small>20</small>
+                            </div>
+                            <div class="progress" style="height: 9px">
+                                <div class="progress-bar bg-danger" style="width: 9%"></div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            {{-- CAKUPAN DATA --}}
+            <div class="col-xl-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="fw-bold mb-0">Cakupan Data</h6>
+                    </div>
+                    <div class="card-body text-center">
+
+                        <div class="py-3">
+                            <h1 class="display-4 fw-bold text-success">85%</h1>
+                            <p class="text-muted">Kelengkapan Data Irigasi</p>
+                        </div>
+
+                        <div class="progress mb-3" style="height: 14px">
+                            <div class="progress-bar bg-success" style="width: 85%"></div>
+                        </div>
+
+                        <div class="row mt-4">
+                            <div class="col-4">
+                                <h5 class="fw-bold">35</h5>
+                                <small class="text-muted">Total DI</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 class="fw-bold text-success">30</h5>
+                                <small class="text-muted">Sudah Terdata</small>
+                            </div>
+                            <div class="col-4">
+                                <h5 class="fw-bold text-danger">5</h5>
+                                <small class="text-muted">Belum Terdata</small>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        {{-- STATUS P3A --}}
+        <div class="row g-3 mb-4">
+            <div class="col-12">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white py-3">
+                        <h6 class="fw-bold mb-0">Status P3A per Daerah Irigasi</h6>
+                    </div>
+
+                    <div class="card-body">
+                        <div class="row g-3">
+
+                            <div class="col-md-4">
+                                <div class="p-3 rounded bg-success bg-opacity-10">
+                                    <small class="text-muted">P3A Aktif</small>
+                                    <h3 class="fw-bold text-success mb-0">22 DI</h3>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="p-3 rounded bg-warning bg-opacity-10">
+                                    <small class="text-muted">P3A Tidak Aktif</small>
+                                    <h3 class="fw-bold text-warning mb-0">8 DI</h3>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="p-3 rounded bg-secondary bg-opacity-10">
+                                    <small class="text-muted">Belum Terdata</small>
+                                    <h3 class="fw-bold text-secondary mb-0">5 DI</h3>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
-    </main>
+
+        {{-- TABEL DAERAH IRIGASI --}}
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white py-3">
+                <h6 class="fw-bold mb-0">Ringkasan Data per Daerah Irigasi</h6>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>No</th>
+                                <th>Nama Daerah Irigasi</th>
+                                <th>Luas Fungsional</th>
+                                <th>Jumlah Aset</th>
+                                <th>Status P3A</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>1</td>
+                                <td>DI Sungai Raya</td>
+                                <td>2.500 Ha</td>
+                                <td>45</td>
+                                <td><span class="badge bg-success">Aktif</span></td>
+                            </tr>
+                            <tr>
+                                <td>2</td>
+                                <td>DI Anjongan</td>
+                                <td>1.750 Ha</td>
+                                <td>32</td>
+                                <td><span class="badge bg-success">Aktif</span></td>
+                            </tr>
+                            <tr>
+                                <td>3</td>
+                                <td>DI Mempawah</td>
+                                <td>1.250 Ha</td>
+                                <td>28</td>
+                                <td><span class="badge bg-warning text-dark">Tidak Aktif</span></td>
+                            </tr>
+                            <tr>
+                                <td>4</td>
+                                <td>DI Rasau Jaya</td>
+                                <td>950 Ha</td>
+                                <td>20</td>
+                                <td><span class="badge bg-secondary">Belum Terdata</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+    </div>
 @endsection

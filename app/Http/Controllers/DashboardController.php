@@ -599,4 +599,13 @@ class DashboardController extends Controller
                 );
         }
     }
+
+    public function indexshp()
+    {
+        return view('dashboard.pages.shp.index');
+    }
+    public function haltambahshp()
+    {
+        return view('dashboard.pages.shp.tambah');
+    }
 }
