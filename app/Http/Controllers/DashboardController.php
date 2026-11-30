@@ -258,14 +258,23 @@ class DashboardController extends Controller
     }
     private function getSharedArcGISAccessToken()
     {
-        $connection = ArcgisConnection::where(
+
+        $connection = ArcGISConnection::where(
             'username',
             'bioramagunanusantara'
-        )->first();
+        )->latest('id')->first();
+
+        logger()->info('DEBUG ARCGIS CONNECTION', [
+            'found' => (bool) $connection,
+            'id' => $connection?->id,
+            'username' => $connection?->username,
+            'has_access_token' => !empty($connection?->access_token),
+            'has_refresh_token' => !empty($connection?->refresh_token),
+            'expires_at' => $connection?->expires_at,
+        ]);
 
         if (!$connection) {
             logger()->error('Koneksi ArcGIS tidak ditemukan');
-
             return null;
         }
 

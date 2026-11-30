@@ -21,7 +21,7 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <p class="text-muted mb-1">Luas Baku</p>
-                        <h3 class="fw-bold text-primary">12.500</h3>
+                        <h3 class="fw-bold text-primary">0</h3>
                         <small class="text-muted">Hektare (Ha)</small>
                     </div>
                 </div>
@@ -31,7 +31,7 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <p class="text-muted mb-1">Luas Potensial</p>
-                        <h3 class="fw-bold text-success">10.250</h3>
+                        <h3 class="fw-bold text-success">0</h3>
                         <small class="text-muted">Hektare (Ha)</small>
                     </div>
                 </div>
@@ -41,7 +41,7 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <p class="text-muted mb-1">Luas Fungsional</p>
-                        <h3 class="fw-bold text-warning">8.750</h3>
+                        <h3 class="fw-bold text-warning">0</h3>
                         <small class="text-muted">Hektare (Ha)</small>
                     </div>
                 </div>
@@ -51,7 +51,7 @@
                 <div class="card border-0 shadow-sm">
                     <div class="card-body">
                         <p class="text-muted mb-1">Jumlah Daerah Irigasi</p>
-                        <h3 class="fw-bold text-info">35</h3>
+                        <h3 class="fw-bold text-info">0</h3>
                         <small class="text-muted">Daerah Irigasi</small>
                     </div>
                 </div>
@@ -73,17 +73,17 @@
                             <div class="col-6">
                                 <div class="p-3 bg-light rounded">
                                     <small class="text-muted">Bangunan</small>
-                                    <h3 class="fw-bold mb-1">245</h3>
-                                    <span class="badge bg-success">180 Baik</span>
+                                    <h3 class="fw-bold mb-1">0</h3>
+                                    <span class="badge bg-success">0 Baik</span>
                                 </div>
                             </div>
 
                             <div class="col-6">
                                 <div class="p-3 bg-light rounded">
                                     <small class="text-muted">Saluran</small>
-                                    <h3 class="fw-bold mb-1">128</h3>
+                                    <h3 class="fw-bold mb-1">0</h3>
                                     <span class="badge bg-warning text-dark">
-                                        32 Perlu Perbaikan
+                                        0 Perlu Perbaikan
                                     </span>
                                 </div>
                             </div>
@@ -96,7 +96,7 @@
                         <div class="mb-3">
                             <div class="d-flex justify-content-between mb-1">
                                 <small>Baik</small>
-                                <small>180</small>
+                                <small>0</small>
                             </div>
                             <div class="progress" style="height: 9px">
                                 <div class="progress-bar bg-success" style="width: 73%"></div>
@@ -136,7 +136,7 @@
                     <div class="card-body text-center">
 
                         <div class="py-3">
-                            <h1 class="display-4 fw-bold text-success">85%</h1>
+                            <h1 class="display-4 fw-bold text-success">0%</h1>
                             <p class="text-muted">Kelengkapan Data Irigasi</p>
                         </div>
 
@@ -146,15 +146,15 @@
 
                         <div class="row mt-4">
                             <div class="col-4">
-                                <h5 class="fw-bold">35</h5>
+                                <h5 class="fw-bold">0</h5>
                                 <small class="text-muted">Total DI</small>
                             </div>
                             <div class="col-4">
-                                <h5 class="fw-bold text-success">30</h5>
+                                <h5 class="fw-bold text-success">0</h5>
                                 <small class="text-muted">Sudah Terdata</small>
                             </div>
                             <div class="col-4">
-                                <h5 class="fw-bold text-danger">5</h5>
+                                <h5 class="fw-bold text-danger">0</h5>
                                 <small class="text-muted">Belum Terdata</small>
                             </div>
                         </div>
@@ -179,21 +179,21 @@
                             <div class="col-md-4">
                                 <div class="p-3 rounded bg-success bg-opacity-10">
                                     <small class="text-muted">P3A Aktif</small>
-                                    <h3 class="fw-bold text-success mb-0">22 DI</h3>
+                                    <h3 class="fw-bold text-success mb-0">0 DI</h3>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
                                 <div class="p-3 rounded bg-warning bg-opacity-10">
                                     <small class="text-muted">P3A Tidak Aktif</small>
-                                    <h3 class="fw-bold text-warning mb-0">8 DI</h3>
+                                    <h3 class="fw-bold text-warning mb-0">0 DI</h3>
                                 </div>
                             </div>
 
                             <div class="col-md-4">
                                 <div class="p-3 rounded bg-secondary bg-opacity-10">
                                     <small class="text-muted">Belum Terdata</small>
-                                    <h3 class="fw-bold text-secondary mb-0">5 DI</h3>
+                                    <h3 class="fw-bold text-secondary mb-0">0DI</h3>
                                 </div>
                             </div>
 
@@ -224,32 +224,12 @@
                         <tbody>
                             <tr>
                                 <td>1</td>
-                                <td>DI Sungai Raya</td>
-                                <td>2.500 Ha</td>
-                                <td>45</td>
-                                <td><span class="badge bg-success">Aktif</span></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td><span class="badge bg-success"></span></td>
                             </tr>
-                            <tr>
-                                <td>2</td>
-                                <td>DI Anjongan</td>
-                                <td>1.750 Ha</td>
-                                <td>32</td>
-                                <td><span class="badge bg-success">Aktif</span></td>
-                            </tr>
-                            <tr>
-                                <td>3</td>
-                                <td>DI Mempawah</td>
-                                <td>1.250 Ha</td>
-                                <td>28</td>
-                                <td><span class="badge bg-warning text-dark">Tidak Aktif</span></td>
-                            </tr>
-                            <tr>
-                                <td>4</td>
-                                <td>DI Rasau Jaya</td>
-                                <td>950 Ha</td>
-                                <td>20</td>
-                                <td><span class="badge bg-secondary">Belum Terdata</span></td>
-                            </tr>
+
                         </tbody>
                     </table>
                 </div>
