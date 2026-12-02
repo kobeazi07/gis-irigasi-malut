@@ -48,7 +48,8 @@
     }
 
     .static-button,
-    .static-button-icon {
+    .static-button-icon,
+    .static-button-text {
         @apply inline-flex items-center justify-center rounded-landing-button text-sm font-bold;
     }
 
@@ -80,7 +81,16 @@
         @apply size-11 shrink-0 cursor-pointer rounded-full;
     }
 
-    .static-button:disabled {
+    .static-button-text {
+        @apply min-h-11 gap-2 text-landing-accent;
+
+        &:not(:disabled) {
+            @apply hover:underline;
+        }
+    }
+
+    .static-button:disabled,
+    .static-button-text:disabled {
         @apply cursor-not-allowed opacity-65;
     }
 

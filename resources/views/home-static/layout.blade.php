@@ -56,6 +56,9 @@
         Lewati ke konten
     </a>
 
+    @hasSection('standalone')
+        @yield('standalone')
+    @else
     @php
         $reportLinks = [
             'landing.pelaporan-kerusakan-static' => 'Pelaporan Kerusakan',
@@ -92,6 +95,7 @@
 
             <div class="flex shrink-0 items-center gap-2">
                 @include('home-static.partials.theme-toggle')
+                <a href="{{ route('landing.login-static') }}" class="static-button static-button-primary hidden md:inline-flex">Masuk</a>
                 <details class="group md:hidden">
                     <summary class="static-button-icon static-button-outline list-none">
                         <span class="sr-only">Menu navigasi</span>
@@ -107,6 +111,7 @@
                             <a class="static-nav-link px-3" href="{{ route($name) }}" @if (request()->routeIs($name)) aria-current="page" @endif>{{ $label }}</a>
                         @endforeach
                         <a class="static-nav-link px-3" href="{{ route('landing.home-static') }}#tentang">Tentang</a>
+                        <a class="static-nav-link px-3" href="{{ route('landing.login-static') }}">Masuk</a>
                     </nav>
                 </details>
             </div>
@@ -120,5 +125,6 @@
     <footer class="border-t border-landing-divider">
         <p class="static-shell py-6 text-center text-sm text-landing-muted">© 2026 BAPPEDA Provinsi Maluku Utara</p>
     </footer>
+    @endif
 </body>
 </html>

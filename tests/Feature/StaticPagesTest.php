@@ -28,6 +28,7 @@ class StaticPagesTest extends TestCase
             'home' => ['/home-static', 'home-static.index'],
             'damage report' => ['/pelaporan-kerusakan-static', 'home-static.pelaporan-kerusakan'],
             'report response' => ['/respons-pelaporan-static', 'home-static.respons-pelaporan'],
+            'login' => ['/login-static', 'home-static.login'],
         ];
     }
 

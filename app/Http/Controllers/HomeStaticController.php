@@ -20,4 +20,9 @@ class HomeStaticController extends Controller
     {
         return view('home-static.respons-pelaporan');
     }
+
+    public function login(): View
+    {
+        return view('home-static.login');
+    }
 }

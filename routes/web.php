@@ -11,6 +11,7 @@ Route::name('landing.')->withoutMiddleware('web')->controller(HomeStaticControll
     Route::get('/home-static', 'home')->name('home-static');
     Route::get('/pelaporan-kerusakan-static', 'damageReport')->name('pelaporan-kerusakan-static');
     Route::get('/respons-pelaporan-static', 'reportResponse')->name('respons-pelaporan-static');
+    Route::get('/login-static', 'login')->name('login-static');
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('HalamanDashboard');
