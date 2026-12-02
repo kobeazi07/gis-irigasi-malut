@@ -3,8 +3,16 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\HomeStaticController;
 
 Route::get('/', [HomeController::class, 'index'])->name('HalamanHome');
+
+Route::name('landing.')->withoutMiddleware('web')->controller(HomeStaticController::class)->group(function (): void {
+    Route::get('/home-static', 'home')->name('home-static');
+    Route::get('/pelaporan-kerusakan-static', 'damageReport')->name('pelaporan-kerusakan-static');
+    Route::get('/respons-pelaporan-static', 'reportResponse')->name('respons-pelaporan-static');
+});
+
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('HalamanDashboard');
 Route::get('/dashboard/map', [DashboardController::class, 'map'])->name('HalamanMap');
 Route::get('/arcgis/login', [DashboardController::class, 'login']);

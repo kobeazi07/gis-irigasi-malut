@@ -1,0 +1,94 @@
+@import "tailwindcss" source(none);
+@import "./landing-tokens.css";
+@source "../views/home-static";
+
+@layer base {
+    :root {
+        color-scheme: light;
+    }
+
+    :focus-visible {
+        @apply outline-2 outline-offset-4 outline-landing-accent;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+}
+
+@layer components {
+    .static-shell {
+        @apply mx-auto max-w-landing-content;
+        width: calc(100% - 2 * var(--spacing-landing-gutter-mobile));
+    }
+
+    .static-form-shell {
+        @apply mx-auto max-w-[60rem];
+        width: calc(100% - 2 * var(--spacing-landing-gutter-mobile));
+    }
+
+    .static-nav-link {
+        @apply flex min-h-11 items-center gap-2 font-semibold text-landing-muted hover:text-landing-accent;
+    }
+
+    .static-nav-link[aria-current="page"] {
+        @apply text-landing-accent underline decoration-2 underline-offset-8;
+    }
+
+    .static-button,
+    .static-button-icon {
+        @apply inline-flex items-center justify-center rounded-landing-button text-sm font-bold;
+    }
+
+    .static-button {
+        @apply min-h-12 gap-3 px-5 py-2.5;
+    }
+
+    .static-button-primary {
+        @apply bg-landing-primary text-landing-on-primary;
+
+        &:is(a, button:enabled) {
+            @apply hover:bg-landing-primary/90;
+        }
+    }
+
+    .static-button-outline {
+        @apply border border-landing-control-border text-landing-accent;
+
+        &:not(:disabled) {
+            @apply hover:bg-landing-selected;
+        }
+    }
+
+    .static-button-inverse {
+        @apply bg-landing-cta-heading text-landing-cta hover:bg-landing-cta-text;
+    }
+
+    .static-button-icon {
+        @apply size-11 shrink-0 cursor-pointer rounded-full;
+    }
+
+    .static-button:disabled {
+        @apply cursor-not-allowed opacity-65;
+    }
+
+    .static-panel {
+        @apply min-w-0 rounded-landing-card border border-landing-divider bg-landing-panel p-4 md:p-7;
+    }
+
+    .static-field {
+        @apply grid min-w-0 gap-2 text-sm font-semibold;
+    }
+
+    .static-field-control {
+        @apply min-h-11 w-full rounded-lg border border-landing-input-border bg-landing-input px-3 py-2.5 font-normal text-landing-text placeholder:text-landing-muted;
+    }
+
+    .static-report-steps::before {
+        @apply absolute inset-y-24 left-3 w-0.5 bg-landing-step-track content-[''] lg:left-1/2;
+    }
+
+    .static-report-marker {
+        @apply absolute top-1/2 left-3 grid size-6 -translate-1/2 place-items-center rounded-full border border-landing-step-track bg-landing-page text-[0.8125rem] font-bold text-landing-accent lg:left-1/2;
+    }
+}
