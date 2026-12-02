@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="id" data-landing-theme="light">
+<html lang="id" data-landing-theme="light" class="scroll-pt-[4.5625rem] lg:scroll-pt-[5.3125rem]">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,6 +47,22 @@
                 });
             };
         })();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const mobileMenu = document.getElementById('landing-mobile-menu');
+            mobileMenu?.addEventListener('click', (event) => {
+                if (event.target.closest('a[href]')) {
+                    event.currentTarget.open = false;
+                }
+            });
+            mobileMenu?.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && mobileMenu.open) {
+                    event.preventDefault();
+                    mobileMenu.open = false;
+                    mobileMenu.querySelector('summary').focus();
+                }
+            });
+        }, { once: true });
     </script>
     @vite('resources/css/home-static.css')
     @fonts(['webgis-body', 'webgis-display'])
@@ -66,7 +82,7 @@
         ];
     @endphp
 
-    <header class="border-b border-landing-divider">
+    <header class="sticky top-0 z-20 border-b border-landing-divider bg-landing-page/80 backdrop-blur-md">
         <div class="static-shell relative flex min-h-[4.5rem] items-center justify-between gap-3 md:gap-4 lg:min-h-[5.25rem] lg:gap-6">
             <a href="{{ route('landing.home-static') }}" class="flex min-h-11 min-w-0 items-center gap-2 text-landing-identity sm:gap-3">
                 <img src="{{ asset('assets/landing/logo-malut.webp') }}" alt="Lambang Maluku Utara" width="36" height="42" class="w-8 shrink-0 lg:w-9">
@@ -93,29 +109,38 @@
                 <a class="static-nav-link" href="{{ route('landing.home-static') }}#tentang">Tentang</a>
             </nav>
 
-            <div class="flex shrink-0 items-center gap-2">
+            <div class="flex shrink-0 items-center gap-2 pr-[3.25rem] md:pr-0">
                 @include('home-static.partials.theme-toggle')
                 <a href="{{ route('landing.login-static') }}" class="static-button static-button-primary hidden md:inline-flex">Masuk</a>
-                <details class="group md:hidden">
-                    <summary class="static-button-icon static-button-outline list-none">
-                        <span class="sr-only">Menu navigasi</span>
-                        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
-                            class="size-[1.125rem]">
-                            <path d="M3 6h18M3 12h18M3 18h18"/>
-                        </svg>
-                    </summary>
-                    <nav aria-label="Navigasi mobile" class="absolute inset-x-0 top-full z-10 grid rounded-b-landing-card border border-landing-divider bg-landing-panel p-3">
-                        <a class="static-nav-link px-3" href="{{ route('landing.home-static') }}" @if (request()->routeIs('landing.home-static')) aria-current="page" @endif>Home</a>
-                        <a class="static-nav-link px-3">Peta Interaktif</a>
-                        @foreach ($reportLinks as $name => $label)
-                            <a class="static-nav-link px-3" href="{{ route($name) }}" @if (request()->routeIs($name)) aria-current="page" @endif>{{ $label }}</a>
-                        @endforeach
-                        <a class="static-nav-link px-3" href="{{ route('landing.home-static') }}#tentang">Tentang</a>
-                        <a class="static-nav-link px-3" href="{{ route('landing.login-static') }}">Masuk</a>
-                    </nav>
-                </details>
             </div>
         </div>
+
+        <details id="landing-mobile-menu" class="group md:hidden">
+            <summary class="static-button-icon static-button-outline absolute top-3.5 right-[var(--spacing-landing-gutter-mobile)] list-none">
+                <span class="sr-only group-open:hidden">Buka menu navigasi</span>
+                <span class="sr-only hidden group-open:inline">Tutup menu navigasi</span>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    class="size-[1.125rem] group-open:hidden">
+                    <path d="M3 6h18M3 12h18M3 18h18"/>
+                </svg>
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"
+                    class="hidden size-[1.125rem] group-open:block">
+                    <path d="m6 6 12 12M18 6 6 18"/>
+                </svg>
+            </summary>
+
+            <nav aria-label="Navigasi mobile" class="max-h-[calc(100dvh-4.5625rem)] overflow-y-auto overscroll-y-contain border-t border-landing-divider">
+                <div class="static-shell grid py-2">
+                    <a class="static-nav-link" href="{{ route('landing.home-static') }}" @if (request()->routeIs('landing.home-static')) aria-current="page" @endif>Home</a>
+                    <a class="static-nav-link">Peta Interaktif</a>
+                    @foreach ($reportLinks as $name => $label)
+                        <a class="static-nav-link" href="{{ route($name) }}" @if (request()->routeIs($name)) aria-current="page" @endif>{{ $label }}</a>
+                    @endforeach
+                    <a class="static-nav-link" href="{{ route('landing.home-static') }}#tentang">Tentang</a>
+                    <a class="static-nav-link" href="{{ route('landing.login-static') }}">Masuk</a>
+                </div>
+            </nav>
+        </details>
     </header>
 
     <main id="konten-utama" tabindex="-1" class="grow">
