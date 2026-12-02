@@ -7,6 +7,10 @@
         color-scheme: light;
     }
 
+    :root[data-landing-theme="dark"] {
+        color-scheme: dark;
+    }
+
     :focus-visible {
         @apply outline-2 outline-offset-4 outline-landing-accent;
     }
@@ -33,6 +37,14 @@
 
     .static-nav-link[aria-current="page"] {
         @apply text-landing-accent underline decoration-2 underline-offset-8;
+    }
+
+    .static-theme-icon {
+        @apply relative size-[1.125rem] overflow-hidden rounded-full border-[1.5px] border-current;
+    }
+
+    .static-theme-icon::before {
+        @apply absolute inset-y-0 left-0 w-1/2 bg-current content-[''];
     }
 
     .static-button,

@@ -1,11 +1,53 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-landing-theme="light">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="@yield('description', 'WebGIS Daerah Irigasi Provinsi Maluku Utara.')">
     <title>@yield('title') · WebGIS Irigasi Maluku Utara</title>
     <link rel="icon" href="{{ asset('assets/landing/logo-malut.webp') }}" type="image/webp">
+    <script>
+        const mountLandingThemeToggle = (() => {
+            const root = document.documentElement;
+            const themeKey = 'webgis-landing-theme';
+
+            const readTheme = () => {
+                try {
+                    return window.localStorage.getItem(themeKey) === 'dark' ? 'dark' : 'light';
+                } catch {
+                    return root.dataset.landingTheme;
+                }
+            };
+
+            root.dataset.landingTheme = readTheme();
+
+            return (toggle) => {
+                const applyTheme = (theme) => {
+                    root.dataset.landingTheme = theme;
+                    toggle.setAttribute('aria-pressed', String(theme === 'dark'));
+                };
+
+                applyTheme(root.dataset.landingTheme);
+                toggle.disabled = false;
+                window.addEventListener('pageshow', (event) => {
+                    if (event.persisted) {
+                        applyTheme(readTheme());
+                    }
+                });
+
+                toggle.addEventListener('click', () => {
+                    const theme = root.dataset.landingTheme === 'dark' ? 'light' : 'dark';
+                    applyTheme(theme);
+
+                    try {
+                        window.localStorage.setItem(themeKey, theme);
+                    } catch {
+                        // Keep the selected theme for this page even without storage.
+                    }
+                });
+            };
+        })();
+    </script>
     @vite('resources/css/home-static.css')
     @fonts(['webgis-body', 'webgis-display'])
 </head>
@@ -49,6 +91,7 @@
             </nav>
 
             <div class="flex shrink-0 items-center gap-2">
+                @include('home-static.partials.theme-toggle')
                 <details class="group md:hidden">
                     <summary class="static-button-icon static-button-outline list-none">
                         <span class="sr-only">Menu navigasi</span>
