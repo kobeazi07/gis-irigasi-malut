@@ -1,0 +1,135 @@
+/* FigCraft · GIS Landing Page · Tema WebGIS */
+:root {
+    --landing-accent: #075d4c;
+    --landing-primary: #075d4c;
+    --landing-on-primary: #ffffff;
+
+    --landing-input-border: #cbdbd0;
+    --landing-control-border: #9ab6a7;
+    --landing-divider: #d4e2d9;
+    --landing-section-divider: #b6cec0;
+    --landing-legend-divider: #b7cfc2;
+
+    --landing-cta: #123f35;
+    --landing-section: #ebf3eb;
+    --landing-page: #fafcf8;
+    --landing-input: #fafcf8;
+    --landing-panel: #ffffff;
+    --landing-selected: #f2f7f1;
+
+    --landing-irrigation-area: #b6d0ae;
+    --landing-irrigation-structure: #ad6434;
+    --landing-irrigation-outline: #5a856a;
+    --landing-irrigation-channel: #168686;
+
+    --landing-step-track: #87aa98;
+    --landing-follow-up-track: #adc9b8;
+    --landing-warning-surface: #fff2ec;
+    --landing-warning-text: #8c3a2c;
+
+    --landing-identity: #123f35;
+    --landing-cta-heading: #ffffff;
+    --landing-cta-text: #dcebe4;
+    --landing-muted: #405b53;
+    --landing-text: #122b26;
+}
+
+[data-landing-theme="dark"] {
+    --landing-accent: #86dabb;
+    --landing-primary: #86dabb;
+    --landing-on-primary: #10281f;
+
+    --landing-input-border: #69877c;
+    --landing-control-border: #77978a;
+    --landing-divider: #354d43;
+    --landing-section-divider: #49665a;
+    --landing-legend-divider: #48665a;
+
+    --landing-cta: #204539;
+    --landing-section: #172923;
+    --landing-page: #101b19;
+    --landing-input: #15241f;
+    --landing-panel: #1b2c27;
+    --landing-selected: #22352e;
+
+    --landing-irrigation-area: #9cc697;
+    --landing-irrigation-structure: #e1a16d;
+    --landing-irrigation-outline: #80ac8d;
+    --landing-irrigation-channel: #57bcbf;
+
+    --landing-step-track: #77978a;
+    --landing-follow-up-track: #52776a;
+    --landing-warning-surface: #3a2724;
+    --landing-warning-text: #ffc6b5;
+
+    --landing-identity: #c8e9d9;
+    --landing-cta-heading: #f0f8f3;
+    --landing-cta-text: #c2d8cc;
+    --landing-muted: #b6cbc1;
+    --landing-text: #ebf4ee;
+}
+
+@theme inline {
+    --color-landing-accent: var(--landing-accent);
+    --color-landing-primary: var(--landing-primary);
+    --color-landing-on-primary: var(--landing-on-primary);
+
+    --color-landing-input-border: var(--landing-input-border);
+    --color-landing-control-border: var(--landing-control-border);
+    --color-landing-divider: var(--landing-divider);
+    --color-landing-section-divider: var(--landing-section-divider);
+    --color-landing-legend-divider: var(--landing-legend-divider);
+
+    --color-landing-cta: var(--landing-cta);
+    --color-landing-section: var(--landing-section);
+    --color-landing-page: var(--landing-page);
+    --color-landing-input: var(--landing-input);
+    --color-landing-panel: var(--landing-panel);
+    --color-landing-selected: var(--landing-selected);
+
+    --color-landing-irrigation-area: var(--landing-irrigation-area);
+    --color-landing-irrigation-structure: var(--landing-irrigation-structure);
+    --color-landing-irrigation-outline: var(--landing-irrigation-outline);
+    --color-landing-irrigation-channel: var(--landing-irrigation-channel);
+
+    --color-landing-step-track: var(--landing-step-track);
+    --color-landing-follow-up-track: var(--landing-follow-up-track);
+    --color-landing-warning-surface: var(--landing-warning-surface);
+    --color-landing-warning-text: var(--landing-warning-text);
+
+    --color-landing-identity: var(--landing-identity);
+    --color-landing-cta-heading: var(--landing-cta-heading);
+    --color-landing-cta-text: var(--landing-cta-text);
+    --color-landing-muted: var(--landing-muted);
+    --color-landing-text: var(--landing-text);
+}
+
+@theme {
+    --font-landing-body: "Google Sans Flex", ui-sans-serif, system-ui, sans-serif;
+    --font-landing-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+
+    --text-landing-hero-mobile: 2.9375rem;
+    --text-landing-hero-mobile--line-height: 3rem;
+    --text-landing-hero: 4.875rem;
+    --text-landing-hero--line-height: 4.9375rem;
+    --text-landing-heading-mobile: 2.125rem;
+    --text-landing-heading-mobile--line-height: 2.3125rem;
+    --text-landing-heading: 3.375rem;
+    --text-landing-heading--line-height: 3.5rem;
+    --text-landing-copy: 1.0625rem;
+    --text-landing-copy--line-height: 1.625rem;
+    --text-landing-lead: 1.3125rem;
+    --text-landing-lead--line-height: 1.875rem;
+    --tracking-landing-display: -0.03em;
+
+    --spacing-landing-gutter-mobile: 1.5rem;
+    --spacing-landing-gutter: 5.75rem;
+    --spacing-landing-section-mobile: 2.75rem;
+    --spacing-landing-section: 4.5rem;
+    --container-landing-content: 78.5rem;
+
+    --radius-landing-icon: 0.5rem;
+    --radius-landing-card: 0.875rem;
+    --radius-landing-map: 1rem;
+    --radius-landing-button: 1.5rem;
+}
