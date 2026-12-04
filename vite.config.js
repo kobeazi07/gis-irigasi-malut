@@ -6,7 +6,15 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/css/home-static.css'],
+            input: [
+                'resources/css/app.css',
+                'resources/js/app.js',
+                'resources/css/home-static.css',
+                'resources/css/dasher.css',
+                'resources/css/dashboard-static.css',
+                'resources/js/dasher.js',
+                'resources/js/dashboard-static.js',
+            ],
             refresh: true,
             fonts: [
                 bunny('Instrument Sans', {
@@ -27,6 +35,9 @@ export default defineConfig({
         }),
         tailwindcss(),
     ],
+    build: {
+        license: true,
+    },
     server: {
         watch: {
             ignored: ['**/storage/framework/views/**'],

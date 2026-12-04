@@ -1,0 +1,115 @@
+/* FigCraft · Dasher UI · Light and Dark */
+[data-dasher-theme] {
+    color-scheme: light;
+
+    --dasher-canvas: var(--dasher-kit-color-body-bg);
+    --dasher-panel: var(--dasher-kit-color-white);
+    --dasher-subtle: var(--dasher-kit-color-secondary-bg);
+    --dasher-table-head: var(--dasher-kit-color-tertiary-bg);
+    --dasher-heading: var(--dasher-kit-color-heading-color);
+    --dasher-body: var(--dasher-kit-color-body-color);
+    --dasher-muted: rgb(28 37 46 / 75%);
+    --dasher-border: var(--dasher-kit-color-border-color);
+    --dasher-track: var(--dasher-kit-color-gray-300);
+
+    --dasher-primary: var(--dasher-kit-color-primary);
+    --dasher-on-primary: #141a21;
+    --dasher-primary-text: var(--dasher-kit-color-primary-text-emphasis);
+    --dasher-primary-subtle: var(--dasher-kit-color-primary-bg-subtle);
+    --dasher-focus: var(--dasher-kit-color-focus-ring-color);
+
+    --dasher-secondary-text: var(--dasher-kit-color-secondary-text-emphasis);
+    --dasher-secondary-subtle: var(--dasher-kit-color-secondary-bg-subtle);
+    --dasher-success: var(--dasher-kit-color-success);
+    --dasher-success-text: #065f49;
+    --dasher-success-subtle: var(--dasher-kit-color-success-bg-subtle);
+    --dasher-info: var(--dasher-kit-color-info);
+    --dasher-info-text: var(--dasher-kit-color-info-text-emphasis);
+    --dasher-info-subtle: var(--dasher-kit-color-info-bg-subtle);
+    --dasher-warning: var(--dasher-kit-color-warning);
+    --dasher-warning-text: #7a4100;
+    --dasher-warning-subtle: var(--dasher-kit-color-warning-bg-subtle);
+    --dasher-danger: var(--dasher-kit-color-danger);
+    --dasher-danger-text: var(--dasher-kit-color-danger-text-emphasis);
+    --dasher-danger-subtle: var(--dasher-kit-color-danger-bg-subtle);
+
+    --dasher-metric-orders-icon: #fff5cc;
+    --dasher-metric-orders-background: #7a4100;
+    --dasher-metric-revenue-icon: #d3fcd2;
+    --dasher-metric-revenue-background: #065f49;
+    --dasher-metric-conversion-icon: #cafdf5;
+    --dasher-metric-conversion-background: #003768;
+    --dasher-card-shadow: var(--dasher-kit-shadow-xl);
+}
+
+[data-dasher-theme="dark"] {
+    color-scheme: dark;
+
+    --dasher-muted: rgb(196 205 213 / 75%);
+
+    --dasher-success-text: #7adc9e;
+    --dasher-warning-text: #ffcd66;
+
+}
+
+@theme inline {
+    --color-canvas: var(--dasher-canvas);
+    --color-panel: var(--dasher-panel);
+    --color-subtle: var(--dasher-subtle);
+    --color-table-head: var(--dasher-table-head);
+    --color-heading: var(--dasher-heading);
+    --color-body: var(--dasher-body);
+    --color-muted: var(--dasher-muted);
+    --color-divider: var(--dasher-border);
+    --color-track: var(--dasher-track);
+    --color-primary: var(--dasher-primary);
+    --color-on-primary: var(--dasher-on-primary);
+    --color-primary-text: var(--dasher-primary-text);
+    --color-primary-subtle: var(--dasher-primary-subtle);
+    --color-focus: var(--dasher-focus);
+    --color-secondary-text: var(--dasher-secondary-text);
+    --color-secondary-subtle: var(--dasher-secondary-subtle);
+    --color-success: var(--dasher-success);
+    --color-success-text: var(--dasher-success-text);
+    --color-success-subtle: var(--dasher-success-subtle);
+    --color-info: var(--dasher-info);
+    --color-info-text: var(--dasher-info-text);
+    --color-info-subtle: var(--dasher-info-subtle);
+    --color-warning: var(--dasher-warning);
+    --color-warning-text: var(--dasher-warning-text);
+    --color-warning-subtle: var(--dasher-warning-subtle);
+    --color-danger: var(--dasher-danger);
+    --color-danger-text: var(--dasher-danger-text);
+    --color-danger-subtle: var(--dasher-danger-subtle);
+    --color-metric-orders-icon: var(--dasher-metric-orders-icon);
+    --color-metric-orders-background: var(--dasher-metric-orders-background);
+    --color-metric-revenue-icon: var(--dasher-metric-revenue-icon);
+    --color-metric-revenue-background: var(--dasher-metric-revenue-background);
+    --color-metric-conversion-icon: var(--dasher-metric-conversion-icon);
+    --color-metric-conversion-background: var(--dasher-metric-conversion-background);
+    --shadow-dasher-card: var(--dasher-card-shadow);
+}
+
+@theme {
+    --font-dashboard: "Public Sans", ui-sans-serif, system-ui, sans-serif;
+
+    --text-dashboard-title: 1.75rem;
+    --text-dashboard-title--line-height: 1.25;
+    --text-dashboard-metric: 1.53125rem;
+    --text-dashboard-metric--line-height: 1;
+    --text-dashboard-label: 0.875rem;
+    --text-dashboard-label--line-height: 1.375rem;
+    --text-dashboard-small: 0.75rem;
+    --text-dashboard-small--line-height: 1rem;
+
+    --spacing-dashboard-topbar: 4rem;
+    --spacing-dashboard-sidebar: 15.5rem;
+
+    --radius-badge: 0.25rem;
+    --radius-control: 0.5rem;
+    --radius-section: 0.75rem;
+    --radius-dasher-card: 1rem;
+
+    --breakpoint-md: 48rem;
+    --breakpoint-xl: 75rem;
+}
