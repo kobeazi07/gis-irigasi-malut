@@ -12,6 +12,7 @@
         'resources/js/dasher.js',
         'resources/js/dashboard-static.js',
     ])
+    @stack('page-assets')
 </head>
 <body class="dasher:bg-canvas dasher:font-dashboard dasher:text-body dasher:antialiased">
     <a href="#konten-dashboard" class="dasher:sr-only dasher:focus:not-sr-only dasher:focus:fixed dasher:focus:top-2 dasher:focus:left-2 dasher:focus:z-30 dasher:focus:rounded-control dasher:focus:bg-panel dasher:focus:px-4 dasher:focus:py-2">

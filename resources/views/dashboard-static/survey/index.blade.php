@@ -1,0 +1,110 @@
+@extends('dashboard-static.layout')
+
+@section('title', 'Data Survei Saluran')
+
+@push('page-assets')
+    @vite(['resources/css/dashboard-survey-static.css', 'resources/js/dashboard-survey-static.js'])
+@endpush
+
+@section('content')
+    <div class="dasher:grid dasher:gap-5" data-survey-index>
+        <x-dasher.breadcrumb :items="[['label' => 'Survei']]" />
+
+        <header class="dasher:flex dasher:flex-wrap dasher:items-center dasher:justify-between dasher:gap-4">
+            <div>
+                <h1 class="dasher:text-dashboard-title dasher:font-bold dasher:text-heading dasher:md:text-[2rem]/[1.35]">Data Survei Saluran</h1>
+                <p class="dasher:mt-1 dasher:text-dashboard-label dasher:text-muted">Daftar hasil survei kondisi bangunan irigasi.</p>
+            </div>
+            <x-dasher.button variant="primary" :href="route('dashboard-static.survey.create')">
+                <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                    <path d="M8 3v10M3 8h10" />
+                </svg>
+                Tambah survei
+            </x-dasher.button>
+        </header>
+
+        <x-dasher.table caption="Data Survei Bangunan" variant="survey" table-id="survey-building-table" class="survey-table" data-survey-table>
+            <x-slot:header-meta>
+                <x-dasher.badge class="dasher:shrink-0">Data contoh</x-dasher.badge>
+            </x-slot:header-meta>
+            <x-slot:controls>
+                <div class="survey-table-toolbar">
+                    <div class="dasher:flex dasher:items-center dasher:gap-1.5 dasher:text-dashboard-small dasher:text-muted">
+                        <label for="survey-page-length">Tampilkan<span class="dasher:sr-only"> entri</span></label>
+                        <x-dasher.select id="survey-page-length" class="dasher:h-11!" aria-controls="survey-building-table" data-survey-page-length>
+                            @foreach ([5, 10, 25, 50, 100] as $length)
+                                <option value="{{ $length }}" @selected($length === 10)>{{ $length }}</option>
+                            @endforeach
+                        </x-dasher.select>
+                        <span aria-hidden="true">entri</span>
+                    </div>
+                    <div class="survey-table-search">
+                        <label for="survey-search" class="dasher:sr-only">Cari survei</label>
+                        <x-dasher.text-input id="survey-search" type="search" class="dasher:h-11!" placeholder="Cari survei..." aria-controls="survey-building-table" data-survey-search />
+                    </div>
+                </div>
+            </x-slot:controls>
+            <x-slot:head>
+                <tr>
+                    <th scope="col" data-survey-desktop>No</th>
+                    <th scope="col" data-survey-desktop>Object ID</th>
+                    <th scope="col" data-survey-desktop>Jenis Bangunan</th>
+                    <th scope="col" aria-label="Tipe Bangunan"><span data-survey-desktop>Tipe Bangunan</span><span data-survey-mobile>Bangunan</span></th>
+                    <th scope="col" data-survey-desktop>Fungsi</th>
+                    <th scope="col">Kondisi</th>
+                    <th scope="col" data-survey-desktop>Tanggal Survei</th>
+                    <th scope="col" data-survey-desktop>Koordinat</th>
+                    <th scope="col">Aksi</th>
+                </tr>
+            </x-slot:head>
+
+            @foreach ($surveys as $objectId => $survey)
+                @php($detailUrl = route('dashboard-static.survey.show', ['objectId' => $objectId]))
+                <tr>
+                    <td data-survey-desktop class="dasher:tabular-nums">{{ $loop->iteration }}</td>
+                    <td data-survey-desktop class="dasher:tabular-nums">{{ $objectId }}</td>
+                    <td data-survey-desktop>{{ $survey['kind'] }}</td>
+                    <td data-search="{{ $survey['type'] }}">
+                        <span class="dasher:font-semibold dasher:text-heading">{{ $survey['type'] }}</span>
+                        <a href="{{ $detailUrl }}" data-survey-mobile class="dasher:w-fit dasher:rounded-sm dasher:text-dashboard-small dasher:font-semibold dasher:text-primary-text dasher:hover:underline">
+                            Rincian<span class="dasher:sr-only"> {{ $survey['type'] }}</span>
+                        </a>
+                    </td>
+                    <td data-survey-desktop>{{ $survey['function'] }}</td>
+                    <td data-search="{{ $survey['condition'] }}">
+                        <x-dasher.badge :tone="$survey['tone']" class="survey-condition">{{ $survey['condition'] }}</x-dasher.badge>
+                    </td>
+                    <td data-survey-desktop data-order="{{ $survey['date'] }}">
+                        <time datetime="{{ $survey['date'] }}">{{ $survey['date_label'] }}</time>
+                    </td>
+                    <td data-survey-desktop class="dasher:whitespace-nowrap dasher:tabular-nums">{{ $survey['latitude'] }}, {{ $survey['longitude'] }}</td>
+                    <td>
+                        <div class="dasher:flex dasher:items-center dasher:gap-2">
+                            <div data-survey-desktop>
+                                <x-dasher.button variant="outline" :href="$detailUrl" aria-label="Rincian {{ $survey['type'] }}">Rincian</x-dasher.button>
+                            </div>
+                            <x-dasher.button
+                                variant="primary"
+                                data-survey-photo
+                                data-object-id="{{ $objectId }}"
+                                data-building="{{ $survey['type'] }}"
+                                aria-label="Ambil foto untuk {{ $survey['type'] }} (Object ID {{ $objectId }})"
+                                aria-haspopup="dialog"
+                                aria-controls="survey-photo-dialog"
+                            >
+                                <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
+                                    <circle cx="12" cy="13" r="3" />
+                                </svg>
+                                Foto
+                            </x-dasher.button>
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+        </x-dasher.table>
+
+        <p class="dasher:sr-only" role="status" data-survey-photo-status></p>
+        @include('dashboard-static.survey.photo-dialog')
+    </div>
+@endsection

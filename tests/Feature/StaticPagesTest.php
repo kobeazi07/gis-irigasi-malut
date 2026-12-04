@@ -30,7 +30,41 @@ class StaticPagesTest extends TestCase
             'report response' => ['/respons-pelaporan-static', 'home-static.respons-pelaporan'],
             'login' => ['/login-static', 'home-static.login'],
             'dashboard overview' => ['/dashboard/ringkasan-static', 'dashboard-static.index'],
+            'survey list' => ['/dashboard/survey-static', 'dashboard-static.survey.index'],
+            'survey form' => ['/dashboard/tambah-survey-static', 'dashboard-static.survey.create'],
+            'survey detail' => ['/dashboard/survey-static/104', 'dashboard-static.survey.show'],
         ];
+    }
+
+    public function test_survey_preview_links_the_figure_examples_and_exposes_photo_actions(): void
+    {
+        $this->withoutVite();
+
+        $this->get('/dashboard/survey-static')
+            ->assertOk()
+            ->assertSeeInOrder([
+                'No', 'Object ID', 'Jenis Bangunan', 'Tipe Bangunan',
+                'Fungsi', 'Kondisi', 'Tanggal Survei', 'Koordinat', 'Aksi',
+            ])
+            ->assertSeeInOrder(['Pintu air', 'Bendung', 'Bangunan bagi'])
+            ->assertSee('Ambil foto untuk Pintu air (Object ID 104)')
+            ->assertSeeHtml('capture="environment"')
+            ->assertSeeHtml('/dashboard/survey-static/104');
+
+        $this->get('/dashboard/survey-static/103')
+            ->assertOk()
+            ->assertSeeInOrder(['Bendung', 'Rusak Ringan', '103', 'Bangunan Utama', '0.7293', '127.4781'])
+            ->assertDontSee('Bangunan bagi');
+
+        $this->get('/dashboard/tambah-survey-static')
+            ->assertOk()
+            ->assertSee('Tanda tangan petugas')
+            ->assertSee('Ambil lokasi GPS')
+            ->assertSee('Kirim survei')
+            ->assertSee('Object ID contoh')
+            ->assertDontSee('/storesurvey');
+
+        $this->get('/dashboard/survey-static/105')->assertNotFound();
     }
 
     public function test_dashboard_preview_keeps_the_irrigation_summary_and_table(): void

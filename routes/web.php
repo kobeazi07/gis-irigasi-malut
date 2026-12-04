@@ -22,6 +22,12 @@ Route::get('/dashboard/ringkasan-static', [DashboardStaticController::class, 'in
 Route::get('/dashboard/dasher-kit-static', [DashboardStaticController::class, 'dasherKit'])
     ->withoutMiddleware('web')
     ->name('dashboard-static.dasher-kit');
+Route::prefix('dashboard')->name('dashboard-static.survey.')->withoutMiddleware('web')
+    ->controller(DashboardStaticController::class)->group(function (): void {
+        Route::get('/survey-static', 'surveyIndex')->name('index');
+        Route::get('/tambah-survey-static', 'surveyCreate')->name('create');
+        Route::get('/survey-static/{objectId}', 'surveyShow')->whereNumber('objectId')->name('show');
+    });
 Route::get('/dashboard/map', [DashboardController::class, 'map'])->name('HalamanMap');
 Route::get('/arcgis/login', [DashboardController::class, 'login']);
 

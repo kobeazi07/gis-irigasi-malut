@@ -12,8 +12,10 @@ export default defineConfig({
                 'resources/css/home-static.css',
                 'resources/css/dasher.css',
                 'resources/css/dashboard-static.css',
+                'resources/css/dashboard-survey-static.css',
                 'resources/js/dasher.js',
                 'resources/js/dashboard-static.js',
+                'resources/js/dashboard-survey-static.js',
             ],
             refresh: true,
             fonts: [
