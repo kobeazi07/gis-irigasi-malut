@@ -144,19 +144,29 @@
     </style>
 
     <div class="upload-page">
+        @if (session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
 
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                Periksa kembali data upload Anda.
+            </div>
+        @endif
         <div class="upload-wrapper">
 
             <div class="upload-card">
 
                 <div class="mb-4">
-                    <h4 class="upload-title">Upload File SHP</h4>
+                    <h4 class="upload-title">Upload File GeoJSON</h4>
                     <p class="upload-subtitle">
                         Silakan pilih file data spasial yang akan diunggah.
                     </p>
                 </div>
 
-                <form action="#" method="POST" enctype="multipart/form-data">
+                <form action="{{ route('gis.upload') }}" method="POST" enctype="multipart/form-data">
 
                     @csrf
 
@@ -167,13 +177,30 @@
                         <input type="date" name="tanggal" class="form-control" value="{{ date('Y-m-d') }}" required>
                     </div> --}}
 
+                    <div class="mb-4">
+                        <label class="form-label">Kategori Data</label>
+
+                        <select name="category" class="form-control" required>
+                            <option value="">Pilih Kategori</option>
+                            <option value="fungsional">Fungsional</option>
+                            <option value="potensial">Potensial</option>
+                            <option value="saluran">Saluran</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label">Daerah Irigasi</label>
+
+                        <input type="text" name="irrigation_area" class="form-control" placeholder="Contoh: Aha"
+                            required>
+                    </div>
 
 
                     {{-- UPLOAD FILE --}}
                     <div class="mb-4">
-                        <label class="form-label">Pilih File SHP</label>
+                        <label class="form-label">Pilih File GeoJSON</label>
 
-                        <label for="file_shp" class="upload-dropzone w-100">
+                        <label for="file_geojson" class="upload-dropzone w-100">
 
                             <div class="upload-icon">
                                 <i class="ti ti-cloud-upload"></i>
@@ -181,17 +208,21 @@
 
                             <h6>Klik untuk memilih file</h6>
 
-                            <p>Upload file SHP dalam format ZIP</p>
-
-                            <p class="mt-1">Format yang didukung: .zip</p>
+                            <p>Upload file data spasial dalam format GeoJSON</p>
+                            <p class="mt-1">Format yang didukung: .geojson atau .json</p>
 
                             <div id="fileName" class="file-name"></div>
 
-                            <input type="file" id="file_shp" name="file_shp" accept=".zip,application/zip" hidden
-                                required>
+                            <input type="file" id="file_geojson" name="file_geojson" class="d-none"
+                                accept=".geojson,.json" required>
 
                         </label>
+
+                        @error('file_geojson')
+                            <small class="text-danger d-block mt-2">{{ $message }}</small>
+                        @enderror
                     </div>
+
 
                     {{-- BUTTON --}}
                     <div class="d-flex justify-content-end gap-2">
@@ -216,7 +247,7 @@
     </div>
 
     <script>
-        document.getElementById('file_shp').addEventListener('change', function() {
+        document.getElementById('file_geojson').addEventListener('change', function() {
             const fileName = document.getElementById('fileName');
 
             if (this.files.length > 0) {

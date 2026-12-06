@@ -4,6 +4,8 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeStaticController;
+use App\Http\Controllers\Gis\GisUploadController;
+use App\Http\Controllers\Gis\GisLayerController;
 
 Route::get('/', [HomeController::class, 'index'])->name('HalamanHome');
 
@@ -89,3 +91,21 @@ Route::post('/storesurvey', [DashboardController::class, 'storesurvey'])->name('
 
 Route::get('/shp', [DashboardController::class, 'indexshp'])->name('HalamanSHP');
 Route::get('/tambahshp', [DashboardController::class, 'haltambahshp'])->name('HalamanTambahSHP');
+Route::prefix('gis')->group(function () {
+
+    // Upload GIS
+    Route::post('/upload', [GisUploadController::class, 'store'])
+        ->name('gis.upload');
+
+    // Daftar seluruh layer
+    Route::get('/layers', [GisLayerController::class, 'index'])
+        ->name('gis.layers');
+
+    // Daftar layer aktif untuk peta
+    Route::get('/layers/active', [GisLayerController::class, 'active'])
+        ->name('gis.layers.active');
+
+    // Status proses upload
+    Route::get('/uploads/{upload}', [GisUploadController::class, 'status'])
+        ->name('gis.upload.status');
+});

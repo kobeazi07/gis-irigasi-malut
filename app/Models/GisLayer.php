@@ -1,0 +1,36 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class GisLayer extends Model
+{
+    protected $fillable = [
+        'name',
+        'category',
+        'irrigation_area',
+        'geometry_type',
+        'arcgis_item_id',
+        'feature_service_url',
+        'status',
+        'active_upload_id',
+        'total_features',
+        'created_by',
+    ];
+
+    public function uploads()
+    {
+        return $this->hasMany(GisUpload::class, 'gis_layer_id');
+    }
+
+    public function activeUpload()
+    {
+        return $this->belongsTo(GisUpload::class, 'active_upload_id');
+    }
+
+    public function tables()
+    {
+        return $this->hasMany(GisLayerTable::class, 'gis_layer_id');
+    }
+}

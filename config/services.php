@@ -44,4 +44,9 @@ return [
         'layer_id' => env('ARCGIS_LAYER_ID', 0),
         'token' => env('ARCGIS_TOKEN'),
     ],
+
+    'gis' => [
+        'ogr2ogr' => env('GDAL_OGR2OGR', 'ogr2ogr'),
+        'ogrinfo' => env('GDAL_OGRINFO', 'ogrinfo'),
+    ],
 ];
