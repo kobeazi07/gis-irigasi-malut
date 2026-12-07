@@ -4,7 +4,7 @@
 @section('description', 'Halaman masuk WebGIS Irigasi Provinsi Maluku Utara.')
 
 @section('standalone')
-    @php($credit = '© 2026 BAPPEDA Provinsi Maluku Utara')
+    @php($credit = '© 2026 Dinas Pekerjaan Umum dan Penataan Ruang Provinsi Maluku Utara')
 
     <main id="konten-utama" tabindex="-1" class="grid min-h-svh grow lg:grid-cols-[32.222%_minmax(0,1fr)]">
         <aside class="relative isolate hidden flex-col justify-between gap-12 bg-landing-cta px-8 py-10 text-landing-cta-heading lg:flex xl:px-[2.625rem]">

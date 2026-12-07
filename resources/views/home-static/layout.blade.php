@@ -148,7 +148,7 @@
     </main>
 
     <footer class="border-t border-landing-divider">
-        <p class="static-shell py-6 text-center text-sm text-landing-muted">© 2026 BAPPEDA Provinsi Maluku Utara</p>
+        <p class="static-shell py-6 text-center text-sm text-landing-muted">© 2026 Dinas Pekerjaan Umum dan Penataan Ruang Provinsi Maluku Utara</p>
     </footer>
     @endif
 </body>
