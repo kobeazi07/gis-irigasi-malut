@@ -116,8 +116,22 @@
         @apply flex min-h-11 items-center gap-2 font-semibold text-landing-muted hover:text-landing-accent;
     }
 
+    .static-main-nav > :any-link,
+    .static-main-nav > details > summary {
+        text-decoration-line: underline;
+        text-decoration-color: transparent;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.5rem;
+
+        @media (hover: hover) {
+            &:hover {
+                text-decoration-color: currentColor;
+            }
+        }
+    }
+
     .static-nav-link[aria-current="page"] {
-        @apply text-landing-accent underline decoration-2 underline-offset-8;
+        @apply text-landing-accent underline decoration-current decoration-2 underline-offset-8;
     }
 
     .static-theme-icon {
@@ -184,7 +198,7 @@
     }
 
     .static-field-control {
-        @apply min-h-11 w-full rounded-lg border border-landing-input-border bg-landing-input px-3 py-2.5 font-normal text-landing-text placeholder:text-landing-muted;
+        @apply min-h-11 w-full rounded-lg border border-landing-input-border bg-landing-input px-3 py-2.5 font-normal text-landing-text placeholder:text-landing-muted focus-visible:border-landing-accent;
     }
 
     .static-report-steps::before {
@@ -193,5 +207,87 @@
 
     .static-report-marker {
         @apply absolute top-1/2 left-3 grid size-6 -translate-1/2 place-items-center rounded-full border border-landing-step-track bg-landing-page text-[0.8125rem] font-bold text-landing-accent lg:left-1/2;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :root {
+        --landing-motion-fast: 150ms;
+        --landing-motion-menu: 220ms;
+        --landing-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+        scroll-behavior: smooth;
+    }
+
+    body,
+    .static-header,
+    .static-panel,
+    .static-report-menu > div,
+    .static-mobile-menu > nav,
+    .static-nav-link,
+    .static-button,
+    .static-button-icon,
+    .static-button-text,
+    .static-field-control {
+        transition-property: color, background-color, border-color, text-decoration-color, scale;
+        transition-duration: var(--landing-motion-fast);
+        transition-timing-function: ease;
+    }
+
+    :is(.static-button, .static-button-icon, .static-button-text):is(:any-link, button:enabled, summary):active {
+        scale: 0.97;
+    }
+
+    .static-menu-chevron {
+        transition: rotate var(--landing-motion-menu) var(--landing-motion-ease);
+    }
+
+    @keyframes static-menu-appear {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .static-report-menu[open] > div,
+    .static-mobile-menu[open] > nav {
+        animation: static-menu-appear var(--landing-motion-menu) ease;
+    }
+
+    @supports selector(::details-content) and (interactivity: inert) {
+        :is(.static-report-menu, .static-mobile-menu):not([open])::details-content {
+            interactivity: inert;
+        }
+
+        .static-report-menu::details-content {
+            opacity: 0;
+            transition: opacity var(--landing-motion-fast) ease,
+                content-visibility var(--landing-motion-fast) allow-discrete;
+        }
+
+        .static-report-menu[open]::details-content {
+            opacity: 1;
+            transition-duration: var(--landing-motion-menu);
+        }
+
+        .static-report-menu[open] > div {
+            animation: none;
+        }
+
+        @supports (interpolate-size: allow-keywords) {
+            .static-mobile-menu::details-content {
+                interpolate-size: allow-keywords;
+                block-size: 0;
+                overflow: clip;
+                transition: block-size var(--landing-motion-menu) var(--landing-motion-ease),
+                    content-visibility var(--landing-motion-menu) allow-discrete;
+            }
+
+            .static-mobile-menu[open]::details-content {
+                block-size: auto;
+            }
+
+            .static-mobile-menu[open] > nav {
+                animation: none;
+            }
+        }
     }
 }
