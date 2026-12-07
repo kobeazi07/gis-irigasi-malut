@@ -16,6 +16,7 @@ use App\Models\ArcGISConnection;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use App\Services\ArcGIS\Survey123Service;
+
 use Throwable;
 
 class DashboardController extends Controller
@@ -223,18 +224,131 @@ class DashboardController extends Controller
             $response->status()
         );
     }
+    // public function features()
+    // {
+    //     $token = $this->getSharedArcGISAccessToken();
+
+    //     if (!$token) {
+    //         return response()->json([
+    //             'message' => 'Koneksi ArcGIS belum tersedia atau perlu otorisasi ulang administrator.'
+    //         ], 401);
+    //     }
+
+    //     $response = Http::timeout(30)->get(
+    //         config('services.arcgis.feature_layer_url') . '/0/query',
+    //         [
+    //             'where' => '1=1',
+    //             'outFields' => '*',
+    //             'returnGeometry' => 'true',
+    //             'outSR' => 4326,
+    //             'f' => 'json',
+    //             'token' => $token,
+    //         ]
+    //     );
+
+    //     $data = $response->json();
+
+    //     if (!$response->successful() || isset($data['error'])) {
+    //         return response()->json([
+    //             'message' => 'Gagal mengambil data ArcGIS.',
+    //             'detail' => $data['error'] ?? $response->body(),
+    //         ], 502);
+    //     }
+
+    //     return response()->json($data);
+    // }
+
+    public function testSurvey123Token()
+    {
+        $token = $this->getSharedArcGISAccessToken();
+
+        if (!$token) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Token tidak berhasil diperoleh.'
+            ], 401);
+        }
+
+        $connection = ArcGISConnection::where(
+            'username',
+            'bioramagunanusantara'
+        )->latest('id')->first();
+
+        $featureLayerUrl = config(
+            'services.arcgis.survey123_feature_layer_url'
+        );
+
+        if (!$featureLayerUrl) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Survey123 Feature Layer URL belum dikonfigurasi.'
+            ], 500);
+        }
+
+        // TEST 1: Validasi token ke ArcGIS Portal
+        $portalResponse = Http::timeout(20)->get(
+            'https://www.arcgis.com/sharing/rest/community/self',
+            [
+                'f' => 'json',
+                'token' => $token,
+            ]
+        );
+
+        $portalData = $portalResponse->json();
+
+        // TEST 2: Validasi token ke Survey123 Feature Layer
+        $url = rtrim($featureLayerUrl, '/') . '/0';
+
+        $layerResponse = Http::timeout(20)->get($url, [
+            'f' => 'json',
+            'token' => $token,
+        ]);
+
+        $layerData = $layerResponse->json();
+
+        return response()->json([
+            'connection_id' => $connection?->id,
+            'expires_at' => $connection?->expires_at,
+
+            'portal_test' => [
+                'http_status' => $portalResponse->status(),
+                'success' => !isset($portalData['error']),
+                'error' => $portalData['error'] ?? null,
+                'username' => $portalData['username'] ?? null,
+            ],
+
+            'survey123_test' => [
+                'http_status' => $layerResponse->status(),
+                'success' => !isset($layerData['error']),
+                'error' => $layerData['error'] ?? null,
+                'layer_name' => $layerData['name'] ?? null,
+            ],
+        ]);
+    }
+
+
     public function features()
     {
         $token = $this->getSharedArcGISAccessToken();
 
         if (!$token) {
             return response()->json([
-                'message' => 'Koneksi ArcGIS belum tersedia atau perlu otorisasi ulang administrator.'
+                'status' => false,
+                'message' => 'Koneksi ArcGIS belum tersedia.'
             ], 401);
         }
 
+        $featureLayerUrl = config('services.arcgis.gis_feature_layer_url');
+
+        if (!$featureLayerUrl || !filter_var($featureLayerUrl, FILTER_VALIDATE_URL)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'GIS Feature Layer URL belum dikonfigurasi.'
+            ], 500);
+        }
+
         $response = Http::timeout(30)->get(
-            config('services.arcgis.feature_layer_url') . '/0/query',
+            rtrim($featureLayerUrl, '/') . '/0/query',
             [
                 'where' => '1=1',
                 'outFields' => '*',
@@ -249,7 +363,46 @@ class DashboardController extends Controller
 
         if (!$response->successful() || isset($data['error'])) {
             return response()->json([
-                'message' => 'Gagal mengambil data ArcGIS.',
+                'status' => false,
+                'message' => 'Gagal mengambil data GIS.',
+                'detail' => $data['error'] ?? $response->body(),
+            ], 502);
+        }
+
+        return response()->json($data);
+    }
+    public function featuresIrigasi()
+    {
+        $token = $this->getSharedArcGISAccessToken();
+
+        if (!$token) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Koneksi ArcGIS belum tersedia.'
+            ], 401);
+        }
+
+        $url = config('services.arcgis.irigasi_layer_url');
+        $layerId = config('services.arcgis.irigasi_layer_id', 0);
+
+        $response = Http::timeout(30)->get(
+            rtrim($url, '/') . '/' . $layerId . '/query',
+            [
+                'where' => '1=1',
+                'outFields' => '*',
+                'returnGeometry' => 'true',
+                'outSR' => 4326,
+                'f' => 'json',
+                'token' => $token,
+            ]
+        );
+
+        $data = $response->json();
+
+        if (!$response->successful() || isset($data['error'])) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Gagal mengambil data Polygon Irigasi.',
                 'detail' => $data['error'] ?? $response->body(),
             ], 502);
         }
@@ -263,7 +416,6 @@ class DashboardController extends Controller
             'username',
             'bioramagunanusantara'
         )->latest('id')->first();
-
         logger()->info('DEBUG ARCGIS CONNECTION', [
             'found' => (bool) $connection,
             'id' => $connection?->id,
@@ -306,11 +458,10 @@ class DashboardController extends Controller
             )->block(10, function () {
 
                 // Ambil koneksi YANG SAMA lagi setelah lock
-                $connection = ArcgisConnection::where(
+                $connection = ArcGISConnection::where(
                     'username',
                     'bioramagunanusantara'
-                )->first();
-
+                )->latest('id')->first();
                 if (!$connection) {
                     return null;
                 }
@@ -402,6 +553,33 @@ class DashboardController extends Controller
     }
 
 
+    // public function surveyPoints()
+    // {
+    //     $token = $this->getSharedArcGISAccessToken();
+
+    //     if (!$token) {
+    //         return response()->json([
+    //             'status' => false,
+    //             'message' => 'Koneksi ArcGIS belum tersedia atau perlu otorisasi ulang administrator.'
+    //         ], 401);
+    //     }
+
+    //     $url = config('services.arcgis.feature_layer_url') . '/0/query';
+
+    //     $response = Http::get($url, [
+    //         'where' => '1=1',
+    //         'outFields' => '*',
+    //         'returnGeometry' => 'true',
+    //         'outSR' => 4326,
+    //         'f' => 'json',
+    //         'token' => $token,
+    //     ]);
+
+    //     return response()->json(
+    //         $response->json(),
+    //         $response->status()
+    //     );
+    // }
     public function surveyPoints()
     {
         $token = $this->getSharedArcGISAccessToken();
@@ -409,13 +587,23 @@ class DashboardController extends Controller
         if (!$token) {
             return response()->json([
                 'status' => false,
-                'message' => 'Koneksi ArcGIS belum tersedia atau perlu otorisasi ulang administrator.'
+                'message' => 'Token ArcGIS tidak tersedia.'
             ], 401);
         }
 
-        $url = config('services.arcgis.feature_layer_url') . '/0/query';
+        // URL khusus Survey123
+        $featureLayerUrl = config('services.arcgis.survey123_feature_layer_url');
 
-        $response = Http::get($url, [
+        if (!$featureLayerUrl) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Survey123 Feature Layer URL belum dikonfigurasi.'
+            ], 500);
+        }
+
+        $url = rtrim($featureLayerUrl, '/') . '/0/query';
+
+        $response = Http::timeout(30)->get($url, [
             'where' => '1=1',
             'outFields' => '*',
             'returnGeometry' => 'true',
@@ -424,12 +612,18 @@ class DashboardController extends Controller
             'token' => $token,
         ]);
 
-        return response()->json(
-            $response->json(),
-            $response->status()
-        );
-    }
+        $data = $response->json();
 
+        if (!$response->successful() || isset($data['error'])) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Gagal mengambil data Survey123.',
+                'detail' => $data['error'] ?? $response->body(),
+            ], 502);
+        }
+
+        return response()->json($data);
+    }
     public function surveyAttachments($objectId)
     {
         $token = $this->getSharedArcGISAccessToken();

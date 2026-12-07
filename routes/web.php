@@ -28,9 +28,12 @@ Route::get('/arcgis/layers', [DashboardController::class, 'layers']);
 
 Route::get('/arcgis/features', [DashboardController::class, 'features'])
     ->name('arcgis.features');
-
+Route::get('/arcgis/features-irigasi', [
+    DashboardController::class,
+    'featuresIrigasi'
+])->name('arcgis.features-irigasi');
 Route::get('/arcgis/test-connection', function () {
-    $connection = \App\Models\ArcGISConnection::find(1);
+    $connection = \App\Models\ArcGISConnection::latest('id')->first();
 
     if (!$connection) {
         return response()->json([
@@ -57,7 +60,10 @@ Route::get('/arcgis/test-connection', function () {
         ], 500);
     }
 });
-
+Route::get(
+    '/arcgis/test-survey123-token',
+    [DashboardController::class, 'testSurvey123Token']
+)->name('arcgis.test-survey123-token');
 Route::get('/arcgis/features/areal', [DashboardController::class, 'areal']);
 Route::get('/arcgis/features/jalan', [DashboardController::class, 'jalan']);
 Route::get('/arcgis/features/sungai', [DashboardController::class, 'sungai']);

@@ -71,8 +71,8 @@
         }
 
         /* =========================================
-                                                                           ARCGIS POPUP - MAIN CONTAINER
-                                                                        ========================================= */
+                                                                                                                                                               ARCGIS POPUP - MAIN CONTAINER
+                                                                                                                                                            ========================================= */
 
         .esri-popup__main-container {
             min-width: 300px !important;
@@ -82,8 +82,8 @@
         }
 
         /* =========================================
-                                                                           POPUP CONTENT VISIBILITY
-                                                                        ========================================= */
+                                                                                                                                                               POPUP CONTENT VISIBILITY
+                                                                                                                                                            ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__heading,
@@ -95,8 +95,8 @@
         }
 
         /* =========================================
-                                                                           POPUP TEXT
-                                                                        ========================================= */
+                                                                                                                                                               POPUP TEXT
+                                                                                                                                                            ========================================= */
 
         .esri-popup .esri-features__heading {
             color: #323232 !important;
@@ -112,8 +112,8 @@
         }
 
         /* =========================================
-                                                                           POPUP BACKGROUND
-                                                                        ========================================= */
+                                                                                                                                                               POPUP BACKGROUND
+                                                                                                                                                            ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__container {
@@ -219,591 +219,746 @@
 
         </div>
     </main>
+    <script>
+        window.arcgisLayerConfig = {
+            irigasi: "{{ route('arcgis.features-irigasi') }}"
+        };
+    </script>
+
     <script type="module">
+        // ==========================================
+        // 1. IMPORT ARCGIS SDK
+        // ==========================================
+
         import Map from "https://js.arcgis.com/4.31/@arcgis/core/Map.js";
         import MapView from "https://js.arcgis.com/4.31/@arcgis/core/views/MapView.js";
         import GraphicsLayer from "https://js.arcgis.com/4.31/@arcgis/core/layers/GraphicsLayer.js";
         import Graphic from "https://js.arcgis.com/4.31/@arcgis/core/Graphic.js";
+        import Polygon from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Polygon.js";
         import Point from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Point.js";
 
+
+        // ==========================================
+        // 2. KONFIGURASI PETA
+        // ==========================================
+
         const map = new Map({
-            basemap: "streets-vector"
+            basemap: "gray-vector"
+
         });
 
         const view = new MapView({
             container: "viewDiv",
             map: map,
             center: [109.35, -0.08],
-            zoom: 11
+            zoom: 11,
+            popupEnabled: true
         });
 
         view.popupEnabled = true;
 
-        // view.on("click", async function(event) {
 
-        //     console.log("MAP DIKLIK:", event.mapPoint);
+        // ==========================================
+        // 3. MEMBUAT LAYER
+        // ==========================================
 
-        //     const hit = await view.hitTest(event);
+        // Layer Shape / Polygon
+        const shapeLayer = new GraphicsLayer({
+            title: "Shape / Polygon",
+            visible: false
+        });
 
-        //     console.log("HASIL HIT TEST:", hit.results);
+        // Layer Survey123
+        const surveyLayer = new GraphicsLayer({
+            title: "Survey123 - Titik Survey",
+            visible: false
+        });
 
-        //     const graphicResult = hit.results.find(result =>
-        //         result.graphic &&
-        //         result.graphic.attributes &&
-        //         result.graphic.attributes.objectid
-        //     );
+        // Layer Jaringan Irigasi
+        const irigasiLayer = new GraphicsLayer({
+            title: "Jaringan Irigasi",
+            visible: false
+        });
 
-        //     if (!graphicResult) {
-        //         console.warn("Graphic Survey123 tidak ditemukan pada titik ini.");
+        // Masukkan semua layer ke peta
+        map.addMany([
+            shapeLayer,
+            surveyLayer,
+            irigasiLayer
+        ]);
+
+
+        // ==========================================
+        // 4. HELPER
+        // ==========================================
+
+        function escapeHTML(value) {
+            return String(value ?? "-").replace(/[&<>"']/g, char => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#039;"
+            })[char]);
+        }
+
+        function formatTanggal(timestamp) {
+            if (!timestamp) return "-";
+
+            const date = new Date(timestamp);
+
+            if (isNaN(date.getTime())) return "-";
+
+            return date.toLocaleDateString("id-ID", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric"
+            });
+        }
+
+        function formatWaktu(timestamp) {
+            if (!timestamp) return "-";
+
+            const date = new Date(timestamp);
+
+            if (isNaN(date.getTime())) return "-";
+
+            return date.toLocaleString("id-ID", {
+                day: "2-digit",
+                month: "long",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+
+        // ==========================================
+        // 5. LOAD SHAPE DARI LARAVEL
+        // ==========================================
+
+        // async function loadShape() {
+        //     console.log("Memuat Shape / Polygon...");
+
+        //     const response = await fetch("/arcgis/features");
+
+        //     if (!response.ok) {
+        //         throw new Error("Gagal mengambil data Shape.");
+        //     }
+
+        //     const data = await response.json();
+
+        //     if (data.error || data.status === false) {
+        //         throw new Error(data.message || "Gagal mengambil data Shape.");
+        //     }
+
+        //     if (!data.features || data.features.length === 0) {
+        //         console.warn("Data Shape tidak ditemukan.");
+        //         shapeLayer.removeAll();
         //         return;
         //     }
 
-        //     const graphic = graphicResult.graphic;
+        //     shapeLayer.removeAll();
 
-        //     console.log("GRAPHIC TERPILIH:", graphic);
-        //     console.log("ATRIBUT:", graphic.attributes);
-        //     console.log("POPUP TEMPLATE:", graphic.popupTemplate);
-        //     view.popup.title = "POPUP TEST";
+        //     data.features.forEach(feature => {
+        //         const geometry = feature.geometry;
+        //         const rings = geometry?.rings ?? [];
 
-        //     view.popup.content =
-        //         `
-    //         <div style="padding: 15px; color: #222;">
-    //             <h3>Data Survey Berhasil!</h3>
-    //             <p>Object ID: ${graphic.attributes.objectid}</p>
-    //             <p>Jenis Bangunan: ${graphic.attributes.jenis_bangunan}</p>
-    //             <p>Fungsi Bangunan: ${graphic.attributes.fungsi_bangunan}</p>
-    //             <p>Kondisi Bangunan: ${graphic.attributes.kondisi_bangunan}</p>
-    //         </div>
-    //     `;
+        //         if (!rings.length) return;
 
-        //     view.popup.open({
-        //         location: graphic.geometry
+        //         const polygon = new Polygon({
+        //             rings: rings,
+        //             spatialReference: geometry.spatialReference ||
+        //                 data.spatialReference || {
+        //                     wkid: 4326
+        //                 }
+        //         });
+
+        //         const graphic = new Graphic({
+        //             geometry: polygon,
+        //             attributes: feature.attributes,
+
+        //             symbol: {
+        //                 type: "simple-fill",
+        //                 color: [0, 150, 100, 0.25],
+        //                 outline: {
+        //                     color: [0, 100, 70, 1],
+        //                     width: 1.5
+        //                 }
+        //             },
+
+        //             popupTemplate: {
+        //                 title: "Informasi Shape",
+        //                 content: `
+    //                 <b>Luas:</b>
+    //                 ${escapeHTML(feature.attributes?.luas)}
+    //             `
+        //             }
+        //         });
+
+        //         shapeLayer.add(graphic);
         //     });
-        //     console.log("POPUP DIBUKA:", view.popup.visible);
 
-        // });
-        view.on("click", async function(event) {
-
-            const hit = await view.hitTest(event);
-
-            const graphicResult = hit.results.find(result =>
-                result.graphic &&
-                result.graphic.attributes &&
-                result.graphic.attributes.objectid
-            );
-
-            if (!graphicResult) {
-                console.warn("Graphic tidak ditemukan.");
-                return;
-            }
-
-
-            const graphic = graphicResult.graphic;
-            const attr = graphic.attributes;
-
-            console.log("OBJECTID:", attr.objectid);
-
-            // Ambil foto berdasarkan OBJECTID
-            const photoHTML = await getSurveyPhotos(attr.objectid);
-
-            // Buat konten popup
-            const popupHTML =
-                `
-                    <div class="survey-popup">
-
-                        <h4>Informasi Bangunan</h4>
-
-                        <div class="survey-popup-row">
-                            <span>Jenis Bangunan</span>
-                            <strong>${attr.jenis_bangunan ?? "-"}</strong>
-                        </div>
-
-                        <div class="survey-popup-row">
-                            <span>Tipe Bangunan</span>
-                            <strong>${attr.tipe_bangunan ?? "-"}</strong>
-                        </div>
-
-                        <div class="survey-popup-row">
-                            <span>Fungsi Bangunan</span>
-                            <strong>${attr.fungsi_bangunan ?? "-"}</strong>
-                        </div>
-
-                        <div class="survey-popup-row">
-                            <span>Kondisi Bangunan</span>
-                            <strong>${attr.kondisi_bangunan ?? "-"}</strong>
-                        </div>
-
-                        <div class="survey-popup-row">
-                            <span>Tanggal Survei</span>
-                            <strong>
-                                ${attr.tanggal_survei
-                                    ? new Date(attr.tanggal_survei)
-                                        .toLocaleDateString("id-ID")
-                                    : "-"}
-                            </strong>
-                        </div>
-
-                        <hr>
-
-                        <h4>Dokumentasi Foto (${attr.objectid})</h4>
-
-                        ${photoHTML}
-
-                    </div>
-                `;
-
-            // Perbarui konten Graphic
-            graphic.popupTemplate = {
-                title: "Detail Survei Bangunan",
-                content: popupHTML
-            };
-
-            // Buka popup
-            view.popup.open({
-                features: [graphic],
-                location: graphic.geometry
-            });
-
-            console.log("POPUP DIBUKA:", view.popup.visible);
-
-            // Periksa DOM setelah popup dibuka
-            setTimeout(() => {
-
-                const popup = document.querySelector(".esri-popup");
-
-                console.log("POPUP OUTER HTML:", popup?.outerHTML);
-
-                console.log("POPUP INNER HTML:", popup?.innerHTML);
-
-                console.log("SHADOW ROOT:", popup?.shadowRoot);
-
-                console.log(
-                    "SHADOW HTML:",
-                    popup?.shadowRoot?.innerHTML
-                );
-
-                console.log(
-                    "SEMUA ELEMEN DI POPUP:",
-                    popup?.querySelectorAll("*")
-                );
-                console.log("POPUP VISIBLE:", view.popup.visible);
-
-                console.log("POPUP TITLE:", view.popup.title);
-
-                console.log("POPUP CONTENT:", view.popup.content);
-
-                console.log("POPUP SELECTED FEATURE:", view.popup.selectedFeature);
-
-                console.log("POPUP FEATURES:", view.popup.features);
-                // console.log("CONTENT STYLE:", content ? {
-                //     display: getComputedStyle(content).display,
-                //     visibility: getComputedStyle(content).visibility,
-                //     opacity: getComputedStyle(content).opacity,
-                //     color: getComputedStyle(content).color,
-                //     fontSize: getComputedStyle(content).fontSize,
-                //     height: content.getBoundingClientRect().height
-                // } : "ELEMENT TIDAK DITEMUKAN");
-
-            }, 300);
-
-        });
-        const surveyLayer = new GraphicsLayer({
-            title: "Survey123 - Titik Survey",
-            visible: true,
-            popupEnabled: true
-        });
-
-        map.add(surveyLayer);
-
-        async function getSurveyPhotos(objectId) {
+        //     console.log(
+        //         "Shape berhasil dimuat:",
+        //         shapeLayer.graphics.length
+        //     );
+        // }
+        async function loadShape() {
             try {
-                const response = await fetch(
-                    `/arcgis/features/survey-points/${objectId}/attachments`
-                );
+                console.log('Memuat Shape / Polygon...');
 
-                if (!response.ok) {
-                    throw new Error("Gagal mengambil foto Survey123");
-                }
+                const response = await fetch('/arcgis/features-irigasi');
+                const data = await response.json();
 
-                const result = await response.json();
+                console.log('Shape geometry type:', data.geometryType);
+                console.log('Jumlah Shape:', data.features?.length);
 
-                if (!result.status || !result.attachments?.length) {
-                    return `<div class="survey-no-photo">
-                Belum ada foto dokumentasi.
-            </div>`;
-                }
+                shapeLayer.removeAll();
 
-                return `
-            <div class="survey-photo-grid">
-                ${result.attachments.map(photo => `
-                                <div class="survey-photo-item">
-                                    <a href="${photo.url}" target="_blank" rel="noopener">
-                                        <img
-                                            src="${photo.url}"
-                                            alt="${photo.name}"
-                                            loading="lazy"
-                                        >
-                                    </a>
-                                    <div class="survey-photo-name">
-                                        ${photo.name}
-                                    </div>
-                                </div>
-                            `).join("")}
-            </div>
-        `;
+                let berhasil = 0;
 
-            } catch (error) {
-                console.error("SURVEY PHOTO ERROR:", error);
-
-                return `<div class="survey-no-photo">
-            Foto dokumentasi gagal dimuat.
-        </div>`;
-            }
-        }
-
-        // ==========================================
-        // FORMAT DATA
-        // ==========================================
-
-        // Ambil data dari Laravel
-        fetch("/arcgis/features/survey-points")
-            .then(response => response.json())
-            .then(data => {
-
-                console.log("Data Survey:", data);
-
-                data.features.forEach(feature => {
-
+                for (const feature of data.features ?? []) {
                     const geometry = feature.geometry;
-                    const attributes = feature.attributes;
 
-                    if (
-                        !geometry ||
-                        geometry.x === null ||
-                        geometry.y === null ||
-                        (geometry.x === 0 && geometry.y === 0)
-                    ) {
-                        return;
+                    if (!geometry?.rings?.length) {
+                        console.warn('Geometry tidak memiliki rings:', feature);
+                        continue;
                     }
 
-                    const point = {
-                        type: "point",
-                        longitude: geometry.x,
-                        latitude: geometry.y
-                    };
-
-
-                    // ==========================================
-                    // FORMAT DATA SURVEY123
-                    // ==========================================
-
-                    const attr = feature.attributes;
-
-                    function formatTanggal(timestamp) {
-                        if (!timestamp) return "-";
-
-                        return new Date(timestamp).toLocaleDateString("id-ID", {
-                            day: "2-digit",
-                            month: "long",
-                            year: "numeric"
-                        });
-                    }
-
-                    function formatWaktu(timestamp) {
-                        if (!timestamp) return "-";
-
-                        return new Date(timestamp).toLocaleString("id-ID", {
-                            day: "2-digit",
-                            month: "long",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit"
-                        });
-                    }
-
-                    function escapeHTML(value) {
-                        return String(value ?? "-").replace(/[&<>"']/g, char => ({
-                            "&": "&amp;",
-                            "<": "&lt;",
-                            ">": "&gt;",
-                            '"': "&quot;",
-                            "'": "&#039;"
-                        })[char]);
-                    }
-
-                    // ==========================================
-                    // POPUP SURVEY123
-                    // ==========================================
-
-                    const popupContent = `
-                        <div class="survey-popup">
-
-                            <div class="survey-popup-section">
-                                <h4>Informasi Bangunan</h4>
-
-                                <div class="survey-popup-row">
-                                    <span>ID Survey</span>
-                                    <strong>${escapeHTML(attr.objectid)}</strong>
-                                </div>
-
-                                <div class="survey-popup-row">
-                                    <span>Jenis Bangunan</span>
-                                    <strong>${escapeHTML(attr.jenis_bangunan)}</strong>
-                                </div>
-
-                                <div class="survey-popup-row">
-                                    <span>Tipe Bangunan</span>
-                                    <strong>${escapeHTML(attr.tipe_bangunan)}</strong>
-                                </div>
-
-                                <div class="survey-popup-row">
-                                    <span>Fungsi Bangunan</span>
-                                    <strong>${escapeHTML(attr.fungsi_bangunan)}</strong>
-                                </div>
-
-                                <div class="survey-popup-row">
-                                    <span>Kondisi Bangunan</span>
-                                    <strong>${escapeHTML(attr.kondisi_bangunan)}</strong>
-                                </div>
-
-                                <div class="survey-popup-row">
-                                    <span>Tanggal Survei</span>
-                                    <strong>${formatTanggal(attr.tanggal_survei)}</strong>
-                                </div>
-                            </div>
-
-                            <div class="survey-popup-section">
-                                <h4>Informasi Administrasi</h4>
-
-                                <div class="survey-popup-row">
-                                    <span>Global ID</span>
-                                    <strong>${escapeHTML(attr.globalid)}</strong>
-                                </div>
-
-                                <div class="survey-popup-row">
-                                    <span>Dibuat Oleh</span>
-                                    <strong>${escapeHTML(attr.Creator)}</strong>
-                                </div>
-
-                                <div class="survey-popup-row">
-                                    <span>Waktu Pembuatan</span>
-                                    <strong>${formatWaktu(attr.CreationDate)}</strong>
-                                </div>
-
-                                <div class="survey-popup-row">
-                                    <span>Diedit Oleh</span>
-                                    <strong>${escapeHTML(attr.Editor)}</strong>
-                                </div>
-
-                                <div class="survey-popup-row">
-                                    <span>Waktu Perubahan</span>
-                                    <strong>${formatWaktu(attr.EditDate)}</strong>
-                                </div>
-                            </div>
-
-                        </div>
-                    `;
-
-
-
-                    // ==========================================
-                    // CREATE GRAPHIC
-                    // ==========================================
+                    const polygon = new Polygon({
+                        rings: geometry.rings,
+                        spatialReference: {
+                            wkid: geometry.spatialReference?.wkid || 4326
+                        }
+                    });
 
                     const graphic = new Graphic({
-                        geometry: {
-                            type: "point",
-                            longitude: feature.geometry.x,
-                            latitude: feature.geometry.y
-                        },
-
-                        attributes: attr,
+                        geometry: polygon,
+                        attributes: feature.attributes,
 
                         symbol: {
-                            type: "simple-marker",
-                            color: "#00bcd4",
-                            size: 12,
+                            type: 'simple-fill',
+                            color: [255, 87, 34, 0.25],
                             outline: {
-                                color: "#ffffff",
+                                color: '#ff5722',
                                 width: 2
                             }
                         },
 
                         popupTemplate: {
-                            title: "Detail Survei Bangunan",
-                            content: popupContent
+                            title: 'Informasi Shape',
+                            content: Object.entries(feature.attributes ?? {})
+                                .map(([key, value]) =>
+                                    `<b>${key}</b>: ${value ?? '-'}`
+                                )
+                                .join('<br>')
                         }
                     });
 
-                    surveyLayer.add(graphic);
-
-                });
-
-
-                // Zoom otomatis ke seluruh titik
-                if (surveyLayer.graphics.length > 0) {
-
-                    view.goTo(
-                        surveyLayer.graphics.toArray()
-                    );
-
+                    shapeLayer.add(graphic);
+                    berhasil++;
                 }
 
-            })
-            .catch(error => {
-                console.error(
-                    "Gagal mengambil data Survey123:",
-                    error
+                console.log('Shape berhasil dimuat:', berhasil);
+
+            } catch (error) {
+                console.error('Gagal memuat Shape:', error);
+            }
+        }
+        // ==========================================
+        // 6. LOAD SURVEY123 DARI LARAVEL
+        // ==========================================
+
+        async function loadSurvey() {
+            console.log("Memuat data Survey123...");
+
+            const response = await fetch(
+                "/arcgis/features/survey-points"
+            );
+
+            if (!response.ok) {
+                throw new Error("Gagal mengambil data Survey123.");
+            }
+
+            const data = await response.json();
+
+            if (data.error || data.status === false) {
+                throw new Error(
+                    data.message || "Gagal mengambil data Survey123."
                 );
+            }
+
+            if (!data.features || data.features.length === 0) {
+                console.warn("Data Survey123 tidak ditemukan.");
+                surveyLayer.removeAll();
+                return;
+            }
+
+            surveyLayer.removeAll();
+
+            data.features.forEach(feature => {
+                const geometry = feature.geometry;
+                const attr = feature.attributes || {};
+
+                if (
+                    !geometry ||
+                    !Number.isFinite(geometry.x) ||
+                    !Number.isFinite(geometry.y)
+                ) {
+                    return;
+                }
+
+                // Validasi koordinat geografis
+                if (
+                    geometry.x === 0 ||
+                    geometry.y === 0 ||
+                    geometry.x < -180 ||
+                    geometry.x > 180 ||
+                    geometry.y < -90 ||
+                    geometry.y > 90
+                ) {
+                    return;
+                }
+
+                const point = new Point({
+                    longitude: geometry.x,
+                    latitude: geometry.y,
+                    spatialReference: {
+                        wkid: 4326
+                    }
+                });
+
+                const graphic = new Graphic({
+                    geometry: point,
+                    attributes: attr,
+
+                    symbol: {
+                        type: "simple-marker",
+                        color: "#00bcd4",
+                        size: 12,
+                        outline: {
+                            color: "#ffffff",
+                            width: 2
+                        }
+                    },
+
+                    popupTemplate: {
+                        title: "Detail Survei Bangunan",
+                        content: "Memuat informasi survei..."
+                    }
+                });
+
+                surveyLayer.add(graphic);
             });
-    </script>
-    <script>
-        require([
-            "esri/Map",
-            "esri/views/MapView",
-            "esri/layers/GraphicsLayer",
-            "esri/Graphic",
-            "esri/geometry/Polygon"
-        ], function(Map, MapView, GraphicsLayer, Graphic, Polygon) {
 
-            const map = new Map({
-                basemap: "topo-vector"
+            console.log(
+                "Survey123 berhasil dimuat:",
+                surveyLayer.graphics.length
+            );
+        }
+
+
+        // ==========================================
+        // 7. LOAD JARINGAN IRIGASI DARI LARAVEL
+        // ==========================================
+
+        async function loadIrigasi() {
+            console.log("Memuat Polygon Jaringan Irigasi...");
+
+            const url = window.arcgisLayerConfig?.irigasi;
+
+            if (!url) {
+                throw new Error(
+                    "URL endpoint Jaringan Irigasi tidak ditemukan."
+                );
+            }
+
+            const response = await fetch(url);
+
+            if (!response.ok) {
+                throw new Error(
+                    `Gagal mengambil data Irigasi. HTTP ${response.status}`
+                );
+            }
+
+            const data = await response.json();
+
+            if (data.error || data.status === false) {
+                throw new Error(
+                    data.message ||
+                    data.error?.message ||
+                    "Gagal mengambil data Jaringan Irigasi."
+                );
+            }
+
+            if (!data.features || data.features.length === 0) {
+                console.warn("Data Jaringan Irigasi tidak ditemukan.");
+                irigasiLayer.removeAll();
+                return;
+            }
+
+            irigasiLayer.removeAll();
+
+            data.features.forEach(feature => {
+                const geometry = feature.geometry;
+                const rings = geometry?.rings;
+
+                if (!rings || !rings.length) return;
+
+                const polygon = new Polygon({
+                    rings: rings,
+
+                    spatialReference: geometry.spatialReference ||
+                        data.spatialReference || {
+                            wkid: 4326
+                        }
+                });
+
+                const attr = feature.attributes || {};
+
+                const graphic = new Graphic({
+                    geometry: polygon,
+                    attributes: attr,
+
+                    symbol: {
+                        type: "simple-fill",
+                        color: [255, 255, 0, 0.35],
+                        outline: {
+                            color: [180, 140, 0, 1],
+                            width: 1.5
+                        }
+                    },
+
+                    popupTemplate: {
+                        title: "{NAMOBJ}",
+                        content: `
+                        <div>
+                            <b>Nama Daerah Irigasi:</b>
+                            {NAMA_DI}
+                        </div>
+
+                        <div>
+                            <b>Luas:</b>
+                            {LUAS_HA} Ha
+                        </div>
+
+                        <div>
+                            <b>Keterangan:</b>
+                            {KET}
+                        </div>
+                    `
+                    }
+                });
+
+                irigasiLayer.add(graphic);
             });
 
-            const view = new MapView({
-                container: "viewDiv",
-                map: map,
-                center: [112.3121, 0.6183],
-                zoom: 14
+            console.log(
+                "Polygon Jaringan Irigasi berhasil dimuat:",
+                irigasiLayer.graphics.length
+            );
+
+            // Arahkan peta ke lokasi polygon Irigasi
+            const firstGraphic = irigasiLayer.graphics.getItemAt(0);
+
+            if (firstGraphic?.geometry?.extent) {
+                await view.goTo(
+                    firstGraphic.geometry.extent.expand(1.5)
+                );
+            }
+        }
+
+
+        // ==========================================
+        // 8. FOTO DOKUMENTASI SURVEY123
+        // ==========================================
+
+        async function getSurveyPhotos(objectId) {
+            try {
+                const response = await fetch(
+                    `/arcgis/features/survey-points/${encodeURIComponent(objectId)}/attachments`
+                );
+
+                if (!response.ok) {
+                    throw new Error("Gagal mengambil foto Survey123.");
+                }
+
+                const result = await response.json();
+
+                if (
+                    !result.status ||
+                    !result.attachments?.length
+                ) {
+                    return `
+                    <div class="survey-no-photo">
+                        Belum ada foto dokumentasi.
+                    </div>
+                `;
+                }
+
+                return `
+                <div class="survey-photo-grid">
+                    ${result.attachments.map(photo => {
+                        const url = escapeHTML(photo.url);
+                        const name = escapeHTML(photo.name);
+
+                        return `
+                                                                            <div class="survey-photo-item">
+                                                                                <a
+                                                                                    href="${url}"
+                                                                                    target="_blank"
+                                                                                    rel="noopener"
+                                                                                >
+                                                                                    <img
+                                                                                        src="${url}"
+                                                                                        alt="${name}"
+                                                                                        loading="lazy"
+                                                                                    >
+                                                                                </a>
+
+                                                                                <div class="survey-photo-name">
+                                                                                    ${name}
+                                                                                </div>
+                                                                            </div>
+                                                                        `;
+                    }).join("")}
+                </div>
+            `;
+
+            } catch (error) {
+                console.error("SURVEY PHOTO ERROR:", error);
+
+                return `
+                <div class="survey-no-photo">
+                    Foto dokumentasi gagal dimuat.
+                </div>
+            `;
+            }
+        }
+
+
+        // ==========================================
+        // 9. POPUP SURVEY123
+        // ==========================================
+
+        view.on("click", async function(event) {
+            const hit = await view.hitTest(event);
+
+            const graphicResult = hit.results.find(result =>
+                result.graphic &&
+                result.graphic.layer === surveyLayer
+            );
+
+            if (!graphicResult) {
+                return;
+            }
+
+            const graphic = graphicResult.graphic;
+            const attr = graphic.attributes;
+
+            const objectId =
+                attr.objectid ??
+                attr.OBJECTID ??
+                attr.ObjectID;
+
+            if (objectId == null) {
+                console.warn("ObjectID Survey123 tidak ditemukan.");
+                return;
+            }
+
+            view.popup.open({
+                title: "Detail Survei Bangunan",
+                content: "Memuat informasi dan foto...",
+                location: graphic.geometry
             });
 
-            const layerObjects = [];
+            const photoHTML = await getSurveyPhotos(objectId);
 
-            fetch('/arcgis/features')
-                .then(response => response.json())
-                .then(data => {
+            const popupHTML = `
+            <div class="survey-popup">
 
-                    if (!data.features || data.features.length === 0) {
-                        console.warn("Data shape tidak ditemukan.");
+                <div class="survey-popup-section">
+                    <h4>Informasi Bangunan</h4>
+
+                    <div class="survey-popup-row">
+                        <span>ID Survey</span>
+                        <strong>${escapeHTML(objectId)}</strong>
+                    </div>
+
+                    <div class="survey-popup-row">
+                        <span>Jenis Bangunan</span>
+                        <strong>${escapeHTML(attr.jenis_bangunan)}</strong>
+                    </div>
+
+                    <div class="survey-popup-row">
+                        <span>Tipe Bangunan</span>
+                        <strong>${escapeHTML(attr.tipe_bangunan)}</strong>
+                    </div>
+
+                    <div class="survey-popup-row">
+                        <span>Fungsi Bangunan</span>
+                        <strong>${escapeHTML(attr.fungsi_bangunan)}</strong>
+                    </div>
+
+                    <div class="survey-popup-row">
+                        <span>Kondisi Bangunan</span>
+                        <strong>${escapeHTML(attr.kondisi_bangunan)}</strong>
+                    </div>
+
+                    <div class="survey-popup-row">
+                        <span>Tanggal Survei</span>
+                        <strong>${formatTanggal(attr.tanggal_survei)}</strong>
+                    </div>
+                </div>
+
+                <div class="survey-popup-section">
+                    <h4>Informasi Administrasi</h4>
+
+                    <div class="survey-popup-row">
+                        <span>Global ID</span>
+                        <strong>${escapeHTML(attr.globalid)}</strong>
+                    </div>
+
+                    <div class="survey-popup-row">
+                        <span>Dibuat Oleh</span>
+                        <strong>${escapeHTML(attr.Creator)}</strong>
+                    </div>
+
+                    <div class="survey-popup-row">
+                        <span>Waktu Pembuatan</span>
+                        <strong>${formatWaktu(attr.CreationDate)}</strong>
+                    </div>
+
+                    <div class="survey-popup-row">
+                        <span>Diedit Oleh</span>
+                        <strong>${escapeHTML(attr.Editor)}</strong>
+                    </div>
+
+                    <div class="survey-popup-row">
+                        <span>Waktu Perubahan</span>
+                        <strong>${formatWaktu(attr.EditDate)}</strong>
+                    </div>
+                </div>
+
+                <div class="survey-popup-section">
+                    <h4>Dokumentasi Foto</h4>
+                    ${photoHTML}
+                </div>
+
+            </div>
+        `;
+
+            if (view.popup.visible) {
+                view.popup.title = "Detail Survei Bangunan";
+                view.popup.content = popupHTML;
+            }
+        });
+
+
+        // ==========================================
+        // 10. LAYER CONTROL INDIVIDUAL
+        // ==========================================
+
+        const layerObjects = [{
+                id: "shape",
+                name: "Shape / Polygon",
+                layer: shapeLayer,
+                loaded: false,
+                load: loadShape
+            },
+            {
+                id: "survey",
+                name: "Survey123 - Titik Survey",
+                layer: surveyLayer,
+                loaded: false,
+                load: loadSurvey
+            },
+            {
+                id: "irigasi",
+                name: "Jaringan Irigasi",
+                layer: irigasiLayer,
+                loaded: false,
+                load: loadIrigasi
+            }
+        ];
+
+
+        // ==========================================
+        // 11. RENDER LAYER PANEL
+        // ==========================================
+
+        function renderLayerPanel() {
+            const layerList = document.getElementById("layer-list");
+
+            if (!layerList) {
+                console.warn("Elemen #layer-list tidak ditemukan.");
+                return;
+            }
+
+            layerList.innerHTML = "";
+
+            layerObjects.forEach(item => {
+                const row = document.createElement("div");
+                row.className = "layer-item";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.checked = item.layer.visible;
+
+                const label = document.createElement("span");
+                label.className = "layer-name";
+                label.textContent = item.name;
+
+                checkbox.addEventListener("change", async function() {
+                    const isVisible = checkbox.checked;
+
+                    if (!isVisible) {
+                        item.layer.visible = false;
                         return;
                     }
 
-                    let shapeNumber = 0;
+                    checkbox.disabled = true;
 
-                    data.features.forEach((feature, featureIndex) => {
+                    try {
+                        if (!item.loaded) {
+                            await item.load();
+                            item.loaded = true;
+                        }
 
-                        const rings = feature.geometry?.rings ?? [];
+                        item.layer.visible = true;
 
-                        // Setiap ring dibuat sebagai shape terpisah.
-                        rings.forEach((ring, ringIndex) => {
+                    } catch (error) {
+                        console.error(
+                            "Gagal memuat layer " + item.name,
+                            error
+                        );
 
-                            shapeNumber++;
+                        checkbox.checked = false;
+                        item.layer.visible = false;
 
-                            const graphicsLayer = new GraphicsLayer({
-                                title: `Shape ${shapeNumber}`,
-                                visible: true
-                            });
-
-                            const polygon = new Polygon({
-                                rings: [ring],
-                                spatialReference: {
-                                    wkid: 4326
-                                }
-                            });
-
-                            const graphic = new Graphic({
-                                geometry: polygon,
-                                attributes: feature.attributes,
-                                symbol: {
-                                    type: "simple-fill",
-                                    color: [0, 150, 100, 0.35],
-                                    outline: {
-                                        color: [0, 100, 70, 1],
-                                        width: 2
-                                    }
-                                },
-                                popupTemplate: {
-                                    title: `Shape ${shapeNumber}`,
-                                    content: `Luas: ${feature.attributes.luas ?? '-'}`
-                                }
-                            });
-
-                            graphicsLayer.add(graphic);
-                            map.add(graphicsLayer);
-
-                            layerObjects.push({
-                                id: shapeNumber,
-                                name: `Shape ${shapeNumber}`,
-                                layer: graphicsLayer,
-                                visible: true
-                            });
-
-                        });
-                    });
-
-                    renderLayerPanel();
-
-                    // Zoom ke seluruh shape
-                    const allGraphics = layerObjects.flatMap(item =>
-                        item.layer.graphics.toArray()
-                    );
-
-                    if (allGraphics.length > 0) {
-                        view.goTo(allGraphics);
+                    } finally {
+                        checkbox.disabled = false;
                     }
-
-                })
-                .catch(error => {
-                    console.error("Gagal memuat shape:", error);
                 });
 
+                row.appendChild(checkbox);
+                row.appendChild(label);
 
-            // Membuat daftar layer
-            function renderLayerPanel() {
+                layerList.appendChild(row);
+            });
+        }
 
-                const layerList = document.getElementById('layer-list');
 
-                layerList.innerHTML = '';
+        // ==========================================
+        // 12. INISIALISASI
+        // ==========================================
 
-                layerObjects.forEach(item => {
+        await view.when();
 
-                    const row = document.createElement('div');
-                    row.className = 'layer-item';
+        renderLayerPanel();
 
-                    const button = document.createElement('button');
-                    button.className = 'layer-eye';
-
-                    button.innerHTML = item.visible ? '👁️' : '🚫';
-                    button.title = item.visible ?
-                        'Sembunyikan shape' :
-                        'Tampilkan shape';
-
-                    const name = document.createElement('span');
-                    name.className = 'layer-name';
-                    name.textContent = item.name;
-
-                    button.addEventListener('click', function() {
-
-                        item.visible = !item.visible;
-
-                        item.layer.visible = item.visible;
-
-                        button.innerHTML = item.visible ? '👁️' : '🚫';
-
-                        button.title = item.visible ?
-                            'Sembunyikan shape' :
-                            'Tampilkan shape';
-
-                    });
-
-                    row.appendChild(button);
-                    row.appendChild(name);
-
-                    layerList.appendChild(row);
-
-                });
-            }
-
-        });
+        console.log("WebGIS berhasil diinisialisasi.");
+        console.log("Basemap:", map.basemap.id);
     </script>
 @endsection
