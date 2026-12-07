@@ -26,6 +26,87 @@
         width: calc(100% - 2 * var(--spacing-landing-gutter-mobile));
     }
 
+    @media (width < 64rem) {
+        .static-hero {
+            --landing-accent: #ffffff;
+            --landing-primary: #86dabb;
+            --landing-on-primary: #10281f;
+            --landing-control-border: #dcebe4;
+            --landing-muted: #e8f1ed;
+            --landing-selected: rgb(255 255 255 / 15%);
+
+            position: relative;
+            isolation: isolate;
+            width: 100%;
+            /* The navbar uses a 4.5rem row and a 1px bottom border. */
+            min-height: calc(100dvh - 4.5rem - 1px);
+            padding: clamp(1.5rem, 5dvh, 4.5rem) var(--spacing-landing-gutter-mobile) clamp(1.5rem, 6dvh, 3rem);
+            background-color: #102b26;
+            color: #ffffff;
+        }
+
+        .static-hero-image,
+        .static-hero::before {
+            position: absolute;
+            inset: 0;
+        }
+
+        .static-hero-image {
+            height: 100%;
+        }
+
+        .static-hero::before {
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(to top, #102b26f4, #102b26d1 max(66%, 34rem), #102b264d max(84%, 39rem), #102b2605 max(100%, 46rem));
+            content: '';
+        }
+
+        .static-hero-content {
+            position: relative;
+            z-index: 2;
+            align-self: end;
+            max-width: 40.625rem;
+        }
+
+        @media (width >= 40rem) {
+            .static-hero {
+                min-height: 42.5rem;
+                padding-block: 4.5rem 2.25rem;
+            }
+
+            .static-hero::before {
+                background: linear-gradient(to top, #102b26e8, #102b26c9 38%, #102b269c 55%, #102b263d 70%, #102b2608 88%, #102b2600);
+            }
+        }
+    }
+
+    @media (width >= 64rem) {
+        .static-hero {
+            /* The navbar uses a 5.25rem row and a 1px bottom border. */
+            --hero-available-height: calc(100dvh - 5.25rem - 1px);
+            --hero-block-padding: clamp(1.5rem, 6dvh, 5.375rem);
+
+            gap: 3.875rem;
+            min-height: var(--hero-available-height);
+            padding-block: var(--hero-block-padding);
+        }
+
+        .static-hero-image {
+            max-height: max(18rem, calc(var(--hero-available-height) - 2 * var(--hero-block-padding)));
+        }
+    }
+
+    @media (64rem <= width < 85rem) and (orientation: landscape) {
+        .static-hero {
+            --hero-block-padding: clamp(1.5rem, 4dvh, 3rem);
+            --text-landing-hero: clamp(3.5rem, 6vw, 4.875rem);
+            --text-landing-hero--line-height: 1.02;
+
+            width: calc(100% - clamp(5rem, 8vw, 7rem));
+        }
+    }
+
     .static-form-shell {
         @apply mx-auto max-w-[60rem];
         width: calc(100% - 2 * var(--spacing-landing-gutter-mobile));

@@ -4,35 +4,35 @@
 @section('description', 'Jelajahi persebaran daerah irigasi, saluran, dan bangunan irigasi di Provinsi Maluku Utara.')
 
 @section('content')
-    <section aria-labelledby="hero-heading" class="static-shell grid items-center gap-7 py-10 lg:grid-cols-[0.94fr_1fr] lg:gap-[3.875rem] lg:py-[5.375rem]">
-        <div class="lg:row-start-1">
-            <h1 id="hero-heading" class="font-landing-display text-landing-hero-mobile font-bold tracking-landing-display lg:text-landing-hero">
+    <section aria-labelledby="hero-heading"
+        class="static-hero static-shell grid items-center lg:grid-cols-[0.94fr_1fr]">
+        <div class="static-hero-content lg:row-start-1">
+            <h1 id="hero-heading"
+                class="font-landing-display text-landing-hero-mobile font-bold tracking-landing-display max-sm:text-[clamp(2.25rem,11vw,2.6875rem)]/[1.05] lg:text-landing-hero">
                 WebGIS Daerah Irigasi
             </h1>
-            <p class="mt-2 font-landing-display text-[1.5625rem]/[1.875rem] font-bold tracking-landing-display text-landing-accent lg:text-4xl">
+            <p
+                class="mt-2 font-landing-display text-[1.5625rem]/[1.875rem] font-bold tracking-landing-display text-landing-accent max-lg:text-[#dcebe4] lg:text-4xl">
                 Provinsi Maluku Utara
             </p>
-            <p class="mt-6 max-w-[31rem] text-landing-copy font-bold lg:mt-8 lg:text-landing-lead">
+            <p class="mt-6 max-w-[31rem] text-landing-copy font-bold max-lg:max-w-[37rem] max-sm:leading-6 lg:mt-8 lg:text-landing-lead">
                 Mengenal potensi, memantau sebaran, dan mengelola infrastruktur irigasi dalam satu peta digital.
             </p>
-            <p class="mt-3 max-w-[32rem] text-base/6 text-landing-muted lg:text-landing-copy">
-                Jelajahi sebaran daerah irigasi, jaringan saluran, dan infrastruktur pendukung untuk membantu perencanaan dan pengelolaan sumber daya air.
+            <p class="mt-3 max-w-[32rem] text-base/6 text-landing-muted max-lg:max-w-[37rem] lg:text-landing-copy">
+                Jelajahi sebaran daerah irigasi, jaringan saluran, dan infrastruktur pendukung untuk membantu perencanaan
+                dan pengelolaan sumber daya air.
             </p>
-            <div class="mt-6 grid gap-3 sm:flex">
+            <div class="mt-6 grid gap-3 max-lg:mt-12 sm:flex">
                 <a class="static-button static-button-primary">
                     Jelajahi Peta Irigasi <span aria-hidden="true" class="text-lg leading-none">→</span>
                 </a>
                 <a href="#tentang" class="static-button static-button-outline">Lihat Informasi</a>
             </div>
         </div>
-        <img
-            src="{{ asset('assets/landing/saluran-irigasi.webp') }}"
-            alt="Saluran irigasi di tepi lahan pertanian dengan pegunungan di kejauhan"
-            width="1400"
-            height="933"
+        <img src="{{ asset('assets/landing/saluran-irigasi.webp') }}"
+            alt="Saluran irigasi di tepi lahan pertanian dengan pegunungan di kejauhan" width="1400" height="933"
             fetchpriority="high"
-            class="row-start-1 aspect-[342/254] w-full rounded-landing-card object-cover lg:col-start-2 lg:aspect-[617/644] lg:rounded-[1.125rem]"
-        >
+            class="static-hero-image w-full object-cover lg:col-start-2 lg:row-start-1 lg:aspect-[617/644] lg:rounded-[1.125rem]">
     </section>
 
     <section id="tentang" aria-labelledby="tentang-heading" class="scroll-mt-6 bg-landing-section">
