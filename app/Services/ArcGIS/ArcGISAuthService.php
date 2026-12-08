@@ -44,19 +44,34 @@ class ArcGISAuthService
                 'Refresh token tidak tersedia. Silakan login ulang ke ArcGIS.'
             );
         }
+        $clientId = config('services.arcgis.client_id');
+        $clientSecret = config('services.arcgis.client_secret');
 
+        if (empty($clientId) || empty($clientSecret)) {
+            throw new RuntimeException(
+                'ArcGIS Client ID atau Client Secret kosong.'
+            );
+        }
         $refreshToken = Crypt::decryptString(
             $connection->refresh_token
         );
 
+        logger()->info('ArcGIS Refresh Token Request', [
+            'portal' => config('services.arcgis.portal'),
+            'client_id_filled' => !empty($clientId),
+            'client_secret_filled' => !empty($clientSecret),
+            'refresh_token_filled' => !empty($refreshToken),
+        ]);
         $response = Http::asForm()
-            ->timeout(30)
+            ->connectTimeout(30)
+            ->timeout(60)
+            ->retry(2, 1000)
             ->post(
                 rtrim(config('services.arcgis.portal'), '/')
                     . '/sharing/rest/oauth2/token',
                 [
-                    'client_id' => config('services.arcgis.client_id'),
-                    'client_secret' => config('services.arcgis.client_secret'),
+                    'client_id' => $clientId,
+                    'client_secret' => $clientSecret,
                     'grant_type' => 'refresh_token',
                     'refresh_token' => $refreshToken,
                     'f' => 'json',

@@ -145,14 +145,23 @@ class ProcessGisUpload implements ShouldQueue
                 'Memeriksa metadata Feature Service.'
             );
 
-            $service = $arcgis->getFeatureService($serviceUrl);
+            // $service = $arcgis->getFeatureService($serviceUrl);
+
+            // if (empty($service['layers'])) {
+            //     throw new \Exception(
+            //         'Feature Service berhasil dibuat, tetapi tidak memiliki layer.'
+            //     );
+            // }
+            $service = $this->waitForFeatureService(
+                $arcgis,
+                $serviceUrl
+            );
 
             if (empty($service['layers'])) {
                 throw new \Exception(
                     'Feature Service berhasil dibuat, tetapi tidak memiliki layer.'
                 );
             }
-
             $this->log(
                 'feature_service_check',
                 'success',
@@ -240,5 +249,57 @@ class ProcessGisUpload implements ShouldQueue
             'started_at' => now(),
             'finished_at' => now(),
         ]);
+    }
+
+    // waiting gis upload
+    private function waitForFeatureService(
+        ArcGISService $arcgis,
+        string $serviceUrl
+    ): array {
+        $maxAttempts = 30;
+        $lastError = null;
+
+        for ($i = 1; $i <= $maxAttempts; $i++) {
+            try {
+                $service = $arcgis->getFeatureService($serviceUrl);
+
+                if (!empty($service['layers'])) {
+                    $this->log(
+                        'feature_service_check',
+                        'success',
+                        "Feature Service siap pada percobaan ke-{$i}.",
+                        [
+                            'attempt' => $i,
+                            'layers' => $service['layers'],
+                        ]
+                    );
+
+                    return $service;
+                }
+
+                $lastError = 'Feature Service belum memiliki layer.';
+            } catch (\Throwable $e) {
+                $lastError = $e->getMessage();
+            }
+
+            $this->log(
+                'feature_service_check',
+                'processing',
+                "Menunggu Feature Service siap. Percobaan {$i}/{$maxAttempts}.",
+                [
+                    'attempt' => $i,
+                    'last_error' => $lastError,
+                ]
+            );
+
+            if ($i < $maxAttempts) {
+                sleep(10);
+            }
+        }
+
+        throw new \RuntimeException(
+            'Feature Service belum siap setelah 5 menit. ' .
+                ($lastError ?? '')
+        );
     }
 }

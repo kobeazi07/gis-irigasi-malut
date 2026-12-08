@@ -43,15 +43,11 @@ class ArcGISService
     // 1. UPLOAD ITEM
     // ==========================================
 
-    public function uploadItem(
-        string $filePath,
-        array $metadata
-    ): array {
 
+    public function uploadItem(string $filePath, array $metadata): array
+    {
         if (!is_file($filePath)) {
-            throw new RuntimeException(
-                'File yang akan diupload tidak ditemukan.'
-            );
+            throw new RuntimeException('File GeoJSON tidak ditemukan.');
         }
 
         $url = $this->portalUrl()
@@ -59,34 +55,69 @@ class ArcGISService
             . $this->getUsername()
             . '/addItem';
 
-        $response = Http::timeout(300)
-            ->attach(
-                'file',
-                file_get_contents($filePath),
-                basename($filePath)
-            )
-            ->post($url, [
-                'f' => 'json',
-                'token' => $this->getAccessToken(),
-                'title' => $metadata['title'],
-                'type' => $metadata['type'],
-                'tags' => 'GIS, Irigasi, Laravel',
-                'description' => 'Data GIS hasil upload aplikasi.',
-            ]);
+        $token = $this->getAccessToken();
 
-        $data = $response->json();
-        if (
-            !$response->successful() ||
-            !is_array($data) ||
-            !empty($data['error']) ||
-            empty($data['id'])
-        ) {
-            throw new RuntimeException(
-                'Upload item ArcGIS gagal: ' . json_encode($data)
-            );
+        $maxAttempts = 3;
+
+        for ($attempt = 1; $attempt <= $maxAttempts; $attempt++) {
+            try {
+                logger()->info('ArcGIS addItem attempt', [
+                    'attempt' => $attempt,
+                    'url' => $url,
+                    'file_size' => filesize($filePath),
+                ]);
+
+                $response = Http::connectTimeout(30)
+                    ->timeout(300)
+                    ->attach(
+                        'file',
+                        file_get_contents($filePath),
+                        basename($filePath)
+                    )
+                    ->post($url, [
+                        'f' => 'json',
+                        'token' => $token,
+                        'title' => $metadata['title'],
+                        'type' => $metadata['type'],
+                        'tags' => 'GIS, Irigasi, Laravel',
+                        'description' => 'Data GIS hasil upload aplikasi.',
+                    ]);
+
+                $data = $response->json();
+
+                if (!$response->successful() || empty($data['id'])) {
+                    throw new RuntimeException(
+                        'Gagal upload GeoJSON: ' .
+                            ($data['error']['message'] ?? 'Respons ArcGIS tidak valid.')
+                    );
+                }
+
+                logger()->info('ArcGIS addItem success', [
+                    'item_id' => $data['id'],
+                ]);
+
+                return $data;
+            } catch (\Illuminate\Http\Client\ConnectionException $e) {
+                $message = $e->getMessage();
+
+                $isDnsError = str_contains($message, 'Could not resolve host')
+                    || str_contains($message, 'Resolving timed out');
+
+                logger()->error('ArcGIS addItem connection failed', [
+                    'attempt' => $attempt,
+                    'message' => $message,
+                    'is_dns_error' => $isDnsError,
+                ]);
+
+                if (!$isDnsError || $attempt === $maxAttempts) {
+                    throw $e;
+                }
+
+                sleep(3);
+            }
         }
 
-        return $data;
+        throw new RuntimeException('Upload GeoJSON gagal setelah beberapa percobaan.');
     }
 
     // ==========================================

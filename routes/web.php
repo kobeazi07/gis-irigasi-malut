@@ -32,6 +32,10 @@ Route::get('/arcgis/features-irigasi', [
     DashboardController::class,
     'featuresIrigasi'
 ])->name('arcgis.features-irigasi');
+Route::get('/arcgis/features-aha-potensial', [
+    DashboardController::class,
+    'featuresAhaPotensial'
+])->name('arcgis.features-aha-potensial');
 Route::get('/arcgis/test-connection', function () {
     $connection = \App\Models\ArcGISConnection::latest('id')->first();
 

@@ -11,17 +11,19 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Log;
 use App\Jobs\ProcessGisUpload;
 
 class GisUploadController extends Controller
 {
+
     public function store(Request $request)
     {
         $validator = Validator::make($request->all(), [
             'file_geojson' => [
                 'required',
                 'file',
-                'max:90000', // 90 MB
+                'max:90000',
             ],
             'category' => [
                 'required',
@@ -53,11 +55,16 @@ class GisUploadController extends Controller
                 ->withInput();
         }
 
-        // Baca dan validasi isi GeoJSON
+        // Validasi isi GeoJSON
         try {
             $content = file_get_contents($file->getRealPath());
 
-            $geojson = json_decode($content, true, 512, JSON_THROW_ON_ERROR);
+            $geojson = json_decode(
+                $content,
+                true,
+                512,
+                JSON_THROW_ON_ERROR
+            );
 
             if (
                 !is_array($geojson) ||
@@ -78,7 +85,7 @@ class GisUploadController extends Controller
                 ->withInput();
         }
 
-        // Cari atau buat layer berdasarkan kategori dan area irigasi
+        // Cari atau buat layer
         $layer = GisLayer::firstOrCreate(
             [
                 'category' => $request->category,
@@ -92,7 +99,7 @@ class GisUploadController extends Controller
             ]
         );
 
-        // Simpan file asli ke storage/app/private/gis/uploads
+        // Simpan file
         $filename = Str::uuid() . '.geojson';
 
         $path = $file->storeAs(
@@ -101,6 +108,14 @@ class GisUploadController extends Controller
             'local'
         );
 
+        if (!$path) {
+            return back()->with(
+                'error',
+                'File GeoJSON gagal disimpan.'
+            );
+        }
+
+        // Buat data upload
         try {
             $upload = GisUpload::create([
                 'gis_layer_id' => $layer->id,
@@ -111,18 +126,42 @@ class GisUploadController extends Controller
                 'status' => 'queued',
                 'uploaded_by' => Auth::id(),
             ]);
-
-            // Jalankan proses upload ke ArcGIS Online
-            ProcessGisUpload::dispatch($upload->id);
         } catch (\Throwable $e) {
             Storage::disk('local')->delete($path);
             throw $e;
         }
 
-        return back()->with(
-            'success',
-            'GeoJSON berhasil diunggah. Proses publikasi ke ArcGIS Online sedang berjalan.'
-        );
+        // Jalankan Job secara synchronous
+        try {
+            ProcessGisUpload::dispatchSync($upload->id);
+
+            $upload->refresh();
+
+            if ($upload->status === 'published') {
+                return back()->with(
+                    'success',
+                    'GeoJSON berhasil dipublikasikan menjadi Feature Layer di ArcGIS Online.'
+                );
+            }
+
+            return back()->with(
+                'error',
+                'Proses publikasi belum berhasil. Status: ' . $upload->status
+            );
+        } catch (\Throwable $e) {
+            $upload->refresh();
+
+            Log::error('GisUpload synchronous execution failed', [
+                'upload_id' => $upload->id,
+                'status' => $upload->status,
+                'error' => $e->getMessage(),
+            ]);
+
+            return back()->with(
+                'error',
+                'Gagal mempublikasikan GeoJSON: ' . $e->getMessage()
+            );
+        }
     }
 
     public function status(GisUpload $upload)

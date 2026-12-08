@@ -71,8 +71,8 @@
         }
 
         /* =========================================
-                                                                                                                                                               ARCGIS POPUP - MAIN CONTAINER
-                                                                                                                                                            ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                       ARCGIS POPUP - MAIN CONTAINER
+                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
 
         .esri-popup__main-container {
             min-width: 300px !important;
@@ -82,8 +82,8 @@
         }
 
         /* =========================================
-                                                                                                                                                               POPUP CONTENT VISIBILITY
-                                                                                                                                                            ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                       POPUP CONTENT VISIBILITY
+                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__heading,
@@ -95,8 +95,8 @@
         }
 
         /* =========================================
-                                                                                                                                                               POPUP TEXT
-                                                                                                                                                            ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                       POPUP TEXT
+                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
 
         .esri-popup .esri-features__heading {
             color: #323232 !important;
@@ -112,8 +112,8 @@
         }
 
         /* =========================================
-                                                                                                                                                               POPUP BACKGROUND
-                                                                                                                                                            ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                       POPUP BACKGROUND
+                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__container {
@@ -221,7 +221,8 @@
     </main>
     <script>
         window.arcgisLayerConfig = {
-            irigasi: "{{ route('arcgis.features-irigasi') }}"
+            irigasi: "{{ route('arcgis.features-irigasi') }}",
+            ahaPotensial: "{{ route('arcgis.features-aha-potensial') }}"
         };
     </script>
 
@@ -280,11 +281,16 @@
             visible: false
         });
 
+        const ahaPotensialLayer = new GraphicsLayer({
+            title: "Aha Potensial",
+            visible: false
+        });
         // Masukkan semua layer ke peta
         map.addMany([
             shapeLayer,
             surveyLayer,
-            irigasiLayer
+            irigasiLayer,
+            ahaPotensialLayer
         ]);
 
 
@@ -403,6 +409,7 @@
         //         "Shape berhasil dimuat:",
         //         shapeLayer.graphics.length
         //     );
+
         // }
         async function loadShape() {
             try {
@@ -457,6 +464,68 @@
                     });
 
                     shapeLayer.add(graphic);
+                    berhasil++;
+                }
+
+                console.log('Shape berhasil dimuat:', berhasil);
+
+            } catch (error) {
+                console.error('Gagal memuat Shape:', error);
+            }
+        }
+        async function loadPotensialAha() {
+            try {
+                console.log('Memuat Shape / Polygon...');
+
+                const response = await fetch('/arcgis/features-aha-potensial');
+                const data = await response.json();
+
+                console.log('Shape geometry type:', data.geometryType);
+                console.log('Jumlah Shape:', data.features?.length);
+
+                ahaPotensialLayer.removeAll();
+
+                let berhasil = 0;
+
+                for (const feature of data.features ?? []) {
+                    const geometry = feature.geometry;
+
+                    if (!geometry?.rings?.length) {
+                        console.warn('Geometry tidak memiliki rings:', feature);
+                        continue;
+                    }
+
+                    const polygon = new Polygon({
+                        rings: geometry.rings,
+                        spatialReference: {
+                            wkid: geometry.spatialReference?.wkid || 4326
+                        }
+                    });
+
+                    const graphic = new Graphic({
+                        geometry: polygon,
+                        attributes: feature.attributes,
+
+                        symbol: {
+                            type: 'simple-fill',
+                            color: [37, 150, 190, 0.2],
+                            outline: {
+                                color: '#2596be',
+                                width: 2
+                            }
+                        },
+
+                        popupTemplate: {
+                            title: 'Informasi Shape',
+                            content: Object.entries(feature.attributes ?? {})
+                                .map(([key, value]) =>
+                                    `<b>${key}</b>: ${value ?? '-'}`
+                                )
+                                .join('<br>')
+                        }
+                    });
+
+                    ahaPotensialLayer.add(graphic);
                     berhasil++;
                 }
 
@@ -595,11 +664,12 @@
             if (!data.features || data.features.length === 0) {
                 console.warn("Data Jaringan Irigasi tidak ditemukan.");
                 irigasiLayer.removeAll();
+                ahaPotensialLayer.removeAll();
                 return;
             }
 
             irigasiLayer.removeAll();
-
+            ahaPotensialLayer.removeAll();
             data.features.forEach(feature => {
                 const geometry = feature.geometry;
                 const rings = geometry?.rings;
@@ -652,6 +722,8 @@
                 });
 
                 irigasiLayer.add(graphic);
+                ahaPotensialLayer.add(graphic);
+
             });
 
             console.log(
@@ -659,9 +731,14 @@
                 irigasiLayer.graphics.length
             );
 
+            console.log(
+                "Polygon Jaringan Aha Potensial berhasil dimuat:",
+                ahaPotensialLayer.graphics.length
+            );
+
             // Arahkan peta ke lokasi polygon Irigasi
             const firstGraphic = irigasiLayer.graphics.getItemAt(0);
-
+            const secondGraphic = ahaPotensialLayer.graphics.getItemAt(0);
             if (firstGraphic?.geometry?.extent) {
                 await view.goTo(
                     firstGraphic.geometry.extent.expand(1.5)
@@ -704,24 +781,24 @@
                         const name = escapeHTML(photo.name);
 
                         return `
-                                                                            <div class="survey-photo-item">
-                                                                                <a
-                                                                                    href="${url}"
-                                                                                    target="_blank"
-                                                                                    rel="noopener"
-                                                                                >
-                                                                                    <img
-                                                                                        src="${url}"
-                                                                                        alt="${name}"
-                                                                                        loading="lazy"
-                                                                                    >
-                                                                                </a>
+                                                                                                                                                                                                                                                                                    <div class="survey-photo-item">
+                                                                                                                                                                                                                                                                                        <a
+                                                                                                                                                                                                                                                                                            href="${url}"
+                                                                                                                                                                                                                                                                                            target="_blank"
+                                                                                                                                                                                                                                                                                            rel="noopener"
+                                                                                                                                                                                                                                                                                        >
+                                                                                                                                                                                                                                                                                            <img
+                                                                                                                                                                                                                                                                                                src="${url}"
+                                                                                                                                                                                                                                                                                                alt="${name}"
+                                                                                                                                                                                                                                                                                                loading="lazy"
+                                                                                                                                                                                                                                                                                            >
+                                                                                                                                                                                                                                                                                        </a>
 
-                                                                                <div class="survey-photo-name">
-                                                                                    ${name}
-                                                                                </div>
-                                                                            </div>
-                                                                        `;
+                                                                                                                                                                                                                                                                                        <div class="survey-photo-name">
+                                                                                                                                                                                                                                                                                            ${name}
+                                                                                                                                                                                                                                                                                        </div>
+                                                                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                                                                `;
                     }).join("")}
                 </div>
             `;
@@ -880,6 +957,13 @@
                 layer: irigasiLayer,
                 loaded: false,
                 load: loadIrigasi
+            },
+            {
+                id: "potensial-aha",
+                name: "Potensial Aha",
+                layer: ahaPotensialLayer,
+                loaded: false,
+                load: loadPotensialAha
             }
         ];
 

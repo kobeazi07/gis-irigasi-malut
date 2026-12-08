@@ -409,6 +409,44 @@ class DashboardController extends Controller
 
         return response()->json($data);
     }
+    public function featuresAhaPotensial()
+    {
+        $token = $this->getSharedArcGISAccessToken();
+
+        if (!$token) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Koneksi ArcGIS belum tersedia.'
+            ], 401);
+        }
+
+        $url = config('services.arcgis.potential_aha_layer_url');
+        $layerId = config('services.arcgis.irigasi_layer_id', 0);
+
+        $response = Http::timeout(30)->get(
+            rtrim($url, '/') . '/' . $layerId . '/query',
+            [
+                'where' => '1=1',
+                'outFields' => '*',
+                'returnGeometry' => 'true',
+                'outSR' => 4326,
+                'f' => 'json',
+                'token' => $token,
+            ]
+        );
+
+        $data = $response->json();
+
+        if (!$response->successful() || isset($data['error'])) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Gagal mengambil data Polygon Irigasi.',
+                'detail' => $data['error'] ?? $response->body(),
+            ], 502);
+        }
+
+        return response()->json($data);
+    }
     private function getSharedArcGISAccessToken()
     {
 
