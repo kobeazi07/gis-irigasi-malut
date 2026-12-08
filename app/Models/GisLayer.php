@@ -33,4 +33,18 @@ class GisLayer extends Model
     {
         return $this->hasMany(GisLayerTable::class, 'gis_layer_id');
     }
+    protected function casts(): array
+    {
+        return [
+            'color' => 'array',
+        ];
+    }
+    protected static function booted(): void
+    {
+        static::creating(function ($layer) {
+            if (empty($layer->color)) {
+                $layer->color = [255, 152, 0, 0.5];
+            }
+        });
+    }
 }

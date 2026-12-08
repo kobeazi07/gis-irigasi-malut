@@ -51,14 +51,18 @@
                             <option value="fungsional">Fungsional</option>
                             <option value="potensial">Potensial</option>
                             <option value="saluran">Saluran</option>
+                            <option value="baku">Baku</option>
                         </select>
                     </div>
 
                     <div class="mb-4">
                         <label class="form-label">Daerah Irigasi</label>
-
-                        <input type="text" name="irrigation_area" class="form-control" placeholder="Contoh: Aha"
-                            required>
+                        <select name="irrigation_area" class="form-control" required>
+                            <option value="">Pilih Kawasan</option>
+                            <option value="aha">Aha</option>
+                            <option value="gane-timur">Gane Timur</option>
+                            <option value="wayamli">Wayamli</option>
+                        </select>
                     </div>
 
 

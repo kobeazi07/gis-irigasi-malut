@@ -71,8 +71,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                       ARCGIS POPUP - MAIN CONTAINER
-                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                       ARCGIS POPUP - MAIN CONTAINER
+                                                                                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
 
         .esri-popup__main-container {
             min-width: 300px !important;
@@ -82,8 +82,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                       POPUP CONTENT VISIBILITY
-                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                       POPUP CONTENT VISIBILITY
+                                                                                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__heading,
@@ -95,8 +95,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                       POPUP TEXT
-                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                       POPUP TEXT
+                                                                                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
 
         .esri-popup .esri-features__heading {
             color: #323232 !important;
@@ -112,8 +112,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                       POPUP BACKGROUND
-                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                       POPUP BACKGROUND
+                                                                                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__container {
@@ -219,12 +219,7 @@
 
         </div>
     </main>
-    <script>
-        window.arcgisLayerConfig = {
-            irigasi: "{{ route('arcgis.features-irigasi') }}",
-            ahaPotensial: "{{ route('arcgis.features-aha-potensial') }}"
-        };
-    </script>
+
 
     <script type="module">
         // ==========================================
@@ -237,6 +232,7 @@
         import Graphic from "https://js.arcgis.com/4.31/@arcgis/core/Graphic.js";
         import Polygon from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Polygon.js";
         import Point from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Point.js";
+        import Polyline from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Polyline.js";
 
 
         // ==========================================
@@ -281,16 +277,13 @@
             visible: false
         });
 
-        const ahaPotensialLayer = new GraphicsLayer({
-            title: "Aha Potensial",
-            visible: false
-        });
+
         // Masukkan semua layer ke peta
         map.addMany([
             shapeLayer,
             surveyLayer,
-            irigasiLayer,
-            ahaPotensialLayer
+
+
         ]);
 
 
@@ -483,7 +476,6 @@
                 console.log('Shape geometry type:', data.geometryType);
                 console.log('Jumlah Shape:', data.features?.length);
 
-                ahaPotensialLayer.removeAll();
 
                 let berhasil = 0;
 
@@ -525,7 +517,7 @@
                         }
                     });
 
-                    ahaPotensialLayer.add(graphic);
+
                     berhasil++;
                 }
 
@@ -663,13 +655,11 @@
 
             if (!data.features || data.features.length === 0) {
                 console.warn("Data Jaringan Irigasi tidak ditemukan.");
-                irigasiLayer.removeAll();
-                ahaPotensialLayer.removeAll();
+
                 return;
             }
 
-            irigasiLayer.removeAll();
-            ahaPotensialLayer.removeAll();
+
             data.features.forEach(feature => {
                 const geometry = feature.geometry;
                 const rings = geometry?.rings;
@@ -721,99 +711,373 @@
                     }
                 });
 
-                irigasiLayer.add(graphic);
-                ahaPotensialLayer.add(graphic);
+
 
             });
 
-            console.log(
-                "Polygon Jaringan Irigasi berhasil dimuat:",
-                irigasiLayer.graphics.length
-            );
 
-            console.log(
-                "Polygon Jaringan Aha Potensial berhasil dimuat:",
-                ahaPotensialLayer.graphics.length
-            );
+
+
 
             // Arahkan peta ke lokasi polygon Irigasi
-            const firstGraphic = irigasiLayer.graphics.getItemAt(0);
-            const secondGraphic = ahaPotensialLayer.graphics.getItemAt(0);
-            if (firstGraphic?.geometry?.extent) {
-                await view.goTo(
-                    firstGraphic.geometry.extent.expand(1.5)
-                );
+
+        }
+        // async function loadDynamicLayers() {
+        //     console.log("Memuat layer dinamis...");
+
+        //     const response = await fetch('/arcgis/features-irigasi');
+
+        //     if (!response.ok) {
+        //         throw new Error(`Gagal mengambil layer dinamis. HTTP ${response.status}`);
+        //     }
+
+        //     const data = await response.json();
+
+        //     if (data.status === false) {
+        //         throw new Error(data.message || "Gagal mengambil layer dinamis.");
+        //     }
+
+        //     const features = data.features ?? [];
+
+        //     // Kelompokkan fitur berdasarkan GIS Layer ID
+        //     const groupedLayers = new globalThis.Map();
+
+        //     features.forEach(feature => {
+        //         const attr = feature.attributes ?? {};
+        //         const layerId = attr.gis_layer_id;
+
+        //         if (layerId == null) return;
+
+        //         if (!groupedLayers.has(layerId)) {
+        //             groupedLayers.set(layerId, {
+        //                 id: layerId,
+        //                 name: attr.gis_layer_name || `Layer ${layerId}`,
+        //                 features: []
+        //             });
+        //         }
+
+        //         groupedLayers.get(layerId).features.push(feature);
+        //     });
+
+        //     // Buat GraphicsLayer untuk masing-masing layer database
+        //     for (const item of groupedLayers.values()) {
+
+        //         const graphicsLayer = new GraphicsLayer({
+        //             title: item.name,
+        //             visible: false
+        //         });
+
+        //         item.features.forEach(feature => {
+        //             const geometry = feature.geometry;
+        //             const attributes = feature.attributes ?? {};
+
+        //             if (!geometry) return;
+
+        //             let arcgisGeometry;
+        //             let symbol;
+
+        //             // POLYGON
+        //             if (geometry.rings?.length) {
+        //                 arcgisGeometry = new Polygon({
+        //                     rings: geometry.rings,
+        //                     spatialReference: geometry.spatialReference || {
+        //                         wkid: 4326
+        //                     }
+        //                 });
+
+        //                 symbol = {
+        //                     type: "simple-fill",
+        //                     color: [0, 150, 100, 0.25],
+        //                     outline: {
+        //                         color: [0, 100, 70, 1],
+        //                         width: 1.5
+        //                     }
+        //                 };
+        //             }
+
+        //             // POLYLINE
+        //             else if (geometry.paths?.length) {
+        //                 arcgisGeometry = new Polyline({
+        //                     paths: geometry.paths,
+        //                     spatialReference: geometry.spatialReference || {
+        //                         wkid: 4326
+        //                     }
+        //                 });
+
+        //                 symbol = {
+        //                     type: "simple-line",
+        //                     color: [255, 140, 0, 1],
+        //                     width: 2
+        //                 };
+        //             }
+
+        //             // Geometry tidak dikenal
+        //             else {
+        //                 console.warn("Geometry tidak dikenali:", feature);
+        //                 return;
+        //             }
+
+        //             const graphic = new Graphic({
+        //                 geometry: arcgisGeometry,
+        //                 attributes: attributes,
+        //                 symbol: symbol,
+
+        //                 popupTemplate: {
+        //                     title: item.name,
+        //                     content: Object.entries(attributes)
+        //                         .map(([key, value]) =>
+        //                             `<b>${escapeHTML(key)}</b>: ${escapeHTML(value)}`
+        //                         )
+        //                         .join("<br>")
+        //                 }
+        //             });
+
+        //             graphicsLayer.add(graphic);
+        //         });
+
+        //         // Masukkan layer ke peta
+        //         map.add(graphicsLayer);
+
+        //         // Masukkan ke daftar kontrol layer
+        //         layerObjects.push({
+        //             id: `dynamic-${item.id}`,
+        //             name: item.name,
+        //             layer: graphicsLayer,
+        //             loaded: true,
+        //             load: async () => {}
+        //         });
+        //     }
+
+        //     console.log(
+        //         "Layer dinamis berhasil dimuat:",
+        //         groupedLayers.size
+        //     );
+        // }
+
+        async function loadDynamicLayers() {
+            console.log("Memuat layer dinamis...");
+
+            const response = await fetch('/arcgis/features-irigasi');
+
+            if (!response.ok) {
+                throw new Error(`Gagal mengambil layer dinamis. HTTP ${response.status}`);
             }
+
+            const data = await response.json();
+
+            if (data.status === false) {
+                throw new Error(data.message || "Gagal mengambil layer dinamis.");
+            }
+
+            const features = data.features ?? [];
+
+            // Kelompokkan fitur berdasarkan GIS Layer ID
+            const groupedLayers = new globalThis.Map();
+
+            features.forEach(feature => {
+                const attr = feature.attributes ?? {};
+                const layerId = attr.gis_layer_id;
+
+                if (layerId == null) return;
+
+                if (!groupedLayers.has(layerId)) {
+                    groupedLayers.set(layerId, {
+                        id: layerId,
+                        name: attr.gis_layer_name || `Layer ${layerId}`,
+                        color: normalizeLayerColor(attr.gis_layer_color),
+                        features: []
+                    });
+                }
+
+                groupedLayers.get(layerId).features.push(feature);
+            });
+
+            // Buat GraphicsLayer untuk masing-masing layer database
+            for (const item of groupedLayers.values()) {
+
+                const graphicsLayer = new GraphicsLayer({
+                    title: item.name,
+                    visible: false
+                });
+
+                item.features.forEach(feature => {
+                    const geometry = feature.geometry;
+                    const attributes = feature.attributes ?? {};
+
+                    if (!geometry) return;
+
+                    let arcgisGeometry;
+                    let symbol;
+
+                    // POLYGON
+                    if (geometry.rings?.length) {
+                        arcgisGeometry = new Polygon({
+                            rings: geometry.rings,
+                            spatialReference: geometry.spatialReference || {
+                                wkid: 4326
+                            }
+                        });
+
+                        symbol = {
+                            type: "simple-fill",
+                            color: item.color,
+                            outline: {
+                                color: [
+                                    item.color[0],
+                                    item.color[1],
+                                    item.color[2],
+                                    1
+                                ],
+                                width: 1.5
+                            }
+                        };
+                    }
+
+                    // POLYLINE
+                    else if (geometry.paths?.length) {
+                        arcgisGeometry = new Polyline({
+                            paths: geometry.paths,
+                            spatialReference: geometry.spatialReference || {
+                                wkid: 4326
+                            }
+                        });
+
+                        symbol = {
+                            type: "simple-line",
+                            color: item.color,
+                            width: 2
+                        };
+                    }
+
+                    // Geometry tidak dikenal
+                    else {
+                        console.warn("Geometry tidak dikenali:", feature);
+                        return;
+                    }
+
+                    const graphic = new Graphic({
+                        geometry: arcgisGeometry,
+                        attributes: attributes,
+                        symbol: symbol,
+
+                        popupTemplate: {
+                            title: item.name,
+                            content: Object.entries(attributes)
+                                .map(([key, value]) =>
+                                    `<b>${escapeHTML(key)}</b>: ${escapeHTML(value)}`
+                                )
+                                .join("<br>")
+                        }
+                    });
+
+                    graphicsLayer.add(graphic);
+                });
+
+                // Masukkan layer ke peta
+                map.add(graphicsLayer);
+
+                // Masukkan ke daftar kontrol layer
+                layerObjects.push({
+                    id: `dynamic-${item.id}`,
+                    name: item.name,
+                    layer: graphicsLayer,
+                    loaded: true,
+                    load: async () => {}
+                });
+            }
+
+            console.log(
+                "Layer dinamis berhasil dimuat:",
+                groupedLayers.size
+            );
         }
 
+        // Normalisasi warna RGBA
+        function normalizeLayerColor(color) {
+            const defaultColor = [255, 152, 0, 0.5];
 
+            if (!Array.isArray(color) || color.length < 4) {
+                return defaultColor;
+            }
+
+            const rgba = color.map(Number);
+
+            if (
+                rgba.slice(0, 3).some(value =>
+                    !Number.isFinite(value) || value < 0 || value > 255
+                ) ||
+                !Number.isFinite(rgba[3]) ||
+                rgba[3] < 0 ||
+                rgba[3] > 1
+            ) {
+                return defaultColor;
+            }
+
+            return rgba;
+        }
         // ==========================================
         // 8. FOTO DOKUMENTASI SURVEY123
         // ==========================================
 
         async function getSurveyPhotos(objectId) {
             try {
-                const response = await fetch(
-                    `/arcgis/features/survey-points/${encodeURIComponent(objectId)}/attachments`
-                );
+                const url = `/arcgis/features/survey-points/${encodeURIComponent(objectId)}/attachments`;
+
+                console.log("Object ID:", objectId);
+                console.log("Request URL:", url);
+
+                const response = await fetch(url);
+
+                console.log("HTTP Status:", response.status);
+
+                const responseText = await response.text();
+
+                console.log("Response:", responseText);
 
                 if (!response.ok) {
-                    throw new Error("Gagal mengambil foto Survey123.");
+                    throw new Error(`HTTP ${response.status}: ${responseText}`);
                 }
 
-                const result = await response.json();
+                const result = JSON.parse(responseText);
 
-                if (
-                    !result.status ||
-                    !result.attachments?.length
-                ) {
+                if (!result.status || !result.attachments?.length) {
                     return `
-                    <div class="survey-no-photo">
-                        Belum ada foto dokumentasi.
-                    </div>
-                `;
+                <div class="survey-no-photo">
+                    Belum ada foto dokumentasi.
+                </div>
+            `;
                 }
 
                 return `
-                <div class="survey-photo-grid">
-                    ${result.attachments.map(photo => {
-                        const url = escapeHTML(photo.url);
-                        const name = escapeHTML(photo.name);
+            <div class="survey-photo-grid">
+                ${result.attachments.map(photo => {
+                    const url = escapeHTML(photo.url);
+                    const name = escapeHTML(photo.name);
 
-                        return `
-                                                                                                                                                                                                                                                                                    <div class="survey-photo-item">
-                                                                                                                                                                                                                                                                                        <a
-                                                                                                                                                                                                                                                                                            href="${url}"
-                                                                                                                                                                                                                                                                                            target="_blank"
-                                                                                                                                                                                                                                                                                            rel="noopener"
-                                                                                                                                                                                                                                                                                        >
-                                                                                                                                                                                                                                                                                            <img
-                                                                                                                                                                                                                                                                                                src="${url}"
-                                                                                                                                                                                                                                                                                                alt="${name}"
-                                                                                                                                                                                                                                                                                                loading="lazy"
-                                                                                                                                                                                                                                                                                            >
-                                                                                                                                                                                                                                                                                        </a>
-
-                                                                                                                                                                                                                                                                                        <div class="survey-photo-name">
-                                                                                                                                                                                                                                                                                            ${name}
-                                                                                                                                                                                                                                                                                        </div>
-                                                                                                                                                                                                                                                                                    </div>
-                                                                                                                                                                                                                                                                                `;
-                    }).join("")}
-                </div>
-            `;
+                    return `
+                            <div class="survey-photo-item">
+                                <a href="${url}" target="_blank" rel="noopener">
+                                    <img src="${url}" alt="${name}" loading="lazy">
+                                </a>
+                                <div class="survey-photo-name">${name}</div>
+                            </div>
+                        `;
+                }).join("")}
+            </div>
+        `;
 
             } catch (error) {
                 console.error("SURVEY PHOTO ERROR:", error);
 
                 return `
-                <div class="survey-no-photo">
-                    Foto dokumentasi gagal dimuat.
-                </div>
-            `;
+            <div class="survey-no-photo">
+                Foto dokumentasi gagal dimuat.
+                <br>
+                <small>${escapeHTML(error.message)}</small>
+            </div>
+        `;
             }
         }
-
 
         // ==========================================
         // 9. POPUP SURVEY123
@@ -951,21 +1215,15 @@
                 loaded: false,
                 load: loadSurvey
             },
-            {
-                id: "irigasi",
-                name: "Jaringan Irigasi",
-                layer: irigasiLayer,
-                loaded: false,
-                load: loadIrigasi
-            },
-            {
-                id: "potensial-aha",
-                name: "Potensial Aha",
-                layer: ahaPotensialLayer,
-                loaded: false,
-                load: loadPotensialAha
-            }
+
         ];
+
+        //load data shp dinamis
+
+        // ==========================================
+        // 10A. LOAD LAYER DINAMIS DARI DATABASE
+        // ==========================================
+
 
 
         // ==========================================
@@ -1037,9 +1295,16 @@
         // ==========================================
         // 12. INISIALISASI
         // ==========================================
-
         await view.when();
 
+        // Ambil seluruh layer dinamis dari Laravel
+        try {
+            await loadDynamicLayers();
+        } catch (error) {
+            console.error("Gagal memuat layer dinamis:", error);
+        }
+
+        // Render layer statis dan dinamis
         renderLayerPanel();
 
         console.log("WebGIS berhasil diinisialisasi.");

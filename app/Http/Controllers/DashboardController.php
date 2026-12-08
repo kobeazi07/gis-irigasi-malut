@@ -16,6 +16,7 @@ use App\Models\ArcGISConnection;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
 use App\Services\ArcGIS\Survey123Service;
+use App\Models\GisLayer;
 
 use Throwable;
 
@@ -382,32 +383,98 @@ class DashboardController extends Controller
             ], 401);
         }
 
-        $url = config('services.arcgis.irigasi_layer_url');
-        $layerId = config('services.arcgis.irigasi_layer_id', 0);
+        $layers = $this->getActiveGisLayers();
 
-        $response = Http::timeout(30)->get(
-            rtrim($url, '/') . '/' . $layerId . '/query',
-            [
-                'where' => '1=1',
-                'outFields' => '*',
-                'returnGeometry' => 'true',
-                'outSR' => 4326,
-                'f' => 'json',
-                'token' => $token,
-            ]
-        );
-
-        $data = $response->json();
-
-        if (!$response->successful() || isset($data['error'])) {
+        if ($layers->isEmpty()) {
             return response()->json([
                 'status' => false,
-                'message' => 'Gagal mengambil data Polygon Irigasi.',
-                'detail' => $data['error'] ?? $response->body(),
+                'message' => 'Tidak ada layer GIS aktif.'
+            ], 404);
+        }
+
+        $allFeatures = [];
+        $errors = [];
+
+        foreach ($layers as $layer) {
+
+            // Ambil URL FeatureServer dari database
+            $url = rtrim($layer->feature_service_url, '/');
+
+            // Pastikan URL mengarah ke sublayer
+            if (!preg_match('/\/\d+$/', $url)) {
+                $url .= '/0';
+            }
+
+            try {
+                $response = Http::timeout(30)->get(
+                    $url . '/query',
+                    [
+                        'where' => '1=1',
+                        'outFields' => '*',
+                        'returnGeometry' => 'true',
+                        'outSR' => 4326,
+                        'f' => 'json',
+                        'token' => $token,
+                    ]
+                );
+
+                $data = $response->json();
+
+                if (
+                    !$response->successful() ||
+                    isset($data['error'])
+                ) {
+                    $errors[] = [
+                        'layer' => $layer->name,
+                        'detail' => $data['error'] ?? $response->body()
+                    ];
+
+                    continue;
+                }
+
+                foreach ($data['features'] ?? [] as $feature) {
+
+                    $feature['attributes']['gis_layer_id'] = $layer->id;
+                    $feature['attributes']['gis_layer_name'] = $layer->name;
+                    $feature['attributes']['irrigation_area'] = $layer->irrigation_area;
+
+                    // Warna dinamis dari database
+                    $feature['attributes']['gis_layer_color'] =
+                        $layer->color ?? [255, 152, 0, 0.5];
+
+                    $allFeatures[] = $feature;
+                }
+            } catch (\Throwable $e) {
+
+                $errors[] = [
+                    'layer' => $layer->name,
+                    'detail' => $e->getMessage()
+                ];
+            }
+        }
+
+        if (empty($allFeatures) && !empty($errors)) {
+            return response()->json([
+                'status' => false,
+                'message' => 'Gagal mengambil seluruh data GIS.',
+                'errors' => $errors
             ], 502);
         }
 
-        return response()->json($data);
+        return response()->json([
+            'status' => true,
+            'features' => $allFeatures,
+            'total_features' => count($allFeatures),
+            'total_layers' => $layers->count(),
+            'errors' => $errors
+        ]);
+    }
+    private function getActiveGisLayers()
+    {
+        return GisLayer::query()
+            ->where('status', 'active')
+            ->whereNotNull('feature_service_url')
+            ->get();
     }
     public function featuresAhaPotensial()
     {
@@ -662,6 +729,59 @@ class DashboardController extends Controller
 
         return response()->json($data);
     }
+    // public function surveyAttachments($objectId)
+    // {
+    //     $token = $this->getSharedArcGISAccessToken();
+
+    //     if (!$token) {
+    //         return response()->json([
+    //             'status' => false,
+    //             'message' => 'Token ArcGIS tidak tersedia.'
+    //         ], 401);
+    //     }
+
+    //     // $url = rtrim(config('services.arcgis.feature_layer_url'), '/')
+    //     //     . '/0/' . $objectId . '/attachments';
+    //     $url = rtrim(
+    //         config('services.arcgis.survey123_feature_layer_url', ''),
+    //         '/'
+    //     );
+
+    //     $response = Http::timeout(20)->get($url, [
+    //         'f' => 'json',
+    //         'token' => $token
+    //     ]);
+
+    //     if (!$response->successful()) {
+    //         return response()->json([
+    //             'status' => false,
+    //             'message' => 'Gagal mengambil attachment ArcGIS.'
+    //         ], $response->status());
+    //     }
+
+    //     $data = $response->json();
+
+    //     $attachments = collect($data['attachmentInfos'] ?? [])
+    //         ->map(function ($attachment) use ($objectId) {
+    //             return [
+    //                 'id' => $attachment['id'],
+    //                 'name' => $attachment['name'] ?? 'Foto Survey',
+    //                 'contentType' => $attachment['contentType'] ?? null,
+    //                 'size' => $attachment['size'] ?? null,
+    //                 'url' => url(
+    //                     "/arcgis/features/survey-points/{$objectId}/attachments/{$attachment['id']}/image"
+    //                 )
+    //             ];
+    //         })
+    //         ->values();
+
+    //     return response()->json([
+    //         'status' => true,
+    //         'objectid' => $objectId,
+    //         'total' => $attachments->count(),
+    //         'attachments' => $attachments
+    //     ]);
+    // }
     public function surveyAttachments($objectId)
     {
         $token = $this->getSharedArcGISAccessToken();
@@ -673,8 +793,19 @@ class DashboardController extends Controller
             ], 401);
         }
 
-        $url = rtrim(config('services.arcgis.feature_layer_url'), '/')
-            . '/0/' . $objectId . '/attachments';
+        $baseUrl = rtrim(
+            config('services.arcgis.survey123_feature_layer_url', ''),
+            '/'
+        );
+
+        if (!$baseUrl) {
+            return response()->json([
+                'status' => false,
+                'message' => 'URL Survey123 belum dikonfigurasi.'
+            ], 500);
+        }
+
+        $url = $baseUrl . '/0/' . $objectId . '/attachments';
 
         $response = Http::timeout(20)->get($url, [
             'f' => 'json',
@@ -684,11 +815,20 @@ class DashboardController extends Controller
         if (!$response->successful()) {
             return response()->json([
                 'status' => false,
-                'message' => 'Gagal mengambil attachment ArcGIS.'
+                'message' => 'Gagal mengambil attachment ArcGIS.',
+                'detail' => $response->body()
             ], $response->status());
         }
 
         $data = $response->json();
+
+        if (isset($data['error'])) {
+            return response()->json([
+                'status' => false,
+                'message' => 'ArcGIS mengembalikan error.',
+                'detail' => $data['error']
+            ], 502);
+        }
 
         $attachments = collect($data['attachmentInfos'] ?? [])
             ->map(function ($attachment) use ($objectId) {
@@ -711,6 +851,33 @@ class DashboardController extends Controller
             'attachments' => $attachments
         ]);
     }
+    // public function surveyAttachmentImage($objectId, $attachmentId)
+    // {
+    //     $token = $this->getSharedArcGISAccessToken();
+
+    //     if (!$token) {
+    //         return response('Token ArcGIS tidak tersedia.', 401);
+    //     }
+
+    //     $url = rtrim(config('services.arcgis.feature_layer_url'), '/')
+    //         . '/0/' . $objectId
+    //         . '/attachments/' . $attachmentId;
+
+    //     $response = Http::timeout(30)->get($url, [
+    //         'token' => $token
+    //     ]);
+
+    //     if (!$response->successful()) {
+    //         return response('Foto tidak dapat diambil.', $response->status());
+    //     }
+
+    //     $contentType = $response->header('Content-Type')
+    //         ?? 'application/octet-stream';
+
+    //     return response($response->body(), 200)
+    //         ->header('Content-Type', $contentType)
+    //         ->header('Cache-Control', 'private, max-age=300');
+    // }
 
     public function surveyAttachmentImage($objectId, $attachmentId)
     {
@@ -720,8 +887,16 @@ class DashboardController extends Controller
             return response('Token ArcGIS tidak tersedia.', 401);
         }
 
-        $url = rtrim(config('services.arcgis.feature_layer_url'), '/')
-            . '/0/' . $objectId
+        $baseUrl = rtrim(
+            config('services.arcgis.survey123_feature_layer_url', ''),
+            '/'
+        );
+
+        if (!$baseUrl) {
+            return response('URL Survey123 belum dikonfigurasi.', 500);
+        }
+
+        $url = $baseUrl . '/0/' . $objectId
             . '/attachments/' . $attachmentId;
 
         $response = Http::timeout(30)->get($url, [
@@ -739,8 +914,6 @@ class DashboardController extends Controller
             ->header('Content-Type', $contentType)
             ->header('Cache-Control', 'private, max-age=300');
     }
-
-
 
     // survey
     public function indexsurvey()

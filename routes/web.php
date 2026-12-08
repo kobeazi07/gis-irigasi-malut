@@ -82,10 +82,6 @@ Route::get(
     [DashboardController::class, 'surveyAttachments']
 );
 
-Route::get(
-    '/arcgis/features/survey-points/{objectId}/attachments',
-    [DashboardController::class, 'surveyAttachments']
-);
 
 Route::get(
     '/arcgis/features/survey-points/{objectId}/attachments/{attachmentId}/image',
