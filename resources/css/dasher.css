@@ -3,6 +3,7 @@
 @import "./dasher-tokens.css";
 
 @source "../views/dashboard-static";
+@source "../views/dashboard/pages/survey";
 @source "../views/components/dasher";
 @source "../views/dasher-kit";
 

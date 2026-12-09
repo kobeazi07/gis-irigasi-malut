@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
 @import "./landing-tokens.css";
-@source "../views/home-static";
+@source "../views/frontend";
 
 @layer base {
     :root {
@@ -26,6 +26,87 @@
         width: calc(100% - 2 * var(--spacing-landing-gutter-mobile));
     }
 
+    @media (width < 64rem) {
+        .static-hero {
+            --landing-accent: #ffffff;
+            --landing-primary: #86dabb;
+            --landing-on-primary: #10281f;
+            --landing-control-border: #dcebe4;
+            --landing-muted: #e8f1ed;
+            --landing-selected: rgb(255 255 255 / 15%);
+
+            position: relative;
+            isolation: isolate;
+            width: 100%;
+            /* The navbar uses a 4.5rem row and a 1px bottom border. */
+            min-height: calc(100dvh - 4.5rem - 1px);
+            padding: clamp(1.5rem, 5dvh, 4.5rem) var(--spacing-landing-gutter-mobile) clamp(1.5rem, 6dvh, 3rem);
+            background-color: #102b26;
+            color: #ffffff;
+        }
+
+        .static-hero-image,
+        .static-hero::before {
+            position: absolute;
+            inset: 0;
+        }
+
+        .static-hero-image {
+            height: 100%;
+        }
+
+        .static-hero::before {
+            z-index: 1;
+            pointer-events: none;
+            background: linear-gradient(to top, #102b26f4, #102b26d1 max(66%, 34rem), #102b264d max(84%, 39rem), #102b2605 max(100%, 46rem));
+            content: '';
+        }
+
+        .static-hero-content {
+            position: relative;
+            z-index: 2;
+            align-self: end;
+            max-width: 40.625rem;
+        }
+
+        @media (width >= 40rem) {
+            .static-hero {
+                min-height: 42.5rem;
+                padding-block: 4.5rem 2.25rem;
+            }
+
+            .static-hero::before {
+                background: linear-gradient(to top, #102b26e8, #102b26c9 38%, #102b269c 55%, #102b263d 70%, #102b2608 88%, #102b2600);
+            }
+        }
+    }
+
+    @media (width >= 64rem) {
+        .static-hero {
+            /* The navbar uses a 5.25rem row and a 1px bottom border. */
+            --hero-available-height: calc(100dvh - 5.25rem - 1px);
+            --hero-block-padding: clamp(1.5rem, 6dvh, 5.375rem);
+
+            gap: 3.875rem;
+            min-height: var(--hero-available-height);
+            padding-block: var(--hero-block-padding);
+        }
+
+        .static-hero-image {
+            max-height: max(18rem, calc(var(--hero-available-height) - 2 * var(--hero-block-padding)));
+        }
+    }
+
+    @media (64rem <= width < 85rem) and (orientation: landscape) {
+        .static-hero {
+            --hero-block-padding: clamp(1.5rem, 4dvh, 3rem);
+            --text-landing-hero: clamp(3.5rem, 6vw, 4.875rem);
+            --text-landing-hero--line-height: 1.02;
+
+            width: calc(100% - clamp(5rem, 8vw, 7rem));
+        }
+    }
+
     .static-form-shell {
         @apply mx-auto max-w-[60rem];
         width: calc(100% - 2 * var(--spacing-landing-gutter-mobile));
@@ -35,8 +116,22 @@
         @apply flex min-h-11 items-center gap-2 font-semibold text-landing-muted hover:text-landing-accent;
     }
 
+    .static-main-nav > :any-link,
+    .static-main-nav > details > summary {
+        text-decoration-line: underline;
+        text-decoration-color: transparent;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.5rem;
+
+        @media (hover: hover) {
+            &:hover {
+                text-decoration-color: currentColor;
+            }
+        }
+    }
+
     .static-nav-link[aria-current="page"] {
-        @apply text-landing-accent underline decoration-2 underline-offset-8;
+        @apply text-landing-accent underline decoration-current decoration-2 underline-offset-8;
     }
 
     .static-theme-icon {
@@ -103,7 +198,7 @@
     }
 
     .static-field-control {
-        @apply min-h-11 w-full rounded-lg border border-landing-input-border bg-landing-input px-3 py-2.5 font-normal text-landing-text placeholder:text-landing-muted;
+        @apply min-h-11 w-full rounded-lg border border-landing-input-border bg-landing-input px-3 py-2.5 font-normal text-landing-text placeholder:text-landing-muted focus-visible:border-landing-accent;
     }
 
     .static-report-steps::before {
@@ -112,5 +207,87 @@
 
     .static-report-marker {
         @apply absolute top-1/2 left-3 grid size-6 -translate-1/2 place-items-center rounded-full border border-landing-step-track bg-landing-page text-[0.8125rem] font-bold text-landing-accent lg:left-1/2;
+    }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :root {
+        --landing-motion-fast: 150ms;
+        --landing-motion-menu: 220ms;
+        --landing-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+        scroll-behavior: smooth;
+    }
+
+    body,
+    .static-header,
+    .static-panel,
+    .static-report-menu > div,
+    .static-mobile-menu > nav,
+    .static-nav-link,
+    .static-button,
+    .static-button-icon,
+    .static-button-text,
+    .static-field-control {
+        transition-property: color, background-color, border-color, text-decoration-color, scale;
+        transition-duration: var(--landing-motion-fast);
+        transition-timing-function: ease;
+    }
+
+    :is(.static-button, .static-button-icon, .static-button-text):is(:any-link, button:enabled, summary):active {
+        scale: 0.97;
+    }
+
+    .static-menu-chevron {
+        transition: rotate var(--landing-motion-menu) var(--landing-motion-ease);
+    }
+
+    @keyframes static-menu-appear {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    .static-report-menu[open] > div,
+    .static-mobile-menu[open] > nav {
+        animation: static-menu-appear var(--landing-motion-menu) ease;
+    }
+
+    @supports selector(::details-content) and (interactivity: inert) {
+        :is(.static-report-menu, .static-mobile-menu):not([open])::details-content {
+            interactivity: inert;
+        }
+
+        .static-report-menu::details-content {
+            opacity: 0;
+            transition: opacity var(--landing-motion-fast) ease,
+                content-visibility var(--landing-motion-fast) allow-discrete;
+        }
+
+        .static-report-menu[open]::details-content {
+            opacity: 1;
+            transition-duration: var(--landing-motion-menu);
+        }
+
+        .static-report-menu[open] > div {
+            animation: none;
+        }
+
+        @supports (interpolate-size: allow-keywords) {
+            .static-mobile-menu::details-content {
+                interpolate-size: allow-keywords;
+                block-size: 0;
+                overflow: clip;
+                transition: block-size var(--landing-motion-menu) var(--landing-motion-ease),
+                    content-visibility var(--landing-motion-menu) allow-discrete;
+            }
+
+            .static-mobile-menu[open]::details-content {
+                block-size: auto;
+            }
+
+            .static-mobile-menu[open] > nav {
+                animation: none;
+            }
+        }
     }
 }

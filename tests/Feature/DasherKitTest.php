@@ -19,7 +19,7 @@ class DasherKitTest extends TestCase
             fn (array $section) => collect($section['families'])->flatMap(fn (array $family) => array_column($family['samples'], 'id')),
         )->all();
 
-        $response = $this->get('/dashboard/dasher-kit-static')
+        $response = $this->get('/dashboard/dasher-kit')
             ->assertOk()
             ->assertViewIs('dasher-kit.index')
             ->assertCookieMissing(config('session.cookie'));

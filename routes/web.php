@@ -1,34 +1,29 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardStaticController;
+
 use App\Http\Controllers\HomeStaticController;
 use App\Http\Controllers\Gis\GisUploadController;
 use App\Http\Controllers\Gis\GisLayerController;
 
-Route::get('/', [HomeController::class, 'index'])->name('HalamanHome');
+use App\Http\Controllers\HomeController;
+use Illuminate\Support\Facades\Route;
 
-Route::name('landing.')->withoutMiddleware('web')->controller(HomeStaticController::class)->group(function (): void {
-    Route::get('/home-static', 'home')->name('home-static');
-    Route::get('/pelaporan-kerusakan-static', 'damageReport')->name('pelaporan-kerusakan-static');
-    Route::get('/respons-pelaporan-static', 'reportResponse')->name('respons-pelaporan-static');
-    Route::get('/login-static', 'login')->name('login-static');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+
+Route::name('home.')->withoutMiddleware('web')->controller(HomeController::class)->group(function (): void {
+    Route::get('/pelaporan-kerusakan', 'damageReport')->name('pelaporan-kerusakan');
+    Route::get('/respons-pelaporan', 'reportResponse')->name('respons-pelaporan');
+    Route::get('/login', 'login')->name('login');
+    Route::get('/peta', 'peta')->name('peta');
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('HalamanDashboard');
-Route::get('/dashboard/ringkasan-static', [DashboardStaticController::class, 'index'])
-    ->withoutMiddleware('web')
-    ->name('dashboard-static.overview');
-Route::get('/dashboard/dasher-kit-static', [DashboardStaticController::class, 'dasherKit'])
-    ->withoutMiddleware('web')
-    ->name('dashboard-static.dasher-kit');
-Route::prefix('dashboard')->name('dashboard-static.survey.')->withoutMiddleware('web')
+Route::prefix('dashboard')->name('dashboard.')->withoutMiddleware('web')
     ->controller(DashboardStaticController::class)->group(function (): void {
-        Route::get('/survey-static', 'surveyIndex')->name('index');
-        Route::get('/tambah-survey-static', 'surveyCreate')->name('create');
-        Route::get('/survey-static/{objectId}', 'surveyShow')->whereNumber('objectId')->name('show');
+        Route::get('/ringkasan', 'index')->name('overview');
+        Route::get('/dasher-kit', 'dasherKit')->name('dasher-kit');
     });
 Route::get('/dashboard/map', [DashboardController::class, 'map'])->name('HalamanMap');
 Route::get('/arcgis/login', [DashboardController::class, 'login']);

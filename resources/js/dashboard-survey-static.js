@@ -15,7 +15,7 @@ async function enhanceTable(section) {
             bottomEnd: { paging: { type: 'simple_numbers' } },
         },
         columnDefs: [
-            { targets: [0, -1], orderable: false, searchable: false },
+            { targets: section.querySelector('[data-survey-actions]') ? [0, -1] : 0, orderable: false, searchable: false },
         ],
         language: {
             info: 'Menampilkan _START_–_END_ dari _TOTAL_ entri',
@@ -253,13 +253,13 @@ function setUpSignature(canvas, clearButton) {
     };
 }
 
-function setUpLocation(form) {
-    const button = form.querySelector('[data-survey-gps]');
+function setUpLocation(fields) {
+    const button = fields.querySelector('[data-survey-gps]');
     const label = button.querySelector('[data-survey-gps-label]');
-    const error = form.querySelector('[data-survey-gps-error]');
-    const status = form.querySelector('[data-survey-gps-status]');
-    const latitude = form.elements.latitude;
-    const longitude = form.elements.longitude;
+    const error = fields.querySelector('[data-survey-gps-error]');
+    const status = fields.querySelector('[data-survey-gps-status]');
+    const latitude = fields.querySelector('[name="latitude"]');
+    const longitude = fields.querySelector('[name="longitude"]');
     let coordinateEdits = 0;
 
     for (const field of [latitude, longitude]) {
@@ -301,18 +301,20 @@ function setUpLocation(form) {
 }
 
 function setUpSurveyForm(page) {
-    const form = page.querySelector('[data-survey-form]');
-    const confirmation = page.querySelector('[data-survey-confirmation]');
+    const fields = page.querySelector('[data-survey-form]');
     const verifySignature = setUpSignature(
-        form.querySelector('[data-survey-signature]'),
-        form.querySelector('[data-survey-signature-clear]'),
+        fields.querySelector('[data-survey-signature]'),
+        fields.querySelector('[data-survey-signature-clear]'),
     );
 
-    setUpLocation(form);
-    const buildingType = form.elements.tipe_bangunan;
+    setUpLocation(fields);
+    const confirmation = page.querySelector('[data-survey-confirmation]');
+    if (!confirmation) return;
+
+    const buildingType = fields.elements.tipe_bangunan;
     buildingType.addEventListener('input', () => buildingType.setCustomValidity(''));
 
-    form.addEventListener('submit', (event) => {
+    fields.addEventListener('submit', (event) => {
         event.preventDefault();
         if (!buildingType.value.trim()) {
             buildingType.setCustomValidity('Isi tipe bangunan.');
@@ -321,7 +323,7 @@ function setUpSurveyForm(page) {
         }
         if (!verifySignature()) return;
 
-        form.hidden = true;
+        fields.hidden = true;
         page.querySelector('[data-survey-form-header]').hidden = true;
         page.querySelector('[data-survey-form-breadcrumb]').hidden = true;
         confirmation.hidden = false;
@@ -330,13 +332,14 @@ function setUpSurveyForm(page) {
         confirmation.querySelector('[data-survey-confirmation-title]').focus({ preventScroll: true });
     });
 
-    form.querySelector('[data-survey-submit]').disabled = false;
+    fields.querySelector('[data-survey-submit]').disabled = false;
 }
 
 const surveyList = document.querySelector('[data-survey-index]');
 if (surveyList) {
-    setUpPhotoDialog(surveyList);
-    enhanceTable(surveyList.querySelector('[data-survey-table]'));
+    if (surveyList.querySelector('#survey-photo-dialog')) setUpPhotoDialog(surveyList);
+    const table = surveyList.querySelector('[data-survey-table]');
+    if (table) enhanceTable(table);
 }
 
 const surveyCreate = document.querySelector('[data-survey-create]');

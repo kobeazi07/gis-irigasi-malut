@@ -5,7 +5,7 @@
 @section('content')
     <div class="dasher:grid dasher:gap-5">
         <x-dasher.breadcrumb :items="[
-            ['label' => 'Survei', 'href' => route('dashboard-static.survey.index')],
+            ['label' => 'Survei', 'href' => route('HalamanISurvey')],
             ['label' => 'Rincian survei'],
         ]" />
 
@@ -37,7 +37,7 @@
             </dl>
         </x-dasher.card>
 
-        <x-dasher.button variant="outline" :href="route('dashboard-static.survey.index')" class="dasher:justify-self-start">
+        <x-dasher.button variant="outline" :href="route('HalamanISurvey')" class="dasher:justify-self-start">
             Kembali ke daftar
         </x-dasher.button>
     </div>

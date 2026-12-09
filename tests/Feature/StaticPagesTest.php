@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Services\ArcGIS\Survey123Service;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -25,53 +26,98 @@ class StaticPagesTest extends TestCase
     public static function staticPages(): array
     {
         return [
-            'home' => ['/home-static', 'home-static.index'],
-            'damage report' => ['/pelaporan-kerusakan-static', 'home-static.pelaporan-kerusakan'],
-            'report response' => ['/respons-pelaporan-static', 'home-static.respons-pelaporan'],
-            'login' => ['/login-static', 'home-static.login'],
-            'dashboard overview' => ['/dashboard/ringkasan-static', 'dashboard-static.index'],
-            'survey list' => ['/dashboard/survey-static', 'dashboard-static.survey.index'],
-            'survey form' => ['/dashboard/tambah-survey-static', 'dashboard-static.survey.create'],
-            'survey detail' => ['/dashboard/survey-static/104', 'dashboard-static.survey.show'],
+            'damage report' => ['/pelaporan-kerusakan', 'frontend.pages.pelaporan-kerusakan'],
+            'report response' => ['/respons-pelaporan', 'frontend.pages.respons-pelaporan'],
+            'login' => ['/login', 'frontend.pages.login'],
+            'guest map' => ['/peta', 'frontend.pages.peta'],
+            'dashboard overview' => ['/dashboard/ringkasan', 'dashboard-static.index'],
         ];
     }
 
-    public function test_survey_preview_links_the_figure_examples_and_exposes_photo_actions(): void
+    public function test_obsolete_static_routes_are_removed(): void
     {
         $this->withoutVite();
 
-        $this->get('/dashboard/survey-static')
-            ->assertOk()
-            ->assertSeeInOrder([
-                'No', 'Object ID', 'Jenis Bangunan', 'Tipe Bangunan',
-                'Fungsi', 'Kondisi', 'Tanggal Survei', 'Koordinat', 'Aksi',
-            ])
-            ->assertSeeInOrder(['Pintu air', 'Bendung', 'Bangunan bagi'])
-            ->assertSee('Ambil foto untuk Pintu air (Object ID 104)')
-            ->assertSeeHtml('capture="environment"')
-            ->assertSeeHtml('/dashboard/survey-static/104');
+        foreach ([
+            '/home-static',
+            '/login-static',
+            '/pelaporan-kerusakan-static',
+            '/respons-pelaporan-static',
+            '/dashboard/ringkasan-static',
+            '/dashboard/dasher-kit-static',
+            '/dashboard/survey-static',
+            '/dashboard/tambah-survey-static',
+            '/dashboard/survey-static/104',
+        ] as $path) {
+            $this->get($path)->assertNotFound();
+        }
+    }
 
-        $this->get('/dashboard/survey-static/103')
-            ->assertOk()
-            ->assertSeeInOrder(['Bendung', 'Rusak Ringan', '103', 'Bangunan Utama', '0.7293', '127.4781'])
-            ->assertDontSee('Bangunan bagi');
+    public function test_login_links_directly_to_the_dashboard(): void
+    {
+        $this->withoutVite();
 
-        $this->get('/dashboard/tambah-survey-static')
+        $this->get('/login')
             ->assertOk()
+            ->assertSee('Masuk ke WebGIS')
+            ->assertSeeHtml('<a href="'.route('HalamanDashboard').'"')
+            ->assertDontSeeHtml('type="submit"');
+    }
+
+    public function test_production_survey_uses_the_dasher_list_with_existing_data(): void
+    {
+        $this->withoutVite();
+        Http::preventStrayRequests();
+
+        $this->mock(Survey123Service::class)
+            ->shouldReceive('getSurveys')
+            ->once()
+            ->andReturn(['features' => [
+                [
+                    'attributes' => [
+                        'objectid' => 42,
+                        'jenis_bangunan' => 'Bangunan Irigasi',
+                        'tipe_bangunan' => 'Pintu inspeksi',
+                        'fungsi_bangunan' => 'Berfungsi',
+                        'kondisi_bangunan' => 'Rusak Sedang',
+                        'tanggal_survei' => 1795737600000,
+                    ],
+                    'geometry' => ['x' => 127.3942, 'y' => 0],
+                ],
+            ]]);
+
+        $this->get(route('HalamanISurvey'))
+            ->assertOk()
+            ->assertViewIs('dashboard.pages.survey.index')
+            ->assertSeeHtml('data-survey-table')
+            ->assertSeeInOrder(['42', 'Bangunan Irigasi', 'Pintu inspeksi', 'Berfungsi', 'Rusak Sedang', '0, 127.3942'])
+            ->assertSeeHtml('href="'.route('HalamanTambahSurvey').'"')
+            ->assertDontSee('Data contoh')
+            ->assertDontSeeHtml('id="survey-photo-dialog"')
+            ->assertDontSee('/dashboard/survey-static/42');
+    }
+
+    public function test_production_survey_form_uses_the_new_layout_without_submission(): void
+    {
+        $this->withoutVite();
+
+        $this->get(route('HalamanTambahSurvey'))
+            ->assertOk()
+            ->assertViewIs('dashboard.pages.survey.tambah')
+            ->assertSee('Tambah Survei')
+            ->assertSee('Penyimpanan survei belum tersedia.')
             ->assertSee('Tanda tangan petugas')
-            ->assertSee('Ambil lokasi GPS')
-            ->assertSee('Kirim survei')
-            ->assertSee('Object ID contoh')
-            ->assertDontSee('/storesurvey');
-
-        $this->get('/dashboard/survey-static/105')->assertNotFound();
+            ->assertSeeHtml('href="'.route('HalamanISurvey').'"')
+            ->assertDontSeeHtml('<form method="post"')
+            ->assertDontSee('/storesurvey')
+            ->assertDontSee('Survei berhasil dikirim');
     }
 
     public function test_dashboard_preview_keeps_the_irrigation_summary_and_table(): void
     {
         $this->withoutVite();
 
-        $this->get(route('dashboard-static.overview'))
+        $this->get(route('dashboard.overview'))
             ->assertOk()
             ->assertSeeInOrder([
                 'Dashboard Data Irigasi',
@@ -105,10 +151,19 @@ class StaticPagesTest extends TestCase
             ->assertViewIs('dashboard.pages.dashboard');
     }
 
-    public function test_root_keeps_rendering_the_original_home_view(): void
+    public function test_root_renders_the_new_home_with_guest_navigation(): void
     {
-        $this->get('/')
+        $this->withoutVite();
+
+        $this->get(route('home'))
             ->assertOk()
-            ->assertViewIs('frontend.pages.home');
+            ->assertViewIs('frontend.pages.home')
+            ->assertSee('WebGIS Daerah Irigasi')
+            ->assertSee('Dinas Pekerjaan Umum dan Penataan Ruang Provinsi Maluku Utara')
+            ->assertSeeHtml('href="'.route('home.peta').'"')
+            ->assertSeeHtml('href="'.route('home.login').'"')
+            ->assertSeeHtml('href="'.route('home.pelaporan-kerusakan').'"')
+            ->assertSeeHtml('href="'.route('home.respons-pelaporan').'"')
+            ->assertDontSee('/home-static');
     }
 }
