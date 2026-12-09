@@ -1,0 +1,13 @@
+.dashboard-shell[data-sidebar-collapsed] .dashboard-sidebar {
+    display: none;
+}
+
+@media (width < 48rem) {
+    .dashboard-sidebar-toggle {
+        display: none;
+    }
+}
+
+.dashboard-table-scroll {
+    scrollbar-color: var(--dasher-track) transparent;
+}

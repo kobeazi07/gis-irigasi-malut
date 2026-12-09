@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DashboardStaticController;
 use App\Http\Controllers\HomeStaticController;
 use App\Http\Controllers\Gis\GisUploadController;
 use App\Http\Controllers\Gis\GisLayerController;
@@ -17,6 +18,18 @@ Route::name('landing.')->withoutMiddleware('web')->controller(HomeStaticControll
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('HalamanDashboard');
+Route::get('/dashboard/ringkasan-static', [DashboardStaticController::class, 'index'])
+    ->withoutMiddleware('web')
+    ->name('dashboard-static.overview');
+Route::get('/dashboard/dasher-kit-static', [DashboardStaticController::class, 'dasherKit'])
+    ->withoutMiddleware('web')
+    ->name('dashboard-static.dasher-kit');
+Route::prefix('dashboard')->name('dashboard-static.survey.')->withoutMiddleware('web')
+    ->controller(DashboardStaticController::class)->group(function (): void {
+        Route::get('/survey-static', 'surveyIndex')->name('index');
+        Route::get('/tambah-survey-static', 'surveyCreate')->name('create');
+        Route::get('/survey-static/{objectId}', 'surveyShow')->whereNumber('objectId')->name('show');
+    });
 Route::get('/dashboard/map', [DashboardController::class, 'map'])->name('HalamanMap');
 Route::get('/arcgis/login', [DashboardController::class, 'login']);
 

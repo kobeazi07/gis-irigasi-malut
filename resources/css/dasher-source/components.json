@@ -1,0 +1,658 @@
+{
+  "pageId": 4056,
+  "sections": [
+    {
+      "id": 5540,
+      "key": "dashboard",
+      "name": "Dashboard components",
+      "families": [
+        {
+          "id": 5556,
+          "name": "Dasher / Welcome banner",
+          "samples": [
+            {
+              "id": 5556,
+              "name": "Dasher / Welcome banner"
+            }
+          ]
+        },
+        {
+          "id": 5626,
+          "name": "Dasher / Metric card",
+          "samples": [
+            {
+              "id": 5565,
+              "name": "Metric=Orders"
+            },
+            {
+              "id": 5586,
+              "name": "Metric=Revenue"
+            },
+            {
+              "id": 5606,
+              "name": "Metric=Conversion rate"
+            }
+          ]
+        },
+        {
+          "id": 5627,
+          "name": "Dasher / Ideas carousel",
+          "samples": [
+            {
+              "id": 5627,
+              "name": "Dasher / Ideas carousel"
+            }
+          ]
+        },
+        {
+          "id": 6016,
+          "name": "Dasher / Chart card",
+          "samples": [
+            {
+              "id": 5650,
+              "name": "Type=Revenue by location"
+            },
+            {
+              "id": 5865,
+              "name": "Type=Revenue"
+            },
+            {
+              "id": 5920,
+              "name": "Type=Product Sales"
+            },
+            {
+              "id": 5985,
+              "name": "Type=Sales by gender"
+            }
+          ]
+        },
+        {
+          "id": 6167,
+          "name": "Dasher / Data table",
+          "samples": [
+            {
+              "id": 6017,
+              "name": "Type=Orders"
+            },
+            {
+              "id": 6084,
+              "name": "Type=Top selling products"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6168,
+      "key": "navigation",
+      "name": "Navigation and overlays",
+      "families": [
+        {
+          "id": 6184,
+          "name": "Dasher / Breadcrumb",
+          "samples": [
+            {
+              "id": 6184,
+              "name": "Dasher / Breadcrumb"
+            }
+          ]
+        },
+        {
+          "id": 6192,
+          "name": "Dasher / Pagination",
+          "samples": [
+            {
+              "id": 6192,
+              "name": "Dasher / Pagination"
+            }
+          ]
+        },
+        {
+          "id": 6239,
+          "name": "Dasher / Tabs",
+          "samples": [
+            {
+              "id": 6209,
+              "name": "Style=Pills"
+            },
+            {
+              "id": 6219,
+              "name": "Style=Line"
+            },
+            {
+              "id": 6229,
+              "name": "Style=Bordered"
+            }
+          ]
+        },
+        {
+          "id": 6319,
+          "name": "Dasher / Dropdown",
+          "samples": [
+            {
+              "id": 6240,
+              "name": "Type=Profile"
+            },
+            {
+              "id": 6295,
+              "name": "Type=Theme"
+            }
+          ]
+        },
+        {
+          "id": 6320,
+          "name": "Dasher / Top bar",
+          "samples": [
+            {
+              "id": 6320,
+              "name": "Dasher / Top bar"
+            }
+          ]
+        },
+        {
+          "id": 6364,
+          "name": "Dasher / Sidebar",
+          "samples": [
+            {
+              "id": 6364,
+              "name": "Dasher / Sidebar"
+            }
+          ]
+        },
+        {
+          "id": 6417,
+          "name": "Dasher / Search modal",
+          "samples": [
+            {
+              "id": 6417,
+              "name": "Dasher / Search modal"
+            }
+          ]
+        },
+        {
+          "id": 6423,
+          "name": "Dasher / Notification item",
+          "samples": [
+            {
+              "id": 6423,
+              "name": "Dasher / Notification item"
+            }
+          ]
+        },
+        {
+          "id": 6433,
+          "name": "Dasher / Notifications panel",
+          "samples": [
+            {
+              "id": 6433,
+              "name": "Dasher / Notifications panel"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6500,
+      "key": "actions",
+      "name": "Actions and status",
+      "families": [
+        {
+          "id": 6609,
+          "name": "Dasher / Button",
+          "samples": [
+            {
+              "id": 6561,
+              "name": "Style=Solid, Tone=Primary, State=Default, Size=Medium"
+            },
+            {
+              "id": 6563,
+              "name": "Style=Outline, Tone=Primary, State=Default, Size=Medium"
+            },
+            {
+              "id": 6565,
+              "name": "Style=Solid, Tone=Secondary, State=Default, Size=Medium"
+            },
+            {
+              "id": 6567,
+              "name": "Style=Outline, Tone=Secondary, State=Default, Size=Medium"
+            },
+            {
+              "id": 6569,
+              "name": "Style=Solid, Tone=Success, State=Default, Size=Medium"
+            },
+            {
+              "id": 6571,
+              "name": "Style=Outline, Tone=Success, State=Default, Size=Medium"
+            },
+            {
+              "id": 6573,
+              "name": "Style=Solid, Tone=Info, State=Default, Size=Medium"
+            },
+            {
+              "id": 6575,
+              "name": "Style=Outline, Tone=Info, State=Default, Size=Medium"
+            },
+            {
+              "id": 6577,
+              "name": "Style=Solid, Tone=Warning, State=Default, Size=Medium"
+            },
+            {
+              "id": 6579,
+              "name": "Style=Outline, Tone=Warning, State=Default, Size=Medium"
+            },
+            {
+              "id": 6581,
+              "name": "Style=Solid, Tone=Danger, State=Default, Size=Medium"
+            },
+            {
+              "id": 6583,
+              "name": "Style=Outline, Tone=Danger, State=Default, Size=Medium"
+            },
+            {
+              "id": 6585,
+              "name": "Style=Solid, Tone=Light, State=Default, Size=Medium"
+            },
+            {
+              "id": 6587,
+              "name": "Style=Outline, Tone=Light, State=Default, Size=Medium"
+            },
+            {
+              "id": 6589,
+              "name": "Style=Solid, Tone=Dark, State=Default, Size=Medium"
+            },
+            {
+              "id": 6591,
+              "name": "Style=Outline, Tone=Dark, State=Default, Size=Medium"
+            },
+            {
+              "id": 6593,
+              "name": "Style=Solid, Tone=White, State=Default, Size=Medium"
+            },
+            {
+              "id": 6595,
+              "name": "Style=Outline, Tone=White, State=Default, Size=Medium"
+            },
+            {
+              "id": 6597,
+              "name": "Style=Solid, Tone=Primary, State=Default, Size=Small"
+            },
+            {
+              "id": 6599,
+              "name": "Style=Solid, Tone=Primary, State=Default, Size=Large"
+            },
+            {
+              "id": 6601,
+              "name": "Style=Solid, Tone=Primary, State=Hover, Size=Medium"
+            },
+            {
+              "id": 6603,
+              "name": "Style=Solid, Tone=Primary, State=Focus, Size=Medium"
+            },
+            {
+              "id": 6605,
+              "name": "Style=Solid, Tone=Primary, State=Active, Size=Medium"
+            },
+            {
+              "id": 6607,
+              "name": "Style=Solid, Tone=Primary, State=Disabled, Size=Medium"
+            }
+          ]
+        },
+        {
+          "id": 6618,
+          "name": "Dasher / Icon button",
+          "samples": [
+            {
+              "id": 6610,
+              "name": "Style=Ghost"
+            },
+            {
+              "id": 6614,
+              "name": "Style=White"
+            }
+          ]
+        },
+        {
+          "id": 6643,
+          "name": "Dasher / Badge",
+          "samples": [
+            {
+              "id": 6619,
+              "name": "Style=Subtle, Tone=Primary"
+            },
+            {
+              "id": 6621,
+              "name": "Style=Solid, Tone=Primary"
+            },
+            {
+              "id": 6623,
+              "name": "Style=Subtle, Tone=Secondary"
+            },
+            {
+              "id": 6625,
+              "name": "Style=Solid, Tone=Secondary"
+            },
+            {
+              "id": 6627,
+              "name": "Style=Subtle, Tone=Success"
+            },
+            {
+              "id": 6629,
+              "name": "Style=Solid, Tone=Success"
+            },
+            {
+              "id": 6631,
+              "name": "Style=Subtle, Tone=Info"
+            },
+            {
+              "id": 6633,
+              "name": "Style=Solid, Tone=Info"
+            },
+            {
+              "id": 6635,
+              "name": "Style=Subtle, Tone=Warning"
+            },
+            {
+              "id": 6637,
+              "name": "Style=Solid, Tone=Warning"
+            },
+            {
+              "id": 6639,
+              "name": "Style=Subtle, Tone=Danger"
+            },
+            {
+              "id": 6641,
+              "name": "Style=Solid, Tone=Danger"
+            }
+          ]
+        },
+        {
+          "id": 6668,
+          "name": "Dasher / Avatar",
+          "samples": [
+            {
+              "id": 6644,
+              "name": "Size=XS, Appearance=Photo"
+            },
+            {
+              "id": 6645,
+              "name": "Size=XS, Appearance=Initials"
+            },
+            {
+              "id": 6648,
+              "name": "Size=S, Appearance=Photo"
+            },
+            {
+              "id": 6649,
+              "name": "Size=S, Appearance=Initials"
+            },
+            {
+              "id": 6652,
+              "name": "Size=M, Appearance=Photo"
+            },
+            {
+              "id": 6653,
+              "name": "Size=M, Appearance=Initials"
+            },
+            {
+              "id": 6656,
+              "name": "Size=L, Appearance=Photo"
+            },
+            {
+              "id": 6657,
+              "name": "Size=L, Appearance=Initials"
+            },
+            {
+              "id": 6660,
+              "name": "Size=XL, Appearance=Photo"
+            },
+            {
+              "id": 6661,
+              "name": "Size=XL, Appearance=Initials"
+            },
+            {
+              "id": 6664,
+              "name": "Size=XXL, Appearance=Photo"
+            },
+            {
+              "id": 6665,
+              "name": "Size=XXL, Appearance=Initials"
+            }
+          ]
+        },
+        {
+          "id": 6677,
+          "name": "Dasher / Progress bar",
+          "samples": [
+            {
+              "id": 6669,
+              "name": "Tone=Primary"
+            },
+            {
+              "id": 6671,
+              "name": "Tone=Warning"
+            },
+            {
+              "id": 6673,
+              "name": "Tone=Danger"
+            },
+            {
+              "id": 6675,
+              "name": "Tone=Info"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6835,
+      "key": "form-controls",
+      "name": "Form controls",
+      "families": [
+        {
+          "id": 6874,
+          "name": "Dasher / Text input",
+          "samples": [
+            {
+              "id": 6861,
+              "name": "State=Default, Size=Medium"
+            },
+            {
+              "id": 6863,
+              "name": "State=Focus, Size=Medium"
+            },
+            {
+              "id": 6865,
+              "name": "State=Invalid, Size=Medium"
+            },
+            {
+              "id": 6868,
+              "name": "State=Disabled, Size=Medium"
+            },
+            {
+              "id": 6870,
+              "name": "State=Default, Size=Small"
+            },
+            {
+              "id": 6872,
+              "name": "State=Default, Size=Large"
+            }
+          ]
+        },
+        {
+          "id": 6875,
+          "name": "Dasher / Select",
+          "samples": [
+            {
+              "id": 6875,
+              "name": "Dasher / Select"
+            }
+          ]
+        },
+        {
+          "id": 6878,
+          "name": "Dasher / Textarea",
+          "samples": [
+            {
+              "id": 6878,
+              "name": "Dasher / Textarea"
+            }
+          ]
+        },
+        {
+          "id": 6880,
+          "name": "Dasher / Input group",
+          "samples": [
+            {
+              "id": 6880,
+              "name": "Dasher / Input group"
+            }
+          ]
+        },
+        {
+          "id": 6887,
+          "name": "Dasher / Password field",
+          "samples": [
+            {
+              "id": 6887,
+              "name": "Dasher / Password field"
+            }
+          ]
+        },
+        {
+          "id": 6889,
+          "name": "Dasher / OTP input",
+          "samples": [
+            {
+              "id": 6889,
+              "name": "Dasher / OTP input"
+            }
+          ]
+        },
+        {
+          "id": 6911,
+          "name": "Dasher / Checkbox",
+          "samples": [
+            {
+              "id": 6894,
+              "name": "State=Off"
+            },
+            {
+              "id": 6899,
+              "name": "State=On"
+            },
+            {
+              "id": 6905,
+              "name": "State=Disabled"
+            }
+          ]
+        },
+        {
+          "id": 6929,
+          "name": "Dasher / Radio",
+          "samples": [
+            {
+              "id": 6912,
+              "name": "State=Off"
+            },
+            {
+              "id": 6917,
+              "name": "State=On"
+            },
+            {
+              "id": 6923,
+              "name": "State=Disabled"
+            }
+          ]
+        },
+        {
+          "id": 6948,
+          "name": "Dasher / Switch",
+          "samples": [
+            {
+              "id": 6930,
+              "name": "State=Off"
+            },
+            {
+              "id": 6936,
+              "name": "State=On"
+            },
+            {
+              "id": 6942,
+              "name": "State=Disabled"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 6949,
+      "key": "dark",
+      "name": "Dark mode samples",
+      "families": [
+        {
+          "id": 6968,
+          "name": "Dasher / Button · Dark",
+          "samples": [
+            {
+              "id": 6964,
+              "name": "Style=Solid, Tone=Primary, State=Default, Size=Medium"
+            },
+            {
+              "id": 6966,
+              "name": "Style=Outline, Tone=Primary, State=Default, Size=Medium"
+            }
+          ]
+        },
+        {
+          "id": 6969,
+          "name": "Dasher / Badge · Dark",
+          "samples": [
+            {
+              "id": 6969,
+              "name": "Dasher / Badge · Dark"
+            }
+          ]
+        },
+        {
+          "id": 6971,
+          "name": "Dasher / Text input · Dark",
+          "samples": [
+            {
+              "id": 6971,
+              "name": "Dasher / Text input · Dark"
+            }
+          ]
+        },
+        {
+          "id": 6973,
+          "name": "Dasher / Dropdown · Dark",
+          "samples": [
+            {
+              "id": 6973,
+              "name": "Dasher / Dropdown · Dark"
+            }
+          ]
+        },
+        {
+          "id": 6997,
+          "name": "Dasher / Metric card · Dark",
+          "samples": [
+            {
+              "id": 6997,
+              "name": "Dasher / Metric card · Dark"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "excludedIds": [
+    6686,
+    6725,
+    6775,
+    6792,
+    6812,
+    7018
+  ]
+}
