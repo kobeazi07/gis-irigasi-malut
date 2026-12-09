@@ -71,8 +71,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                                                                                       ARCGIS POPUP - MAIN CONTAINER
-                                                                                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           ARCGIS POPUP - MAIN CONTAINER
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ========================================= */
 
         .esri-popup__main-container {
             min-width: 300px !important;
@@ -82,8 +82,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                                                                                       POPUP CONTENT VISIBILITY
-                                                                                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           POPUP CONTENT VISIBILITY
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__heading,
@@ -95,8 +95,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                                                                                       POPUP TEXT
-                                                                                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           POPUP TEXT
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ========================================= */
 
         .esri-popup .esri-features__heading {
             color: #323232 !important;
@@ -112,8 +112,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                                                                                       POPUP BACKGROUND
-                                                                                                                                                                                                                                                                                                                                                                                                                                    ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           POPUP BACKGROUND
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__container {
@@ -201,38 +201,240 @@
             background: #f5f5f5;
             border-radius: 8px;
         }
+
+        #viewDiv .esri-zoom {
+            display: flex !important;
+            flex-direction: column;
+            background: #ffffff !important;
+            z-index: 10;
+        }
+
+        #viewDiv .esri-zoom .esri-widget--button {
+            width: 48px !important;
+            height: 48px !important;
+            background-color: #ffffff !important;
+            color: #333333 !important;
+            border: 1px solid #ddd !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #viewDiv .esri-zoom .esri-icon {
+            color: #333333 !important;
+            font-size: 18px !important;
+        }
+
+        /* Tombol Toggle Layer */
+        .toggle-layer-btn {
+            position: absolute;
+            top: 85px;
+            right: 25px;
+            z-index: 101;
+
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 10px 16px;
+            background: #ffffff;
+            color: #333;
+            border: none;
+            border-radius: 8px;
+
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+
+            box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+            transition: all 0.2s ease;
+        }
+
+        .toggle-layer-btn:hover {
+            background: #f0f4ff;
+            color: #0d6efd;
+        }
+
+        /* Panel Layer */
+        #layer-panel {
+            position: absolute;
+            top: 135px;
+            right: 25px;
+            z-index: 100;
+
+            width: 280px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.15);
+
+            overflow: hidden;
+            transition: all 0.25s ease;
+        }
+
+        /* Panel disembunyikan */
+        #layer-panel.hidden {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-10px);
+            pointer-events: none;
+        }
+
+        .home-map-btn {
+            position: absolute;
+            bottom: 110px;
+            left: 30px;
+            z-index: 99;
+
+            width: 42px;
+            height: 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #ffffff;
+            color: #333333;
+            border: none;
+            border-radius: 6px;
+
+            font-size: 20px;
+            cursor: pointer;
+
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .home-map-btn:hover {
+            background: #0d6efd;
+            color: #ffffff;
+        }
+
+        .logo-malut-map {
+            position: absolute;
+            bottom: 110px;
+            right: 25px;
+            z-index: 99;
+
+            width: 30px;
+            height: auto;
+            object-fit: contain;
+        }
+
+        .layer-search {
+            position: relative;
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .layer-search input {
+            width: 100%;
+            padding: 9px 35px 9px 12px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+            font-size: 13px;
+        }
+
+        .layer-search input:focus {
+            border-color: #0d6efd;
+        }
+
+        .layer-search i {
+            position: absolute;
+            right: 22px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #888;
+        }
+
+        .select-all-layer {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .select-all-layer input,
+        .layer-item input {
+            cursor: pointer;
+        }
+
+        .select-all-layer label {
+            cursor: pointer;
+            margin: 0;
+        }
     </style>
+    <link rel="stylesheet" href="https://js.arcgis.com/4.32/@arcgis/core/assets/esri/themes/light/main.css">
     <main class="main users chart-page" id="skip-target">
         <div class="container">
             <div class="row">
                 <h1>Peta Irigasi</h1>
             </div>
 
+            <!-- Tombol Toggle Layer -->
+            <button type="button" id="toggle-layer-btn" class="toggle-layer-btn">
+                <i class="bi bi-chevron-double-up"></i> Sembunyikan Layer
+            </button>
+
+            <!-- Panel Daftar Layer -->
             <div id="layer-panel">
                 <div class="layer-header">
                     <strong>Daftar Layer</strong>
                 </div>
 
+                <div class="layer-search">
+                    <input type="text" id="search-layer" placeholder="Cari nama layer..." autocomplete="off">
+                    <i class="bi bi-search"></i>
+                </div>
+                <div class="select-all-layer">
+                    <input type="checkbox" id="select-all-layer">
+                    <label for="select-all-layer">Pilih Semua Layer</label>
+                </div>
                 <div id="layer-list"></div>
             </div>
+
             <div id="viewDiv" style="height: 100vh; width: 100%;"></div>
-
         </div>
+        <button type="button" id="home-map-btn" class="home-map-btn" title="Kembali ke tampilan awal">
+            <i class="bi bi-house-door-fill"></i>
+        </button>
+        <img src="{{ asset('assets/landing/logo-malut.webp') }}" alt="Logo Maluku Utara" class="logo-malut-map">
     </main>
+    <script>
+        const toggleLayerBtn = document.getElementById('toggle-layer-btn');
+        const layerPanel = document.getElementById('layer-panel');
 
+        toggleLayerBtn.addEventListener('click', function() {
+            layerPanel.classList.toggle('hidden');
 
+            const isHidden = layerPanel.classList.contains('hidden');
+
+            toggleLayerBtn.innerHTML = isHidden ?
+                '<i class="bi bi-chevron-double-down"></i> Tampilkan Layer' :
+                '<i class="bi bi-chevron-double-up"></i> Sembunyikan Layer';
+        });
+    </script>
     <script type="module">
         // ==========================================
         // 1. IMPORT ARCGIS SDK
         // ==========================================
-
-        import Map from "https://js.arcgis.com/4.31/@arcgis/core/Map.js";
-        import MapView from "https://js.arcgis.com/4.31/@arcgis/core/views/MapView.js";
-        import GraphicsLayer from "https://js.arcgis.com/4.31/@arcgis/core/layers/GraphicsLayer.js";
-        import Graphic from "https://js.arcgis.com/4.31/@arcgis/core/Graphic.js";
-        import Polygon from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Polygon.js";
-        import Point from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Point.js";
-        import Polyline from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Polyline.js";
+        import Map from "https://js.arcgis.com/4.32/@arcgis/core/Map.js";
+        import MapView from "https://js.arcgis.com/4.32/@arcgis/core/views/MapView.js";
+        import GraphicsLayer from "https://js.arcgis.com/4.32/@arcgis/core/layers/GraphicsLayer.js";
+        import Graphic from "https://js.arcgis.com/4.32/@arcgis/core/Graphic.js";
+        import Polygon from "https://js.arcgis.com/4.32/@arcgis/core/geometry/Polygon.js";
+        import Point from "https://js.arcgis.com/4.32/@arcgis/core/geometry/Point.js";
+        import Polyline from "https://js.arcgis.com/4.32/@arcgis/core/geometry/Polyline.js";
+        // import Map from "https://js.arcgis.com/4.31/@arcgis/core/Map.js";
+        // import MapView from "https://js.arcgis.com/4.31/@arcgis/core/views/MapView.js";
+        // import GraphicsLayer from "https://js.arcgis.com/4.31/@arcgis/core/layers/GraphicsLayer.js";
+        // import Graphic from "https://js.arcgis.com/4.31/@arcgis/core/Graphic.js";
+        // import Polygon from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Polygon.js";
+        // import Point from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Point.js";
+        // import Polyline from "https://js.arcgis.com/4.31/@arcgis/core/geometry/Polyline.js";
 
 
         // ==========================================
@@ -244,11 +446,18 @@
 
         });
 
+        // const view = new MapView({
+        //     container: "viewDiv",
+        //     map: map,
+        //     center: [109.35, -0.08],
+        //     zoom: 11,
+        //     popupEnabled: true
+        // });
         const view = new MapView({
             container: "viewDiv",
             map: map,
-            center: [109.35, -0.08],
-            zoom: 11,
+            center: [127.793541, 0.698676],
+            zoom: 7,
             popupEnabled: true
         });
 
@@ -282,8 +491,6 @@
         map.addMany([
             shapeLayer,
             surveyLayer,
-
-
         ]);
 
 
@@ -853,6 +1060,18 @@
         //         groupedLayers.size
         //     );
         // }
+        function getAttribute(attributes, fieldName) {
+            const key = Object.keys(attributes).find(
+                key => key.toLowerCase() === fieldName.toLowerCase()
+            );
+
+            const value = key !== undefined ? attributes[key] : null;
+
+            return value !== null && value !== undefined && value !== '' ?
+                value :
+                '-';
+        }
+
 
         async function loadDynamicLayers() {
             console.log("Memuat layer dinamis...");
@@ -908,9 +1127,13 @@
 
                     let arcgisGeometry;
                     let symbol;
+                    let popupContent;
 
+                    // =========================
                     // POLYGON
+                    // =========================
                     if (geometry.rings?.length) {
+
                         arcgisGeometry = new Polygon({
                             rings: geometry.rings,
                             spatialReference: geometry.spatialReference || {
@@ -931,10 +1154,44 @@
                                 width: 1.5
                             }
                         };
+
+                        popupContent = `
+                    <div class="irigasi-popup">
+
+                        <div class="popup-row">
+                            <span>Layer Name</span>
+                            <strong>${escapeHTML(item.name)}</strong>
+                        </div>
+
+                        <div class="popup-row">
+                            <span>Nama DI</span>
+                            <strong>${escapeHTML(getAttribute(attributes, 'NAMA_DI'))}</strong>
+                        </div>
+
+                        <div class="popup-row">
+                            <span>Luas CEA</span>
+                            <strong>${escapeHTML(getAttribute(attributes, 'LUAS_CEA'))}</strong>
+                        </div>
+
+                        <div class="popup-row">
+                            <span>Luas HA</span>
+                            <strong>${escapeHTML(getAttribute(attributes, 'LUAS_HA'))}</strong>
+                        </div>
+
+                        <div class="popup-row">
+                            <span>Keterangan</span>
+                            <strong>${escapeHTML(getAttribute(attributes, 'KET'))}</strong>
+                        </div>
+
+                    </div>
+                `;
                     }
 
+                    // =========================
                     // POLYLINE
+                    // =========================
                     else if (geometry.paths?.length) {
+
                         arcgisGeometry = new Polyline({
                             paths: geometry.paths,
                             spatialReference: geometry.spatialReference || {
@@ -947,6 +1204,32 @@
                             color: item.color,
                             width: 2
                         };
+
+                        popupContent = `
+                    <div class="irigasi-popup">
+
+                        <div class="popup-row">
+                            <span>Layer Name</span>
+                            <strong>${escapeHTML(item.name)}</strong>
+                        </div>
+
+                        <div class="popup-row">
+                            <span>Nama DI</span>
+                            <strong>${escapeHTML(getAttribute(attributes, 'Nama_DI'))}</strong>
+                        </div>
+
+                        <div class="popup-row">
+                            <span>Nama Saluran</span>
+                            <strong>${escapeHTML(getAttribute(attributes, 'NAME'))}</strong>
+                        </div>
+
+                        <div class="popup-row">
+                            <span>Panjang Saluran</span>
+                            <strong>${escapeHTML(getAttribute(attributes, 'Panjang_m'))} m</strong>
+                        </div>
+
+                    </div>
+                `;
                     }
 
                     // Geometry tidak dikenal
@@ -955,18 +1238,15 @@
                         return;
                     }
 
+                    // Buat Graphic dengan popup
                     const graphic = new Graphic({
                         geometry: arcgisGeometry,
                         attributes: attributes,
                         symbol: symbol,
 
                         popupTemplate: {
-                            title: item.name,
-                            content: Object.entries(attributes)
-                                .map(([key, value]) =>
-                                    `<b>${escapeHTML(key)}</b>: ${escapeHTML(value)}`
-                                )
-                                .join("<br>")
+                            title: "Informasi Layer Irigasi",
+                            content: popupContent
                         }
                     });
 
@@ -1055,13 +1335,13 @@
                     const name = escapeHTML(photo.name);
 
                     return `
-                            <div class="survey-photo-item">
-                                <a href="${url}" target="_blank" rel="noopener">
-                                    <img src="${url}" alt="${name}" loading="lazy">
-                                </a>
-                                <div class="survey-photo-name">${name}</div>
-                            </div>
-                        `;
+                                                                                                                                                                                                                                                                                                                                                                <div class="survey-photo-item">
+                                                                                                                                                                                                                                                                                                                                                                    <a href="${url}" target="_blank" rel="noopener">
+                                                                                                                                                                                                                                                                                                                                                                        <img src="${url}" alt="${name}" loading="lazy">
+                                                                                                                                                                                                                                                                                                                                                                    </a>
+                                                                                                                                                                                                                                                                                                                                                                    <div class="survey-photo-name">${name}</div>
+                                                                                                                                                                                                                                                                                                                                                                </div>
+                                                                                                                                                                                                                                                                                                                                                            `;
                 }).join("")}
             </div>
         `;
@@ -1238,6 +1518,7 @@
                 return;
             }
 
+
             layerList.innerHTML = "";
 
             layerObjects.forEach(item => {
@@ -1254,9 +1535,9 @@
 
                 checkbox.addEventListener("change", async function() {
                     const isVisible = checkbox.checked;
-
                     if (!isVisible) {
                         item.layer.visible = false;
+                        updateSelectAllState();
                         return;
                     }
 
@@ -1269,7 +1550,7 @@
                         }
 
                         item.layer.visible = true;
-
+                        updateSelectAllState();
                     } catch (error) {
                         console.error(
                             "Gagal memuat layer " + item.name,
@@ -1281,6 +1562,7 @@
 
                     } finally {
                         checkbox.disabled = false;
+                        updateSelectAllState();
                     }
                 });
 
@@ -1289,25 +1571,98 @@
 
                 layerList.appendChild(row);
             });
+
+            // Terapkan kembali pencarian setelah daftar layer dirender
+            filterLayerList();
+            updateSelectAllState();
         }
 
+        function filterLayerList() {
+            const searchLayer = document.getElementById("search-layer");
 
+            if (!searchLayer) return;
+
+            const keyword = searchLayer.value.toLowerCase().trim();
+
+            document.querySelectorAll("#layer-list .layer-item").forEach(item => {
+                const layerName = item.querySelector(".layer-name")
+                    .textContent.toLowerCase();
+
+                item.style.display = layerName.includes(keyword) ? "" : "none";
+            });
+        }
+        const selectAllLayer = document.getElementById("select-all-layer");
+
+        // Select All
+        selectAllLayer?.addEventListener("change", async function() {
+            const checked = this.checked;
+            this.disabled = true;
+
+            try {
+                for (const item of layerObjects) {
+                    if (checked && !item.loaded) {
+                        await item.load();
+                        item.loaded = true;
+                    }
+
+                    item.layer.visible = checked;
+                }
+
+                renderLayerPanel();
+
+            } catch (error) {
+                console.error("Gagal mengubah visibility layer:", error);
+            } finally {
+                this.disabled = false;
+                updateSelectAllState();
+            }
+        });
+
+        // Update status Select All
+        function updateSelectAllState() {
+            const selectAll = document.getElementById("select-all-layer");
+
+            if (!selectAll) return;
+
+            const total = layerObjects.length;
+            const visible = layerObjects.filter(item => item.layer.visible).length;
+
+            selectAll.checked = total > 0 && visible === total;
+            selectAll.indeterminate = visible > 0 && visible < total;
+        }
+
+        // Event pencarian
+        document.getElementById("search-layer")?.addEventListener("input", filterLayerList);
         // ==========================================
         // 12. INISIALISASI
         // ==========================================
         await view.when();
+        // Tombol Home
+        const homeMapBtn = document.getElementById('home-map-btn');
 
-        // Ambil seluruh layer dinamis dari Laravel
+        homeMapBtn.addEventListener('click', function() {
+            view.goTo({
+                center: [127.793541, 0.698676],
+                zoom: 7
+            }, {
+                duration: 1000
+            });
+        });
+        // Atur posisi tombol Zoom In dan Zoom Out
+        view.ui.move("zoom", "top-left");
+
+        // Load layer dinamis
         try {
             await loadDynamicLayers();
         } catch (error) {
             console.error("Gagal memuat layer dinamis:", error);
         }
 
-        // Render layer statis dan dinamis
+        // Render layer
         renderLayerPanel();
 
         console.log("WebGIS berhasil diinisialisasi.");
+
         console.log("Basemap:", map.basemap.id);
     </script>
 @endsection
