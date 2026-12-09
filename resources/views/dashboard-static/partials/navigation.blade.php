@@ -9,11 +9,11 @@
 @endphp
 
 <nav aria-label="Menu dashboard" class="dasher:px-3 dasher:py-3">
-    <p class="dasher:px-3 dasher:pb-2 dasher:text-[0.6875rem] dasher:font-bold dasher:text-muted">SYSTEM</p>
+    <p class="dashboard-sidebar-heading dasher:px-3 dasher:pb-2 dasher:text-[0.6875rem] dasher:font-bold dasher:text-muted">SYSTEM</p>
     <ul class="dasher:grid dasher:gap-1">
         @foreach ($menu as [$label, $href, $active, $path])
             <li>
-                <x-dasher.nav-item :label="$label" :href="$href" :active="$active">
+                <x-dasher.nav-item :label="$label" :href="$href" :active="$active" :title="$label" class="dashboard-sidebar-item">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="dasher:size-5 dasher:shrink-0">
                         <path d="{{ $path }}" />
                     </svg>

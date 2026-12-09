@@ -4,8 +4,7 @@
 @section('description', 'Jelajahi persebaran daerah irigasi, saluran, dan bangunan irigasi di Provinsi Maluku Utara.')
 
 @section('content')
-    <section aria-labelledby="hero-heading"
-        class="static-hero static-shell grid items-center lg:grid-cols-[0.94fr_1fr]">
+    <section aria-labelledby="hero-heading" class="static-hero static-shell grid items-center lg:grid-cols-[0.94fr_1fr]">
         <div class="static-hero-content lg:row-start-1">
             <h1 id="hero-heading"
                 class="font-landing-display text-landing-hero-mobile font-bold tracking-landing-display max-sm:text-[clamp(2.25rem,11vw,2.6875rem)]/[1.05] lg:text-landing-hero">
@@ -15,7 +14,8 @@
                 class="mt-2 font-landing-display text-[1.5625rem]/[1.875rem] font-bold tracking-landing-display text-landing-accent max-lg:text-[#dcebe4] lg:text-4xl">
                 Provinsi Maluku Utara
             </p>
-            <p class="mt-6 max-w-[31rem] text-landing-copy font-bold max-lg:max-w-[37rem] max-sm:leading-6 lg:mt-8 lg:text-landing-lead">
+            <p
+                class="mt-6 max-w-[31rem] text-landing-copy font-bold max-lg:max-w-[37rem] max-sm:leading-6 lg:mt-8 lg:text-landing-lead">
                 Mengenal potensi, memantau sebaran, dan mengelola infrastruktur irigasi dalam satu peta digital.
             </p>
             <p class="mt-3 max-w-[32rem] text-base/6 text-landing-muted max-lg:max-w-[37rem] lg:text-landing-copy">
@@ -23,7 +23,7 @@
                 dan pengelolaan sumber daya air.
             </p>
             <div class="mt-6 grid gap-3 max-lg:mt-12 sm:flex">
-                <a href="{{ route('HalamanMap') }}" class="static-button static-button-primary">
+                <a href="{{ route('home.peta') }}" class="static-button static-button-primary">
                     Jelajahi Peta Irigasi <span aria-hidden="true" class="text-lg leading-none">→</span>
                 </a>
                 <a href="#tentang" class="static-button static-button-outline">Lihat Informasi</a>
@@ -68,8 +68,7 @@
                     <p class="mt-2 max-w-prose text-base/6 text-landing-muted">
                         Kirim informasi lokasi, foto, dan keterangan kerusakan saluran atau bangunan irigasi.
                     </p>
-                    <a href="{{ route('landing.pelaporan-kerusakan') }}"
-                        class="static-button static-button-outline mt-4">
+                    <a href="{{ route('home.pelaporan-kerusakan') }}" class="static-button static-button-outline mt-4">
                         Laporkan Kerusakan <span aria-hidden="true" class="text-lg leading-none">→</span>
                     </a>
                 </div>
@@ -81,8 +80,7 @@
                     <p class="mt-2 max-w-prose text-base/6 text-landing-muted">
                         Gunakan nomor pelaporan untuk melihat tindak lanjut laporan kerusakan yang sudah dikirim.
                     </p>
-                    <a href="{{ route('landing.respons-pelaporan') }}"
-                        class="static-button static-button-outline mt-4">
+                    <a href="{{ route('home.respons-pelaporan') }}" class="static-button static-button-outline mt-4">
                         Lihat Respons <span aria-hidden="true" class="text-lg leading-none">→</span>
                     </a>
                 </div>
@@ -126,7 +124,7 @@
                         </li>
                     </ul>
                 </div>
-                <a href="{{ route('HalamanMap') }}" class="static-button static-button-primary mt-5 w-full sm:w-auto">
+                <a href="{{ route('home.peta') }}" class="static-button static-button-primary mt-5 w-full sm:w-auto">
                     Buka Peta Interaktif <span aria-hidden="true" class="text-lg leading-none">→</span>
                 </a>
             </div>
@@ -164,7 +162,7 @@
             Temukan persebaran, kondisi, dan infrastruktur daerah irigasi untuk mendukung pemantauan, perencanaan, dan
             pengelolaan sumber daya air.
         </p>
-        <a href="{{ route('HalamanMap') }}" class="static-button static-button-inverse mt-5 w-full sm:w-auto">
+        <a href="{{ route('home.peta') }}" class="static-button static-button-inverse mt-5 w-full sm:w-auto">
             Mulai Jelajahi Peta <span aria-hidden="true" class="text-lg leading-none">→</span>
         </a>
     </section>

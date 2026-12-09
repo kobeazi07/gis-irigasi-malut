@@ -1,5 +1,25 @@
-.dashboard-shell[data-sidebar-collapsed] .dashboard-sidebar {
-    display: none;
+@media (width >= 48rem) {
+    .dashboard-shell[data-sidebar-collapsed] .dashboard-sidebar {
+        width: 4.75rem;
+    }
+
+    .dashboard-shell[data-sidebar-collapsed] .dashboard-sidebar :is(.dashboard-sidebar-brand, .dashboard-sidebar-item) {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .dashboard-shell[data-sidebar-collapsed] .dashboard-sidebar .dashboard-sidebar-heading {
+        display: none;
+    }
+
+    .dashboard-shell[data-sidebar-collapsed] .dashboard-sidebar .dashboard-sidebar-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
 }
 
 @media (width < 48rem) {

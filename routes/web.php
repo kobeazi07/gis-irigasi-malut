@@ -3,15 +3,15 @@
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardStaticController;
 use App\Http\Controllers\HomeController;
-use App\Http\Controllers\HomeStaticController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', [HomeController::class, 'index'])->name('HalamanHome');
+Route::get('/', [HomeController::class, 'index'])->name('home');
 
-Route::name('landing.')->withoutMiddleware('web')->controller(HomeStaticController::class)->group(function (): void {
+Route::name('home.')->withoutMiddleware('web')->controller(HomeController::class)->group(function (): void {
     Route::get('/pelaporan-kerusakan', 'damageReport')->name('pelaporan-kerusakan');
     Route::get('/respons-pelaporan', 'reportResponse')->name('respons-pelaporan');
     Route::get('/login', 'login')->name('login');
+    Route::get('/peta', 'peta')->name('peta');
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('HalamanDashboard');

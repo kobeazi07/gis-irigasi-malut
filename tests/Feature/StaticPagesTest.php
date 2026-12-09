@@ -29,6 +29,7 @@ class StaticPagesTest extends TestCase
             'damage report' => ['/pelaporan-kerusakan', 'frontend.pages.pelaporan-kerusakan'],
             'report response' => ['/respons-pelaporan', 'frontend.pages.respons-pelaporan'],
             'login' => ['/login', 'frontend.pages.login'],
+            'guest map' => ['/peta', 'frontend.pages.peta'],
             'dashboard overview' => ['/dashboard/ringkasan', 'dashboard-static.index'],
         ];
     }
@@ -154,15 +155,15 @@ class StaticPagesTest extends TestCase
     {
         $this->withoutVite();
 
-        $this->get(route('HalamanHome'))
+        $this->get(route('home'))
             ->assertOk()
             ->assertViewIs('frontend.pages.home')
             ->assertSee('WebGIS Daerah Irigasi')
             ->assertSee('Dinas Pekerjaan Umum dan Penataan Ruang Provinsi Maluku Utara')
-            ->assertSeeHtml('href="'.route('HalamanMap').'"')
-            ->assertSeeHtml('href="'.route('landing.login').'"')
-            ->assertSeeHtml('href="'.route('landing.pelaporan-kerusakan').'"')
-            ->assertSeeHtml('href="'.route('landing.respons-pelaporan').'"')
+            ->assertSeeHtml('href="'.route('home.peta').'"')
+            ->assertSeeHtml('href="'.route('home.login').'"')
+            ->assertSeeHtml('href="'.route('home.pelaporan-kerusakan').'"')
+            ->assertSeeHtml('href="'.route('home.respons-pelaporan').'"')
             ->assertDontSee('/home-static');
     }
 }

@@ -10,7 +10,11 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" {{ $item }} @if ($active) aria-current="page" @endif>{{ $slot }}{{ $label }}</a>
+    <a href="{{ $href }}" {{ $item }} @if ($active) aria-current="page" @endif>
+        {{ $slot }}<span class="dashboard-sidebar-label">{{ $label }}</span>
+    </a>
 @else
-    <span {{ $item }}>{{ $slot }}{{ $label }}</span>
+    <span {{ $item }}>
+        {{ $slot }}<span class="dashboard-sidebar-label">{{ $label }}</span>
+    </span>
 @endif

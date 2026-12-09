@@ -5,6 +5,7 @@ const mobileMenu = document.getElementById('dashboard-mobile-menu');
 sidebarToggle.addEventListener('click', () => {
     const collapsed = shell.toggleAttribute('data-sidebar-collapsed');
     sidebarToggle.setAttribute('aria-expanded', String(!collapsed));
+    sidebarToggle.setAttribute('aria-label', collapsed ? 'Perluas sidebar' : 'Ciutkan sidebar');
 });
 
 matchMedia('(min-width: 48rem)').addEventListener('change', (event) => {

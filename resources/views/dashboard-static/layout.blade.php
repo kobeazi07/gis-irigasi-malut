@@ -22,9 +22,9 @@
 
     <div class="dashboard-shell dasher:flex dasher:min-h-screen">
         <x-dasher.sidebar id="dashboard-sidebar" class="dashboard-sidebar dasher:sticky dasher:top-0 dasher:hidden dasher:h-dvh dasher:overflow-y-auto dasher:border-r dasher:border-divider dasher:md:block">
-            <a href="{{ route($isProductionSurvey ? 'HalamanDashboard' : 'dashboard.overview') }}" class="dasher:mx-3 dasher:mt-3 dasher:flex dasher:min-h-11 dasher:items-center dasher:gap-2.5 dasher:rounded-control dasher:px-3 dasher:text-lg dasher:font-bold dasher:text-heading">
-                <img src="{{ asset('assets/landing/logo-malut.webp') }}" alt="" width="28" height="32" class="dasher:h-8 dasher:w-7 dasher:object-contain">
-                WebGIS Irigasi
+            <a href="{{ route($isProductionSurvey ? 'HalamanDashboard' : 'dashboard.overview') }}" title="WebGIS Irigasi" class="dashboard-sidebar-brand dasher:mx-3 dasher:mt-3 dasher:flex dasher:min-h-11 dasher:items-center dasher:gap-2.5 dasher:rounded-control dasher:px-3 dasher:text-lg dasher:font-bold dasher:text-heading">
+                <img src="{{ asset('assets/landing/logo-malut.webp') }}" alt="" width="28" height="32" class="dasher:h-8 dasher:w-7 dasher:shrink-0 dasher:object-contain">
+                <span class="dashboard-sidebar-label">WebGIS Irigasi</span>
             </a>
             @include('dashboard-static.partials.navigation')
         </x-dasher.sidebar>
@@ -37,7 +37,7 @@
                             <path d="M3 6h18M3 12h18M3 18h18" />
                         </svg>
                     </x-dasher.button>
-                    <x-dasher.button icon-only class="dashboard-sidebar-toggle" aria-label="Tampilkan atau sembunyikan sidebar" aria-controls="dashboard-sidebar" aria-expanded="true" data-sidebar-toggle>
+                    <x-dasher.button icon-only class="dashboard-sidebar-toggle" aria-label="Ciutkan sidebar" aria-controls="dashboard-sidebar" aria-expanded="true" data-sidebar-toggle>
                         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" class="dasher:size-5">
                             <path d="M4 5v14m4-7h12m-5-5 5 5-5 5" />
                         </svg>
