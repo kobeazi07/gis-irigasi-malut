@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
 @import "./landing-tokens.css";
-@source "../views/home-static";
+@source "../views/frontend";
 
 @layer base {
     :root {

@@ -1,4 +1,4 @@
-@extends('home-static.layout')
+@extends('frontend.layouts.index')
 
 @section('title', 'Masuk')
 @section('description', 'Halaman masuk WebGIS Irigasi Provinsi Maluku Utara.')
@@ -12,7 +12,7 @@
                 class="absolute inset-0 -z-20 size-full object-cover">
             <div aria-hidden="true" class="absolute inset-0 -z-10 bg-linear-to-b from-[#102b26bd] via-[#102b2660] to-[#102b26ef]"></div>
 
-            <a href="{{ route('landing.home-static') }}" class="flex min-h-11 w-fit items-center gap-3.5">
+            <a href="{{ route('HalamanHome') }}" class="flex min-h-11 w-fit items-center gap-3.5">
                 <img src="{{ asset('assets/landing/logo-malut.webp') }}" alt="" width="32" height="40" class="h-10 w-8 object-contain">
                 <span class="grid">
                     <strong class="font-landing-display text-xl leading-6">WebGIS Irigasi</strong>
@@ -31,11 +31,11 @@
 
         <section aria-labelledby="login-heading" class="relative flex min-w-0 flex-col justify-center px-6 pt-20 pb-6 lg:px-10 lg:py-16">
             <div class="absolute top-5 right-6 lg:top-10 lg:right-12">
-                @include('home-static.partials.theme-toggle')
+                @include('frontend.includes.theme-toggle')
             </div>
 
             <div class="mx-auto my-auto w-full max-w-[23rem]">
-                <a href="{{ route('landing.home-static') }}" class="mx-auto mb-8 flex min-h-11 w-fit items-center gap-3.5 text-landing-identity lg:hidden">
+                <a href="{{ route('HalamanHome') }}" class="mx-auto mb-8 flex min-h-11 w-fit items-center gap-3.5 text-landing-identity lg:hidden">
                     <img src="{{ asset('assets/landing/logo-malut.webp') }}" alt="" width="32" height="40" class="h-10 w-8 object-contain">
                     <span class="grid">
                         <strong class="font-landing-display text-xl leading-6">WebGIS Irigasi</strong>
@@ -45,10 +45,10 @@
 
                 <div class="text-center lg:text-left">
                     <h1 id="login-heading" class="font-landing-display text-xl leading-[1.625rem] font-bold">Masuk ke WebGIS</h1>
-                    <p class="mt-2 text-[0.8125rem] leading-5 text-landing-muted">Gunakan email dan kata sandi akun Anda.</p>
+                    <p class="mt-2 text-[0.8125rem] leading-5 text-landing-muted">Untuk sementara, pilih Masuk untuk langsung membuka dashboard.</p>
                 </div>
 
-                <form aria-labelledby="login-heading" aria-describedby="login-preview" autocomplete="off" class="mt-7 text-sm">
+                <div class="mt-7 text-sm">
                     <label for="login-email" class="block font-semibold">Email</label>
                     <input id="login-email" type="email" placeholder="nama@instansi.go.id" class="static-field-control mt-1.5 min-h-12 px-3.5">
 
@@ -75,11 +75,10 @@
                         <button type="button" disabled class="static-button-text">Lupa kata sandi?</button>
                     </div>
 
-                    <button type="submit" disabled class="static-button static-button-primary mt-1 w-full">
+                    <a href="{{ route('HalamanDashboard') }}" class="static-button static-button-primary mt-1 w-full">
                         Masuk
-                    </button>
-                    <p id="login-preview" class="mt-2 text-xs leading-4 text-landing-muted">Masuk dengan email belum tersedia di pratinjau ini.</p>
-                </form>
+                    </a>
+                </div>
 
                 <div class="my-4 flex items-center gap-3 text-[0.8125rem] leading-5 text-landing-muted">
                     <span aria-hidden="true" class="h-px grow bg-landing-divider"></span>
@@ -94,7 +93,7 @@
                     </svg>
                 </a>
 
-                <a href="{{ route('landing.home-static') }}" class="static-button-text mx-auto mt-3 flex w-fit">
+                <a href="{{ route('HalamanHome') }}" class="static-button-text mx-auto mt-3 flex w-fit">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="size-4">
                         <path d="M20 12H4m7-7-7 7 7 7"/>
                     </svg>

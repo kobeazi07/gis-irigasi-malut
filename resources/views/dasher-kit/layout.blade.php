@@ -12,12 +12,12 @@
     <a href="#dasher-kit-content" class="dasher:sr-only dasher:focus:not-sr-only dasher:focus:fixed dasher:focus:z-40 dasher:focus:bg-panel dasher:focus:p-3">Lewati ke konten</a>
     <header class="dasher:sticky dasher:top-0 dasher:z-20 dasher:border-b dasher:border-divider dasher:bg-canvas">
         <div class="dasher:mx-auto dasher:flex dasher:min-h-16 dasher:max-w-7xl dasher:items-center dasher:justify-between dasher:gap-3 dasher:px-4 dasher:md:px-8">
-            <a href="{{ route('dashboard-static.dasher-kit') }}" class="dasher:flex dasher:items-center dasher:gap-2 dasher:font-bold dasher:text-heading">
+            <a href="{{ route('dashboard.dasher-kit') }}" class="dasher:flex dasher:items-center dasher:gap-2 dasher:font-bold dasher:text-heading">
                 <img src="{{ asset('assets/dasher-kit/logo.png') }}" alt="" width="28" height="28">
                 Dasher UI Kit
             </a>
             <div class="dasher:flex dasher:items-center dasher:gap-1">
-                <a href="{{ route('dashboard-static.overview') }}" class="dasher:rounded-control dasher:px-2 dasher:py-3 dasher:text-dashboard-label dasher:font-semibold dasher:text-primary-text">Dashboard</a>
+                <a href="{{ route('dashboard.overview') }}" class="dasher:rounded-control dasher:px-2 dasher:py-3 dasher:text-dashboard-label dasher:font-semibold dasher:text-primary-text">Dashboard</a>
                 <x-dasher.button icon-only aria-label="Tema gelap" aria-pressed="false" data-dasher-theme-toggle>
                     <svg data-sun aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" class="dasher:size-5">
                         <circle cx="12" cy="12" r="4" />

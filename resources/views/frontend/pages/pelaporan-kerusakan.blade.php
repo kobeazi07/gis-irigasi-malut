@@ -1,11 +1,11 @@
-@extends('home-static.layout')
+@extends('frontend.layouts.index')
 
 @section('title', 'Pelaporan Kerusakan')
 @section('description', 'Pratinjau formulir pelaporan kerusakan saluran dan bangunan irigasi.')
 
 @section('content')
     <div class="static-form-shell py-8 lg:py-10">
-        <a href="{{ route('landing.home-static') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-landing-accent hover:underline">
+        <a href="{{ route('HalamanHome') }}" class="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-landing-accent hover:underline">
             <span aria-hidden="true" class="text-lg leading-none">←</span> Halaman utama
         </a>
         <h1 class="mt-4 font-landing-display text-landing-heading-mobile font-bold tracking-landing-display lg:text-landing-heading">

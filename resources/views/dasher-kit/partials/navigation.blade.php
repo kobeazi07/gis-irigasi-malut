@@ -1,6 +1,6 @@
 @php
     $pageNumber = max(1, min(4, request()->integer('page', 1)));
-    $paginationUrl = fn (int $page) => route('dashboard-static.dasher-kit', ['page' => $page]).'#navigation';
+    $paginationUrl = fn (int $page) => route('dashboard.dasher-kit', ['page' => $page]).'#navigation';
     $pages = collect(range(1, 4))->mapWithKeys(fn (int $page) => [$page => $paginationUrl($page)])->all();
     $tabs = ['home' => 'Home', 'profile' => 'Profile', 'contact' => 'Contact'];
     $avatar = asset('assets/dasher-kit/avatar.png');

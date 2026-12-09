@@ -1,6 +1,6 @@
 <div class="dasher:grid dasher:gap-5" data-survey-confirmation hidden>
     <x-dasher.breadcrumb :items="[
-        ['label' => 'Survei', 'href' => route('dashboard-static.survey.index')],
+        ['label' => 'Survei', 'href' => route('HalamanISurvey')],
         ['label' => 'Survei terkirim'],
     ]" />
 
@@ -13,7 +13,7 @@
                 <dt class="dasher:text-dashboard-label dasher:text-muted">Object ID contoh</dt>
                 <dd class="dasher:mt-1 dasher:text-lg dasher:font-bold dasher:tabular-nums">105</dd>
             </dl>
-            <x-dasher.button variant="primary" :href="route('dashboard-static.survey.index')">Kembali ke daftar</x-dasher.button>
+            <x-dasher.button variant="primary" :href="route('HalamanISurvey')">Kembali ke daftar</x-dasher.button>
         </div>
     </x-dasher.card>
 </div>

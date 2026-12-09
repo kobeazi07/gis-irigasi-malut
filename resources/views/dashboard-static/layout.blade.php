@@ -1,3 +1,4 @@
+@php($isProductionSurvey = request()->routeIs('HalamanISurvey', 'HalamanTambahSurvey'))
 <!doctype html>
 <html lang="id" data-dasher-theme="light">
 <head>
@@ -21,7 +22,7 @@
 
     <div class="dashboard-shell dasher:flex dasher:min-h-screen">
         <x-dasher.sidebar id="dashboard-sidebar" class="dashboard-sidebar dasher:sticky dasher:top-0 dasher:hidden dasher:h-dvh dasher:overflow-y-auto dasher:border-r dasher:border-divider dasher:md:block">
-            <a href="{{ route('dashboard-static.overview') }}" class="dasher:mx-3 dasher:mt-3 dasher:flex dasher:min-h-11 dasher:items-center dasher:gap-2.5 dasher:rounded-control dasher:px-3 dasher:text-lg dasher:font-bold dasher:text-heading">
+            <a href="{{ route($isProductionSurvey ? 'HalamanDashboard' : 'dashboard.overview') }}" class="dasher:mx-3 dasher:mt-3 dasher:flex dasher:min-h-11 dasher:items-center dasher:gap-2.5 dasher:rounded-control dasher:px-3 dasher:text-lg dasher:font-bold dasher:text-heading">
                 <img src="{{ asset('assets/landing/logo-malut.webp') }}" alt="" width="28" height="32" class="dasher:h-8 dasher:w-7 dasher:object-contain">
                 WebGIS Irigasi
             </a>
