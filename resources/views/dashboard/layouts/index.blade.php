@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 
-    <title>Elegant Dashboard | Dashboard</title>
+    <title>Dashboard Irigasi Maluku Utara</title>
     {{-- <link rel="stylesheet" href="https://js.arcgis.com/4.32/esri/themes/light/main.css"> --}}
 
     {{-- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> --}}
@@ -21,7 +21,7 @@
     @include('dashboard.includes.style')
 
     {{-- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"> --}}
-
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
@@ -33,8 +33,8 @@
     <script src="https://cdn.datatables.net/2.3.5/js/dataTables.min.js"></script>
     <script src="https://cdn.datatables.net/2.3.5/js/dataTables.bootstrap5.min.js"></script>
 
-
     <script src="https://js.arcgis.com/4.32/"></script>
+
 </head>
 
 

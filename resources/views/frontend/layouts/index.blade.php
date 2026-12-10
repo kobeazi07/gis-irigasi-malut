@@ -5,8 +5,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="@yield('description', 'WebGIS Daerah Irigasi Provinsi Maluku Utara.')">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <!-- DEBUG CSRF -->
+    <meta name="csrf-debug" content="{{ csrf_token() }}">
     <title>@yield('title') · WebGIS Irigasi Maluku Utara</title>
     <link rel="icon" href="{{ asset('assets/landing/logo-malut.webp') }}" type="image/webp">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
     <script>
         const mountLandingThemeToggle = (() => {
             const root = document.documentElement;
@@ -74,6 +79,14 @@
             once: true
         });
     </script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"
+        integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+    <!-- JavaScript DataTables -->
+    <script src="https://cdn.datatables.net/2.3.5/js/dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/2.3.5/js/dataTables.bootstrap5.min.js"></script>
+
+    <script src="https://js.arcgis.com/4.32/"></script>
+
     @vite('resources/css/home-static.css')
     @fonts(['webgis-body', 'webgis-display'])
 </head>

@@ -40,8 +40,25 @@ return [
         'client_secret' => env('ARCGIS_CLIENT_SECRET'),
         'redirect_uri' => env('ARCGIS_REDIRECT_URI'),
         'portal' => env('ARCGIS_PORTAL'),
-        'feature_layer_url' => env('ARCGIS_FEATURE_LAYER_URL'),
+        'gis_feature_layer_url' => env('ARCGIS_FEATURE_LAYER_URL'),
+        'survey123_feature_layer_url' => env('ARCGIS_SURVEY123_FEATURE_LAYER_URL'),
+
+        // aha
+
+        // fungsional
+        'irigasi_layer_url' => env('ARCGIS_IRIGASI_LAYER_URL'),
+        'irigasi_layer_id' => env('ARCGIS_IRIGASI_LAYER_ID', 0),
+
+        // potensial
+        'potential_aha_layer_url' => env('ARCGIS_POTENSIAL_AHA_LAYER_URL'),
+        'potential_aha_layer_id' => env('ARCGIS_POTENSIAL_AHA_LAYER_ID', 0),
+        // akhir aha
         'layer_id' => env('ARCGIS_LAYER_ID', 0),
         'token' => env('ARCGIS_TOKEN'),
+    ],
+
+    'gis' => [
+        'ogr2ogr' => env('GDAL_OGR2OGR', 'ogr2ogr'),
+        'ogrinfo' => env('GDAL_OGRINFO', 'ogrinfo'),
     ],
 ];
