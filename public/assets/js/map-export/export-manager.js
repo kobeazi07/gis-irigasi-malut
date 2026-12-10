@@ -42,26 +42,18 @@ export function initExportManager(view, layerObjects) {
                 });
             }
 
-            // Ambil screenshot peta sesuai layer yang terlihat
+            // Ambil screenshot peta
             const mapImage = await captureMap(view, resolution);
 
-            // Buat legenda berdasarkan layer aktif
+            // Buat legenda
             const layers = generateLegend(activeLayers);
 
-            const csrfToken = document.querySelector(
-                'meta[name="csrf-token"]'
-            )?.content;
-
-            if (!csrfToken) {
-                throw new Error('CSRF token tidak ditemukan.');
-            }
-
+            // Kirim permintaan export PDF tanpa CSRF
             const response = await fetch('/export-peta/pdf', {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
-                    'Accept': 'application/pdf',
-                    'X-CSRF-TOKEN': csrfToken
+                    'Accept': 'application/pdf'
                 },
                 body: JSON.stringify({
                     title,
@@ -87,6 +79,7 @@ export function initExportManager(view, layerObjects) {
                 const link = document.createElement('a');
                 link.href = url;
                 link.download = `peta-irigasi-${Date.now()}.pdf`;
+
                 document.body.appendChild(link);
                 link.click();
                 link.remove();

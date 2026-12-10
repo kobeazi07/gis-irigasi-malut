@@ -12,6 +12,18 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+use Illuminate\Http\Request;
+
+Route::get('/debug-session', function (Request $request) {
+    return response()->json([
+        'app_key_exists' => !empty(config('app.key')),
+        'session_driver' => config('session.driver'),
+        'session_started' => $request->hasSession()
+            && $request->session()->isStarted(),
+        'session_id' => $request->session()->getId(),
+        'csrf_token' => csrf_token(),
+    ]);
+});
 Route::name('home.')->withoutMiddleware('web')->controller(HomeController::class)->group(function (): void {
     Route::get('/pelaporan-kerusakan', 'damageReport')->name('pelaporan-kerusakan');
     Route::get('/respons-pelaporan', 'reportResponse')->name('respons-pelaporan');
