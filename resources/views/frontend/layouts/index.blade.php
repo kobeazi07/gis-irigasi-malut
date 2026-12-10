@@ -5,9 +5,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="@yield('description', 'WebGIS Daerah Irigasi Provinsi Maluku Utara.')">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title') · WebGIS Irigasi Maluku Utara</title>
     <link rel="icon" href="{{ asset('assets/landing/logo-malut.webp') }}" type="image/webp">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
     <script>
         const mountLandingThemeToggle = (() => {
             const root = document.documentElement;

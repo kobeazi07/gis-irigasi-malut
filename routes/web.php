@@ -2,7 +2,7 @@
 
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardStaticController;
-
+use App\Http\Controllers\ExportPetaController;
 use App\Http\Controllers\HomeStaticController;
 use App\Http\Controllers\Gis\GisUploadController;
 use App\Http\Controllers\Gis\GisLayerController;
@@ -17,6 +17,8 @@ Route::name('home.')->withoutMiddleware('web')->controller(HomeController::class
     Route::get('/respons-pelaporan', 'reportResponse')->name('respons-pelaporan');
     Route::get('/login', 'login')->name('login');
     Route::get('/peta', 'peta')->name('peta');
+    Route::post('/export-peta/pdf', [ExportPetaController::class, 'export'])
+        ->name('export-peta.pdf');
 });
 
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('HalamanDashboard');

@@ -28,16 +28,16 @@
         }
 
         /* #layer-panel {
-                                    position: absolute;
-                                    top: 75px;
-                                    right: 20px;
-                                    z-index: 100;
-                                    width: 100px;
-                                    background: #fff;
-                                    border-radius: 8px;
-                                    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
-                                    overflow: hidden;
-                                } */
+                                                                                                                                                                    position: absolute;
+                                                                                                                                                                    top: 75px;
+                                                                                                                                                                    right: 20px;
+                                                                                                                                                                    z-index: 100;
+                                                                                                                                                                    width: 100px;
+                                                                                                                                                                    background: #fff;
+                                                                                                                                                                    border-radius: 8px;
+                                                                                                                                                                    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
+                                                                                                                                                                    overflow: hidden;
+                                                                                                                                                                } */
 
         .layer-header {
             padding: 15px;
@@ -73,8 +73,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ARCGIS POPUP - MAIN CONTAINER
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ARCGIS POPUP - MAIN CONTAINER
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ========================================= */
 
         .esri-popup__main-container {
             min-width: 300px !important;
@@ -84,8 +84,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               POPUP CONTENT VISIBILITY
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               POPUP CONTENT VISIBILITY
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__heading,
@@ -97,8 +97,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               POPUP TEXT
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               POPUP TEXT
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ========================================= */
 
         .esri-popup .esri-features__heading {
             color: #323232 !important;
@@ -114,8 +114,8 @@
         }
 
         /* =========================================
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               POPUP BACKGROUND
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ========================================= */
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               POPUP BACKGROUND
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            ========================================= */
 
         .esri-popup .esri-features__content-feature,
         .esri-popup .esri-features__container {
@@ -281,8 +281,6 @@
             pointer-events: none;
         }
 
-
-
         .home-map-btn {
             position: absolute;
             bottom: 10px;
@@ -309,6 +307,36 @@
         }
 
         .home-map-btn:hover {
+            background: linear-gradient(160deg, #052e16, #020c07);
+            color: #ffffff;
+        }
+
+        .btn-export {
+            position: absolute;
+            bottom: 60px;
+            left: 30px;
+            z-index: 99;
+
+            width: 42px;
+            height: 42px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            background: #ffffff;
+            color: #333333;
+            border: none;
+            border-radius: 6px;
+
+            font-size: 20px;
+            cursor: pointer;
+
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.2s ease;
+        }
+
+        .btn-export:hover {
             background: linear-gradient(160deg, #052e16, #020c07);
             color: #ffffff;
         }
@@ -530,10 +558,16 @@
             </div>
 
             <div id="viewDiv" style="height: 100vh; width: 100%;"></div>
+            @include('frontend.includes.export-peta')
         </div>
+        <button type="button" id="btn-open-export" class="btn-export ">
+            <i class="bi bi-file-earmark-pdf"></i>
+
+        </button>
         <button type="button" id="home-map-btn" class="home-map-btn" title="Kembali ke tampilan awal">
             <i class="bi bi-arrow-clockwise"></i>
         </button>
+
         <img src="{{ asset('assets/landing/logo-malut.webp') }}" alt="Logo Maluku Utara" class="logo-malut-map">
     </main>
     <script>
@@ -603,6 +637,19 @@
             }
 
         });
+
+        // exportpdf
+        const exportPanel = document.getElementById('export-peta-panel');
+
+        document.getElementById('btn-open-export')
+            .addEventListener('click', () => {
+                exportPanel.classList.remove('hidden');
+            });
+
+        document.getElementById('close-export-peta')
+            .addEventListener('click', () => {
+                exportPanel.classList.add('hidden');
+            });
     </script>
     <script type="module">
         // ==========================================
@@ -615,6 +662,9 @@
         import Polygon from "https://js.arcgis.com/4.32/@arcgis/core/geometry/Polygon.js";
         import Point from "https://js.arcgis.com/4.32/@arcgis/core/geometry/Point.js";
         import Polyline from "https://js.arcgis.com/4.32/@arcgis/core/geometry/Polyline.js";
+        import {
+            initExportManager
+        } from '/assets/js/map-export/export-manager.js';
         // import Map from "https://js.arcgis.com/4.31/@arcgis/core/Map.js";
         // import MapView from "https://js.arcgis.com/4.31/@arcgis/core/views/MapView.js";
         // import GraphicsLayer from "https://js.arcgis.com/4.31/@arcgis/core/layers/GraphicsLayer.js";
@@ -673,7 +723,8 @@
             visible: false
         });
 
-
+        // const activeLayers = getVisibleLayers(layerObjects);
+        // const mapImage = await captureMap(view, 'high');
         // Masukkan semua layer ke peta
         map.addMany([
             shapeLayer,
@@ -1522,13 +1573,13 @@
                     const name = escapeHTML(photo.name);
 
                     return `
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="survey-photo-item">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <a href="${url}" target="_blank" rel="noopener">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <img src="${url}" alt="${name}" loading="lazy">
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </a>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <div class="survey-photo-name">${name}</div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>
-                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                `;
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    <div class="survey-photo-item">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <a href="${url}" target="_blank" rel="noopener">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            <img src="${url}" alt="${name}" loading="lazy">
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        </a>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        <div class="survey-photo-name">${name}</div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    </div>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                `;
                 }).join("")}
             </div>
         `;
@@ -1894,7 +1945,9 @@
 
         // Render layer
         renderLayerPanel();
+        initExportManager(view, layerObjects);
 
+        console.log("Export PDF berhasil diinisialisasi.");
         console.log("WebGIS berhasil diinisialisasi.");
 
         console.log("Basemap:", map.basemap.id);
