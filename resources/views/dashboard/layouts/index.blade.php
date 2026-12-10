@@ -7,7 +7,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 
-    <title>Elegant Dashboard | Dashboard</title>
+    <title>Dashboard Irigasi Maluku Utara</title>
     {{-- <link rel="stylesheet" href="https://js.arcgis.com/4.32/esri/themes/light/main.css"> --}}
 
     {{-- <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script> --}}

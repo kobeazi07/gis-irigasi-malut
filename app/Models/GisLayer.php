@@ -28,7 +28,10 @@ class GisLayer extends Model
     {
         return $this->belongsTo(GisUpload::class, 'active_upload_id');
     }
-
+    // public function di()
+    // {
+    //     return $this->belongsTo(Irigation_Area::class, 'di_id');
+    // }
     public function tables()
     {
         return $this->hasMany(GisLayerTable::class, 'gis_layer_id');
