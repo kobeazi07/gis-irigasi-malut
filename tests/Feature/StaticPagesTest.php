@@ -26,7 +26,6 @@ class StaticPagesTest extends TestCase
     public static function staticPages(): array
     {
         return [
-            'damage report' => ['/pelaporan-kerusakan', 'frontend.pages.pelaporan-kerusakan'],
             'report response' => ['/respons-pelaporan', 'frontend.pages.respons-pelaporan'],
             'login' => ['/login', 'frontend.pages.login'],
             'guest map' => ['/peta', 'frontend.pages.peta'],

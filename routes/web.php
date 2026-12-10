@@ -6,9 +6,10 @@ use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/pelaporan-kerusakan', [HomeController::class, 'damageReport'])->name('home.pelaporan-kerusakan');
+Route::post('/pelaporan-kerusakan', [HomeController::class, 'simpanPelaporanKerusakan'])->name('home.pelaporan-kerusakan.simpan');
 
 Route::name('home.')->withoutMiddleware('web')->controller(HomeController::class)->group(function (): void {
-    Route::get('/pelaporan-kerusakan', 'damageReport')->name('pelaporan-kerusakan');
     Route::get('/respons-pelaporan', 'reportResponse')->name('respons-pelaporan');
     Route::get('/login', 'login')->name('login');
     Route::get('/peta', 'peta')->name('peta');

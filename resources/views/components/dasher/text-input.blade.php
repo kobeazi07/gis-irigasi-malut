@@ -19,7 +19,12 @@
 
 <div class="dasher:min-w-0">
     @if ($label)
-        <label for="{{ $id }}" class="dasher:mb-1.5 dasher:block dasher:text-dashboard-label dasher:font-semibold">{{ $label }}</label>
+        <label for="{{ $id }}" class="dasher:mb-1.5 dasher:block dasher:text-dashboard-label dasher:font-semibold">
+            {{ $label }}
+            @if ($attributes->get('required', false) !== false)
+                <span class="dasher:text-danger-text" aria-hidden="true">*</span>
+            @endif
+        </label>
     @endif
 
     <div class="dasher:relative dasher:flex">

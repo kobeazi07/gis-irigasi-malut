@@ -32,7 +32,7 @@
                     <h2>Identitas bangunan</h2>
 
                     <fieldset>
-                        <legend>Jenis Bangunan <span aria-hidden="true">*</span></legend>
+                        <legend>Jenis Bangunan <span class="dasher:text-danger-text" aria-hidden="true">*</span></legend>
                         <div class="survey-choices">
                             @foreach (['Bangunan Utama', 'Bangunan Irigasi'] as $choice)
                                 <x-dasher.radio name="jenis_bangunan" :value="$choice" required>{{ $choice }}</x-dasher.radio>
@@ -40,10 +40,10 @@
                         </div>
                     </fieldset>
 
-                    <x-dasher.text-input id="tipe-bangunan" name="tipe_bangunan" label="Tipe Bangunan *" placeholder="Contoh: Pintu air" maxlength="255" required />
+                    <x-dasher.text-input id="tipe-bangunan" name="tipe_bangunan" label="Tipe Bangunan" placeholder="Contoh: Pintu air" maxlength="255" required />
 
                     <fieldset>
-                        <legend>Fungsi Bangunan <span aria-hidden="true">*</span></legend>
+                        <legend>Fungsi Bangunan <span class="dasher:text-danger-text" aria-hidden="true">*</span></legend>
                         <div class="survey-choices">
                             @foreach (['Berfungsi', 'Tidak Berfungsi'] as $choice)
                                 <x-dasher.radio name="fungsi_bangunan" :value="$choice" required>{{ $choice }}</x-dasher.radio>
@@ -56,7 +56,7 @@
                     <h2>Penilaian kondisi</h2>
 
                     <fieldset>
-                        <legend>Kondisi Bangunan <span aria-hidden="true">*</span></legend>
+                        <legend>Kondisi Bangunan <span class="dasher:text-danger-text" aria-hidden="true">*</span></legend>
                         <div class="survey-choices survey-choices-columns">
                             @foreach (['Baik', 'Rusak', 'Rusak Ringan', 'Rusak Sedang', 'Rusak Berat', 'Tidak Dinilai'] as $choice)
                                 <x-dasher.radio name="kondisi_bangunan" :value="$choice" required>{{ $choice }}</x-dasher.radio>
@@ -64,14 +64,16 @@
                         </div>
                     </fieldset>
 
-                    <x-dasher.text-input id="tanggal-survei" type="date" name="tanggal_survei" label="Tanggal Survei *" required />
+                    <x-dasher.text-input id="tanggal-survei" type="date" name="tanggal_survei" label="Tanggal Survei" required />
                 </x-dasher.card>
 
                 <x-dasher.card class="survey-form-card">
                     <h2>Tanda tangan petugas</h2>
                     <div class="dasher:grid dasher:gap-2">
                         <div class="dasher:flex dasher:items-center dasher:justify-between dasher:gap-2">
-                            <p id="survey-signature-label" class="dasher:text-dashboard-label dasher:font-semibold">Petugas Survei *</p>
+                            <p id="survey-signature-label" class="dasher:text-dashboard-label dasher:font-semibold">
+                                Petugas Survei <span class="dasher:text-danger-text" aria-hidden="true">*</span>
+                            </p>
                             <x-dasher.button variant="outline" size="small" data-survey-signature-clear disabled>Hapus</x-dasher.button>
                         </div>
                         <div class="dasher:overflow-hidden dasher:rounded-control dasher:border dasher:border-track dasher:bg-panel">
@@ -114,15 +116,19 @@
                     <p data-survey-gps-status class="dasher:sr-only" role="status"></p>
 
                     <div class="dasher:grid dasher:gap-3 dasher:sm:grid-cols-2">
-                        <x-dasher.text-input id="latitude" type="number" name="latitude" label="Latitude *" placeholder="0.000000" step="any" min="-90" max="90" required />
-                        <x-dasher.text-input id="longitude" type="number" name="longitude" label="Longitude *" placeholder="127.000000" step="any" min="-180" max="180" required />
+                        <x-dasher.text-input id="latitude" type="number" name="latitude" label="Latitude" placeholder="0.000000" step="any" min="-90" max="90" required />
+                        <x-dasher.text-input id="longitude" type="number" name="longitude" label="Longitude" placeholder="127.000000" step="any" min="-180" max="180" required />
                     </div>
                 </x-dasher.card>
             </div>
 
             <div class="dasher:flex dasher:flex-col dasher:gap-3 dasher:sm:flex-row dasher:sm:items-center dasher:sm:justify-between">
                 <p class="dasher:text-dashboard-label dasher:text-muted">
-                    {{ $isSurveyPreview ? '* Wajib diisi' : 'Penyimpanan survei belum tersedia.' }}
+                    @if ($isSurveyPreview)
+                        <span class="dasher:text-danger-text">*</span> Wajib diisi
+                    @else
+                        Penyimpanan survei belum tersedia.
+                    @endif
                 </p>
                 <x-dasher.button variant="primary" :type="$isSurveyPreview ? 'submit' : 'button'" data-survey-submit disabled>Kirim survei</x-dasher.button>
             </div>
