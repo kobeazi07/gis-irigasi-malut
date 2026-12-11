@@ -1,9 +1,5 @@
 @extends('dashboard-static.layout')
 
-@php
-    $isSurveyPreview = $isSurveyPreview ?? false;
-@endphp
-
 @section('title', 'Data Survei Saluran')
 
 @push('page-assets')
@@ -21,24 +17,32 @@
                 <p class="dasher:mt-1 dasher:text-dashboard-label dasher:text-muted">Daftar hasil survei kondisi bangunan
                     irigasi.</p>
             </div>
+
             <x-dasher.button variant="primary" :href="route('HalamanTambahSurvey')">
                 <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                     stroke-width="1.5" stroke-linecap="round">
+
+            <x-dasher.button variant="primary" :href="route('survey.create')">
+                <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+
                     <path d="M8 3v10M3 8h10" />
                 </svg>
                 Tambah survei
             </x-dasher.button>
         </header>
 
-        @if (isset($error))
+        @if ($riwayatArcgisGagal)
             <x-dasher.card>
-                <p role="alert" class="dasher:text-danger-text">Data survei belum dapat dimuat.</p>
+                <p role="alert" class="dasher:text-danger-text">Riwayat survei ArcGIS belum dapat dimuat.</p>
             </x-dasher.card>
-        @elseif ($surveys === [])
+        @endif
+
+        @if ($survei === [])
             <x-dasher.card>
-                <p class="dasher:text-muted">Belum ada data survei.</p>
+                <p class="dasher:text-muted">{{ $riwayatArcgisGagal ? 'Belum ada survei lokal.' : 'Belum ada data survei.' }}</p>
             </x-dasher.card>
         @else
+<<<<<<< HEAD
             <x-dasher.table caption="Data Survei Bangunan" variant="survey" table-id="survey-building-table"
                 class="survey-table" data-survey-table>
                 @if ($isSurveyPreview)
@@ -46,6 +50,9 @@
                         <x-dasher.badge class="dasher:shrink-0">Data contoh</x-dasher.badge>
                     </x-slot:header-meta>
                 @endif
+=======
+            <x-dasher.table caption="Data Survei Bangunan" variant="survey" table-id="survey-building-table" class="survey-table" data-survey-table>
+>>>>>>> origin/landing-page-dev
                 <x-slot:controls>
                     <div class="survey-table-toolbar">
                         <div
@@ -70,7 +77,7 @@
                 <x-slot:head>
                     <tr>
                         <th scope="col" data-survey-desktop>No</th>
-                        <th scope="col" data-survey-desktop>Object ID</th>
+                        <th scope="col" data-survey-desktop>ID</th>
                         <th scope="col" data-survey-desktop>Jenis Bangunan</th>
                         <th scope="col" aria-label="Tipe Bangunan"><span data-survey-desktop>Tipe Bangunan</span><span
                                 data-survey-mobile>Bangunan</span></th>
@@ -78,14 +85,12 @@
                         <th scope="col">Kondisi</th>
                         <th scope="col" data-survey-desktop>Tanggal Survei</th>
                         <th scope="col" data-survey-desktop>Koordinat</th>
-                        @if ($isSurveyPreview)
-                            <th scope="col" data-survey-actions>Aksi</th>
-                        @endif
                     </tr>
                 </x-slot:head>
 
-                @foreach ($surveys as $key => $survey)
+                @foreach ($survei as $baris)
                     @php
+<<<<<<< HEAD
                         if ($isSurveyPreview) {
                             $objectId = $key;
                             $coordinates = $survey['latitude'] . ', ' . $survey['longitude'];
@@ -114,26 +119,42 @@
                                 'date_label' => $date?->format('d-m-Y'),
                             ];
                         }
+=======
+                        $tanggal = $baris['tanggal'];
+                        $warnaKondisi = match ($baris['kondisi']) {
+                            'Baik' => 'success',
+                            'Rusak Ringan', 'Rusak Sedang' => 'warning',
+                            'Rusak Berat' => 'danger',
+                            default => 'secondary',
+                        };
+>>>>>>> origin/landing-page-dev
                     @endphp
                     <tr>
                         <td data-survey-desktop class="dasher:tabular-nums">{{ $loop->iteration }}</td>
-                        <td data-survey-desktop class="dasher:tabular-nums">{{ $objectId }}</td>
-                        <td data-survey-desktop>{{ $survey['kind'] }}</td>
-                        <td data-search="{{ $survey['type'] }}">
-                            <span class="dasher:font-semibold dasher:text-heading">{{ $survey['type'] }}</span>
+                        <td data-survey-desktop class="dasher:tabular-nums">{{ $baris['id'] }}</td>
+                        <td data-survey-desktop>{{ $baris['jenis'] }}</td>
+                        <td data-search="{{ $baris['tipe'] }}">
+                            <span class="dasher:font-semibold dasher:text-heading">{{ $baris['tipe'] }}</span>
                         </td>
+<<<<<<< HEAD
                         <td data-survey-desktop>{{ $survey['function'] }}</td>
                         <td data-search="{{ $survey['condition'] }}">
                             <x-dasher.badge :tone="$survey['tone']"
                                 class="survey-condition">{{ $survey['condition'] }}</x-dasher.badge>
+=======
+                        <td data-survey-desktop>{{ $baris['fungsi'] }}</td>
+                        <td data-search="{{ $baris['kondisi'] }}">
+                            <x-dasher.badge :tone="$warnaKondisi" class="survey-condition">{{ $baris['kondisi'] }}</x-dasher.badge>
+>>>>>>> origin/landing-page-dev
                         </td>
-                        <td data-survey-desktop data-order="{{ $survey['date'] }}">
-                            @if ($survey['date'])
-                                <time datetime="{{ $survey['date'] }}">{{ $survey['date_label'] }}</time>
+                        <td data-survey-desktop data-order="{{ $tanggal?->toDateString() }}">
+                            @if ($tanggal)
+                                <time datetime="{{ $tanggal->toDateString() }}">{{ $tanggal->format('d-m-Y') }}</time>
                             @else
                                 –
                             @endif
                         </td>
+<<<<<<< HEAD
                         <td data-survey-desktop class="dasher:whitespace-nowrap dasher:tabular-nums">{{ $coordinates }}
                         </td>
                         @if ($isSurveyPreview)
@@ -155,14 +176,12 @@
                                 </div>
                             </td>
                         @endif
+=======
+                        <td data-survey-desktop class="dasher:whitespace-nowrap dasher:tabular-nums">{{ $baris['koordinat'] }}</td>
+>>>>>>> origin/landing-page-dev
                     </tr>
                 @endforeach
             </x-dasher.table>
-
-            @if ($isSurveyPreview)
-                <p class="dasher:sr-only" role="status" data-survey-photo-status></p>
-                @include('dashboard-static.survey.photo-dialog')
-            @endif
         @endif
     </div>
 @endsection

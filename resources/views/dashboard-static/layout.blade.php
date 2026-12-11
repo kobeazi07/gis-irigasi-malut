@@ -1,4 +1,4 @@
-@php($isProductionSurvey = request()->routeIs('HalamanISurvey', 'HalamanTambahSurvey'))
+@php($isProductionSurvey = request()->routeIs('survey.*'))
 <!doctype html>
 <html lang="id" data-dasher-theme="light">
 <head>
@@ -59,7 +59,10 @@
                             <path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 6 2.5 8H3.5C3.5 15 6 15 6 9m4 11a2 2 0 0 0 4 0" />
                         </svg>
                     </x-dasher.button>
-                    <img src="{{ asset('assets/dashboard/img/avatar/avatar-illustrated-02.webp') }}" alt="" width="32" height="32" class="dasher:ml-1 dasher:size-8 dasher:rounded-full dasher:object-cover">
+                    <form method="post" action="{{ route('logout') }}">
+                        @csrf
+                        <x-dasher.button type="submit">Keluar</x-dasher.button>
+                    </form>
                 </x-slot:actions>
             </x-dasher.top-bar>
 

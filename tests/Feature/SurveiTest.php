@@ -1,0 +1,262 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enum\FungsiBangunan;
+use App\Enum\JenisBangunan;
+use App\Enum\KondisiBangunan;
+use App\Http\Controllers\SurveiController;
+use App\Models\ArcGISConnection;
+use App\Models\Survei;
+use App\Models\User;
+use App\Services\ArcGIS\Survey123Service;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Storage;
+use RuntimeException;
+use Tests\TestCase;
+
+class SurveiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_route_survei_ditangani_controller_survei(): void
+    {
+        foreach (['survey.index', 'survey.create', 'survey.store', 'arcgis.test-survey123-token'] as $nama) {
+            $this->assertSame(SurveiController::class, Route::getRoutes()->getByName($nama)->getControllerClass());
+        }
+    }
+
+    public function test_titik_dan_lampiran_survei_memakai_token_arcgis_bersama(): void
+    {
+        config([
+            'services.arcgis.portal' => 'https://portal.example.test',
+            'services.arcgis.client_id' => 'klien-contoh',
+            'services.arcgis.client_secret' => 'rahasia-contoh',
+            'services.arcgis.survey123_feature_layer_url' => 'https://survei.example.test',
+            'services.arcgis.gis_feature_layer_url' => 'https://peta.example.test',
+        ]);
+
+        $koneksiBersama = ArcGISConnection::query()->create([
+            'username' => 'bioramagunanusantara',
+            'access_token' => Crypt::encryptString('token-kedaluwarsa'),
+            'refresh_token' => Crypt::encryptString('token-refresh-bersama'),
+            'expires_at' => now()->subMinute(),
+        ]);
+        ArcGISConnection::query()->create([
+            'username' => 'akun-lain',
+            'access_token' => Crypt::encryptString('token-akun-lain'),
+            'refresh_token' => Crypt::encryptString('token-refresh-lain'),
+            'expires_at' => now()->addHour(),
+        ]);
+
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://portal.example.test/sharing/rest/oauth2/token' => Http::response([
+                'access_token' => 'token-bersama-baru',
+                'expires_in' => 1800,
+            ]),
+            'https://survei.example.test/0/query?*' => Http::response([
+                'features' => [['attributes' => ['OBJECTID' => 42], 'geometry' => ['x' => 127.25, 'y' => 0]]],
+            ]),
+            'https://survei.example.test/0/42/attachments?*' => Http::response([
+                'attachmentInfos' => [['id' => 7, 'name' => 'pintu.jpg', 'contentType' => 'image/jpeg']],
+            ]),
+            'https://survei.example.test/0/42/attachments/7?*' => Http::response('isi-foto-contoh', 200, ['Content-Type' => 'image/jpeg']),
+            'https://survei.example.test/0?*' => Http::response(['name' => 'Titik Survei']),
+            'https://www.arcgis.com/sharing/rest/community/self?*' => Http::response(['username' => $koneksiBersama->username]),
+            'https://peta.example.test/0/query?*' => Http::response([
+                'features' => [['attributes' => ['OBJECTID' => 91]]],
+            ]),
+        ]);
+
+        $this->getJson('/arcgis/features/survey-points')
+            ->assertOk()
+            ->assertJsonPath('features.0.attributes.OBJECTID', 42)
+            ->assertJsonPath('features.0.geometry.y', 0);
+        $this->getJson('/arcgis/features/survey-points/42/attachments')
+            ->assertOk()
+            ->assertJsonPath('total', 1)
+            ->assertJsonPath('attachments.0.url', url('/arcgis/features/survey-points/42/attachments/7/image'));
+        $this->get('/arcgis/features/survey-points/42/attachments/7/image')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'image/jpeg')
+            ->assertContent('isi-foto-contoh');
+        $this->getJson('/arcgis/features')
+            ->assertOk()
+            ->assertJsonPath('features.0.attributes.OBJECTID', 91);
+        $this->actingAs(User::factory()->create())->getJson('/arcgis/test-survey123-token')
+            ->assertOk()
+            ->assertJsonPath('connection_id', $koneksiBersama->id)
+            ->assertJsonPath('survey123_test.layer_name', 'Titik Survei');
+
+        $this->assertSame('token-bersama-baru', Crypt::decryptString($koneksiBersama->fresh()->access_token));
+        Http::assertSentCount(7);
+        Http::assertSent(fn (Request $permintaan): bool => $permintaan->method() === 'POST'
+            && $permintaan['refresh_token'] === 'token-refresh-bersama');
+        Http::assertNotSent(fn (Request $permintaan): bool => $permintaan->method() === 'GET'
+            && ! str_contains($permintaan->url(), 'token=token-bersama-baru'));
+    }
+
+    public function test_survei_tersimpan_dan_muncul_di_daftar(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->withoutVite();
+        Http::preventStrayRequests();
+        $disk = Storage::fake('local');
+        $tandaTangan = UploadedFile::fake()->image('tanda-tangan.png', 600, 176);
+
+        $this->post('/survey', [
+            ...$this->dataSurvei(),
+            'tanda_tangan' => $tandaTangan,
+        ])->assertRedirect('/survey');
+
+        $survei = Survei::sole();
+        $this->assertSame(JenisBangunan::BangunanIrigasi, $survei->jenis_bangunan);
+        $this->assertSame(FungsiBangunan::Berfungsi, $survei->fungsi_bangunan);
+        $this->assertSame(KondisiBangunan::RusakSedang, $survei->kondisi_bangunan);
+        $this->assertSame('Pintu air', $survei->tipe_bangunan);
+        $this->assertSame('2026-12-11', $survei->tanggal_survei->toDateString());
+        $this->assertSame('0.000000', $survei->lintang);
+        $this->assertSame('180.000000', $survei->bujur);
+        $disk->assertExists($survei->jalur_berkas_tanda_tangan);
+        $this->assertSame($tandaTangan->get(), $disk->get($survei->jalur_berkas_tanda_tangan));
+        Storage::fake('public')->assertDirectoryEmpty('/');
+
+        $this->mock(Survey123Service::class)
+            ->shouldReceive('getSurveys')
+            ->once()
+            ->andReturn(['features' => []]);
+
+        $this->get('/survey')
+            ->assertOk()
+            ->assertSeeInOrder(['Survei '.$survei->id, 'Pintu air'])
+            ->assertDontSee($survei->jalur_berkas_tanda_tangan);
+    }
+
+    public function test_data_survei_dan_tanda_tangan_divalidasi_di_backend(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $disk = Storage::fake('local');
+
+        $this->post('/survey', [
+            ...$this->dataSurvei(),
+            'jenis_bangunan' => 'Bangunan Irigasi',
+            'fungsi_bangunan' => 'kosong',
+            'kondisi_bangunan' => 'baru',
+            'tipe_bangunan' => '   ',
+            'tanggal_survei' => '2026-02-30',
+            'lintang' => '-90.000001',
+            'bujur' => '180.000001',
+            'tanda_tangan' => UploadedFile::fake()->image('tanda-tangan.jpg', 600, 176),
+        ])->assertRedirect('/survey/create')
+            ->assertSessionHasErrors(['jenis_bangunan', 'fungsi_bangunan', 'kondisi_bangunan', 'tipe_bangunan', 'tanggal_survei', 'lintang', 'bujur', 'tanda_tangan'])
+            ->assertSessionHasInput('bujur', '180.000001');
+
+        $this->post('/survey', $this->dataSurvei())
+            ->assertSessionHasErrors('tanda_tangan');
+
+        $this->assertDatabaseCount('survei', 0);
+        $disk->assertDirectoryEmpty('/');
+    }
+
+    public function test_berkas_tanda_tangan_dibersihkan_jika_insert_gagal(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $disk = Storage::fake('local');
+        $koneksi = (new Survei)->getConnection();
+        $koneksi->beforeExecuting(function (string $sql): void {
+            if (str_starts_with($sql, 'insert into "survei"')) {
+                throw new RuntimeException('Simulasi insert gagal.');
+            }
+        });
+
+        $this->post('/survey', [
+            ...$this->dataSurvei(),
+            'tanda_tangan' => UploadedFile::fake()->image('tanda-tangan.png', 600, 176),
+        ])->assertRedirect('/survey/create')
+            ->assertSessionHasInput('tipe_bangunan', 'Pintu air')
+            ->assertSessionHas('error')
+            ->assertSessionMissing('survei_terkirim');
+
+        $this->assertDatabaseCount('survei', 0);
+        $disk->assertDirectoryEmpty('/');
+    }
+
+    public function test_daftar_menampilkan_survei_lokal_dan_riwayat_arcgis(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->withoutVite();
+        Http::preventStrayRequests();
+        Survei::factory()->create([
+            'jenis_bangunan' => 'bangunan_utama',
+            'tipe_bangunan' => 'Pintu air lokal',
+            'fungsi_bangunan' => 'tidak_berfungsi',
+            'kondisi_bangunan' => 'rusak_berat',
+            'tanggal_survei' => '2026-12-11',
+            'lintang' => '-0.123456',
+            'bujur' => '127.250001',
+        ]);
+
+        $this->mock(Survey123Service::class)
+            ->shouldReceive('getSurveys')
+            ->once()
+            ->andReturn(['features' => [[
+                'attributes' => [
+                    'objectid' => 42,
+                    'jenis_bangunan' => 'Bangunan Irigasi',
+                    'tipe_bangunan' => 'Pintu inspeksi',
+                    'fungsi_bangunan' => 'Berfungsi',
+                    'kondisi_bangunan' => 'Rusak Sedang',
+                    'tanggal_survei' => 1795737600000,
+                ],
+                'geometry' => ['x' => 127.3942, 'y' => 0],
+            ]]]);
+
+        $this->get('/survey')
+            ->assertOk()
+            ->assertViewIs('dashboard.pages.survey.index')
+            ->assertSeeHtml('data-survey-table')
+            ->assertSeeInOrder(['Survei 1', 'Bangunan Utama', 'Pintu air lokal', 'Tidak Berfungsi', 'Rusak Berat', '11-12-2026', '-0.123456, 127.250001'])
+            ->assertSeeInOrder(['ArcGIS 42', 'Bangunan Irigasi', 'Pintu inspeksi', 'Berfungsi', 'Rusak Sedang', '0, 127.3942'])
+            ->assertSeeHtml('href="'.url('/survey/create').'"')
+            ->assertDontSee('Data contoh')
+            ->assertDontSeeHtml('id="survey-photo-dialog"')
+            ->assertDontSee('/dashboard/survey-static/42');
+    }
+
+    public function test_daftar_tetap_memuat_survei_lokal_saat_arcgis_gagal(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $this->withoutVite();
+        Survei::factory()->create(['tipe_bangunan' => 'Pintu lokal tanpa koneksi ArcGIS']);
+
+        $this->mock(Survey123Service::class)
+            ->shouldReceive('getSurveys')
+            ->once()
+            ->andThrow(new RuntimeException('ArcGIS sedang tidak tersedia.'));
+
+        $this->get('/survey')
+            ->assertOk()
+            ->assertSee('Riwayat survei ArcGIS belum dapat dimuat.')
+            ->assertSee('Pintu lokal tanpa koneksi ArcGIS');
+    }
+
+    /** @return array<string, string> */
+    private function dataSurvei(): array
+    {
+        return [
+            'jenis_bangunan' => 'bangunan_irigasi',
+            'tipe_bangunan' => 'Pintu air',
+            'fungsi_bangunan' => 'berfungsi',
+            'kondisi_bangunan' => 'rusak_sedang',
+            'tanggal_survei' => '2026-12-11',
+            'lintang' => '0',
+            'bujur' => '180',
+        ];
+    }
+}

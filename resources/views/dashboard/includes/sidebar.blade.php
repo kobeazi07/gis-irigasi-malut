@@ -90,8 +90,8 @@
 
                 {{-- APLIKASI SURVEY --}}
                 <li>
-                    <a href="{{ route('HalamanISurvey') }}"
-                        class="{{ request()->routeIs('HalamanISurvey') ? 'active' : '' }}" title="Aplikasi Survey">
+                    <a href="{{ route('survey.index') }}"
+                        class="{{ request()->routeIs('survey.*') ? 'active' : '' }}" title="Aplikasi Survey">
 
                         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
                             viewBox="0 0 16 16">
