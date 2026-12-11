@@ -37,13 +37,13 @@ class PelaporanKerusakanController extends Controller
             'keterangan' => ['required', 'string'],
             'foto' => ['required', 'array', 'list', 'min:1', 'max:5'],
             'foto.*' => ['required', 'file', 'mimetypes:image/jpeg,image/tiff', 'max:10240'],
-            'detail_saluran' => ['exclude_unless:jenis_kerusakan,'.$saluran, 'required', 'array:'.implode(',', $detailSaluran)],
+            'detail_saluran' => ['exclude_unless:jenis_kerusakan,' . $saluran, 'required', 'array:' . implode(',', $detailSaluran)],
             'detail_saluran.tipe_pasangan_saluran' => ['nullable', 'string', 'max:255'],
-            'detail_saluran.panjang_kerusakan_meter' => ['required_if:jenis_kerusakan,'.$saluran, ...$aturanUkuran],
+            'detail_saluran.panjang_kerusakan_meter' => ['required_if:jenis_kerusakan,' . $saluran, ...$aturanUkuran],
         ];
 
         foreach ($ukuran as $kolom) {
-            $aturan['detail_saluran.'.$kolom] = ['nullable', ...$aturanUkuran];
+            $aturan['detail_saluran.' . $kolom] = ['nullable', ...$aturanUkuran];
         }
 
         $pesanBatasUnggahan = [];
@@ -51,7 +51,7 @@ class PelaporanKerusakanController extends Controller
         foreach (Arr::wrap($request->file('foto')) as $indeks => $berkas) {
             if ($berkas instanceof UploadedFile && $berkas->getError() === UPLOAD_ERR_INI_SIZE) {
                 $batasUnggahan = ini_get('upload_max_filesize');
-                $pesanBatasUnggahan['foto.'.$indeks.'.uploaded'] = "Ukuran foto melebihi batas unggah server ({$batasUnggahan} per foto).";
+                $pesanBatasUnggahan['foto.' . $indeks . '.uploaded'] = "Ukuran foto melebihi batas unggah server ({$batasUnggahan} per foto).";
             }
         }
 
@@ -76,14 +76,14 @@ class PelaporanKerusakanController extends Controller
             $bujur = $this->derajatGps($gps['GPSLongitude'] ?? null, $gps['GPSLongitudeRef'] ?? null, 'E', 'W', 180);
             $nomor = $indeks + 1;
 
-            if ($lintang === null || $bujur === null) {
-                $gpsLengkap = isset($gps['GPSLatitude'], $gps['GPSLatitudeRef'], $gps['GPSLongitude'], $gps['GPSLongitudeRef']);
-                $pesan['foto.'.$indeks] = $gpsLengkap
-                    ? "Koordinat GPS foto {$nomor} tidak valid. Ambil ulang foto dengan tag lokasi kamera aktif."
-                    : "GPS foto {$nomor} tidak terbaca dari berkas yang diunggah. Pemilih foto di HP bisa menghilangkan tag lokasi. Coba Ambil Foto dengan tag lokasi kamera aktif atau unggah berkas asli dari komputer.";
+            // if ($lintang === null || $bujur === null) {
+            //     $gpsLengkap = isset($gps['GPSLatitude'], $gps['GPSLatitudeRef'], $gps['GPSLongitude'], $gps['GPSLongitudeRef']);
+            //     $pesan['foto.'.$indeks] = $gpsLengkap
+            //         ? "Koordinat GPS foto {$nomor} tidak valid. Ambil ulang foto dengan tag lokasi kamera aktif."
+            //         : "GPS foto {$nomor} tidak terbaca dari berkas yang diunggah. Pemilih foto di HP bisa menghilangkan tag lokasi. Coba Ambil Foto dengan tag lokasi kamera aktif atau unggah berkas asli dari komputer.";
 
-                continue;
-            }
+            //     continue;
+            // }
 
             $lebar = (int) ($exif['COMPUTED']['Width'] ?? 0);
             $tinggi = (int) ($exif['COMPUTED']['Height'] ?? 0);
@@ -93,11 +93,11 @@ class PelaporanKerusakanController extends Controller
                 [$lebar, $tinggi] = [$tinggi, $lebar];
             }
 
-            if ($tinggi <= 0 || $lebar <= $tinggi) {
-                $pesan['foto.'.$indeks] = "Foto {$nomor} harus dalam posisi lanskap. Ambil ulang dengan kamera dalam posisi mendatar.";
+            // if ($tinggi <= 0 || $lebar <= $tinggi) {
+            //     $pesan['foto.' . $indeks] = "Foto {$nomor} harus dalam posisi lanskap. Ambil ulang dengan kamera dalam posisi mendatar.";
 
-                continue;
-            }
+            //     continue;
+            // }
 
             $koordinat[$indeks] = ['lintang' => $lintang, 'bujur' => $bujur];
         }
@@ -106,18 +106,50 @@ class PelaporanKerusakanController extends Controller
             throw ValidationException::withMessages($pesan);
         }
 
-        $disk = Storage::disk('local');
+        // $disk = Storage::disk('local');
+        // $foto = [];
+
+        // try {
+        //     foreach ($data['foto'] as $indeks => $berkas) {
+        //         $jalur = $disk->putFile('foto-laporan-kerusakan', $berkas);
+
+        //         if ($jalur === false) {
+        //             throw new RuntimeException('Foto laporan gagal disimpan.');
+        //         }
+
+        //         $foto[] = ['jalur_berkas' => $jalur, ...$koordinat[$indeks]];
+        //     }
+
+        //     $laporan = LaporanKerusakan::simpanLaporan(
+        //         Arr::except($data, ['detail_saluran', 'foto']),
+        //         $data['detail_saluran'] ?? null,
+        //         $foto,
+        //     );
+        // } catch (Throwable $error) {
+        //     $disk->delete(array_column($foto, 'jalur_berkas'));
+
+        //     throw $error;
+        // }
+
+        $disk = Storage::disk('public');
+
         $foto = [];
 
         try {
             foreach ($data['foto'] as $indeks => $berkas) {
-                $jalur = $disk->putFile('foto-laporan-kerusakan', $berkas);
+                $jalur = $disk->putFile(
+                    'foto-laporan-kerusakan',
+                    $berkas
+                );
 
                 if ($jalur === false) {
                     throw new RuntimeException('Foto laporan gagal disimpan.');
                 }
 
-                $foto[] = ['jalur_berkas' => $jalur, ...$koordinat[$indeks]];
+                $foto[] = [
+                    'jalur_berkas' => $jalur,
+                    ...$koordinat[$indeks],
+                ];
             }
 
             $laporan = LaporanKerusakan::simpanLaporan(
@@ -143,7 +175,13 @@ class PelaporanKerusakanController extends Controller
         $nomorPelaporan = is_string($masukan) ? strtoupper(trim($masukan)) : '';
         $laporan = strlen($nomorPelaporan) <= 40 && preg_match('/\ALP-[0-9]{4}-[0-9]{4,}\z/', $nomorPelaporan)
             ? LaporanKerusakan::query()->where('nomor_pelaporan', $nomorPelaporan)->first([
-                'status', 'tindak_lanjut', 'dibuat_pada', 'jenis_kerusakan', 'lokasi', 'nama_daerah_irigasi', 'keterangan',
+                'status',
+                'tindak_lanjut',
+                'dibuat_pada',
+                'jenis_kerusakan',
+                'lokasi',
+                'nama_daerah_irigasi',
+                'keterangan',
             ])
             : null;
 

@@ -113,7 +113,7 @@ Route::patch('/shp/{gisLayer}/color', [DashboardController::class, 'updateColor'
 Route::delete('/gis/layers/{gisLayer}', [DashboardController::class, 'destroy'])
     ->name('gis.layers.destroy');
 // survey
-Route::get('/survey', [DashboardController::class, 'indexsurvey'])->name('HalamanISurvey');
+// Route::get('/survey', [DashboardController::class, 'indexsurvey'])->name('HalamanISurvey');
 Route::get('/tambahsurvey', [DashboardController::class, 'haltambahsurvey'])->name('HalamanTambahSurvey');
 Route::post('/storesurvey', [DashboardController::class, 'storesurvey'])->name('SimpanSurvey');
 
@@ -125,6 +125,14 @@ Route::prefix('survey')->name('survey.')->middleware('auth:web')->controller(Sur
 
 Route::get('/shp', [DashboardController::class, 'indexshp'])->middleware('auth:web')->name('HalamanSHP');
 Route::get('/tambahshp', [DashboardController::class, 'haltambahshp'])->middleware('auth:web')->name('HalamanTambahSHP');
+
+// laporan
+Route::get('/admin_laporan', [DashboardController::class, 'admin_laporan'])->middleware('auth:web')->name('AdminLaporan');
+Route::get('/detail_laporan/{id}', [DashboardController::class, 'detail_laporan'])->middleware('auth:web')->name('DetailLaporan');
+Route::patch(
+    '/admin_laporan/{id}/respons',
+    [DashboardController::class, 'respons_laporan']
+)->middleware('auth:web')->name('AdminLaporan.Respons');
 
 Route::get('/gis/layers/active', [GisLayerController::class, 'active'])->name('gis.layers.active');
 Route::prefix('gis')->middleware('auth:web')->group(function (): void {

@@ -4,11 +4,16 @@ namespace App\Http\Controllers;
 
 use App\Models\ArcGISConnection;
 use App\Models\GisLayer;
+use App\Models\LaporanKerusakan;
+use App\Models\DetailSaluranLaporanKerusakan;
+use App\Models\FotoLaporanKerusakan;
 use App\Services\ArcGIS\ArcGISAuthService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use App\Enum\StatusLaporanKerusakan;
+use Illuminate\Validation\Rule;
 
 class DashboardController extends Controller
 {
@@ -484,5 +489,55 @@ class DashboardController extends Controller
     public function haltambahshp()
     {
         return view('dashboard.pages.shp.tambah');
+    }
+    public function admin_laporan()
+    {
+        $laporan =  LaporanKerusakan::get();
+
+        return view('dashboard.pages.laporan.index', compact('laporan'));
+    }
+    public function detail_laporan($id)
+    {
+        $laporan =  LaporanKerusakan::findOrFail($id);
+        $d_laporan = DetailSaluranLaporanKerusakan::where('laporan_kerusakan_id', $id)->get();
+        $foto_laporan = FotoLaporanKerusakan::where('laporan_kerusakan_id', $id)->get();
+        // dd([
+        //     'laporan' => $laporan,
+        //     'detail_laporan' => $d_laporan,
+        //     'foto_laporan' => $foto_laporan,
+        // ]);
+
+        return view('dashboard.pages.laporan.detail', compact('laporan', 'd_laporan', 'foto_laporan'));
+    }
+    public function respons_laporan(Request $request, $id)
+    {
+        $data = $request->validate([
+            'tindak_lanjut' => [
+                'required',
+                'string',
+            ],
+            'status' => [
+                'required',
+                Rule::enum(StatusLaporanKerusakan::class)
+                    ->only([
+                        StatusLaporanKerusakan::Diproses,
+                        StatusLaporanKerusakan::Selesai,
+                    ]),
+            ],
+        ], [
+            'tindak_lanjut.required' => 'Tindak lanjut wajib diisi.',
+            'status.required' => 'Silakan pilih status laporan.',
+        ]);
+
+        $laporan = LaporanKerusakan::findOrFail($id);
+
+        $laporan->update([
+            'tindak_lanjut' => $data['tindak_lanjut'],
+            'status' => $data['status'],
+        ]);
+
+        return redirect()
+            ->route('DetailLaporan', $laporan->id)
+            ->with('success', 'Respons laporan berhasil disimpan.');
     }
 }

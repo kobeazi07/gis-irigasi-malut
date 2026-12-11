@@ -1,0 +1,800 @@
+@extends('dashboard-static.layout')
+
+@section('title', 'Manajemen SHP')
+
+@section('content')
+
+    <div class="shp-page">
+
+        {{-- HEADER --}}
+        <div class="shp-header">
+            <div>
+                <div class="shp-breadcrumb">
+                    Dashboard <span>/</span> Manajemen SHP
+                </div>
+
+                <h4>Data Survey Saluran</h4>
+                <p>Kelola file spasial hasil pendataan dan survei kondisi saluran irigasi.</p>
+            </div>
+
+            <a href="{{ route('HalamanTambahSHP') }}" class="shp-btn-primary">
+                <i class="bi bi-plus-lg"></i>
+                Tambah File SHP
+            </a>
+        </div>
+
+        {{-- NOTIFICATION --}}
+        @if (session('success'))
+            <div class="alert alert-success">
+                <i class="bi bi-check-circle me-2"></i>
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if (session('error'))
+            <div class="alert alert-danger">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                {{ session('error') }}
+            </div>
+        @endif
+
+        @if ($errors->any())
+            <div class="alert alert-danger">
+                Periksa kembali data yang dikirim.
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
+
+        {{-- TABLE --}}
+
+        <div class="shp-card">
+            <div class="shp-card-header">
+                <div>
+                    <h5>Daftar Laporan Kerusakan</h5>
+                    <p>Data laporan kerusakan saluran irigasi.</p>
+                </div>
+
+                <div class="shp-search">
+                    <i class="bi bi-search"></i>
+                    <input type="text" id="searchLaporan" placeholder="Cari nomor atau nama pelapor...">
+                </div>
+            </div>
+
+            <div class="shp-table-wrapper">
+                <table class="shp-table" id="tableLaporan">
+                    <thead>
+                        <tr>
+                            <th>No.</th>
+                            <th>Nomor Pelaporan</th>
+                            <th>Jenis Kerusakan</th>
+                            <th>Nama Pelapor</th>
+                            <th>Nomor Telepon</th>
+                            <th>Lokasi</th>
+                            <th>Daerah Irigasi</th>
+                            <th>Keterangan</th>
+                            <th>Status</th>
+                            <th>Tindak Lanjut</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @forelse ($laporan as $index => $item)
+                            <tr>
+                                <td>{{ $index + 1 }}</td>
+                                <td class="fw-semibold">
+                                    {{ $item->nomor_pelaporan }}
+                                </td>
+                                <td>{{ $item->jenis_kerusakan }}</td>
+                                <td>{{ $item->nama_pelapor }}</td>
+                                <td>{{ $item->nomor_telepon }}</td>
+                                <td>{{ $item->lokasi }}</td>
+                                <td>{{ $item->nama_daerah_irigasi }}</td>
+                                <td>Aksi</td>
+                                <td>
+                                    @php
+                                        $status = $item->status?->value;
+
+                                        $badgeClass = match ($status) {
+                                            'diterima' => 'bg-primary-subtle text-primary',
+                                            'diproses' => 'bg-warning-subtle text-warning',
+                                            'selesai' => 'bg-success-subtle text-success',
+                                            default => 'bg-secondary-subtle text-secondary',
+                                        };
+
+                                        $statusLabel = match ($status) {
+                                            'diterima' => 'Diterima',
+                                            'diproses' => 'Diproses',
+                                            'selesai' => 'Selesai',
+                                            default => 'Belum Ada Status',
+                                        };
+                                    @endphp
+
+                                    <span class="badge {{ $badgeClass }}">
+                                        {{ $statusLabel }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    <div style="display: flex; justify-content: center; align-items: center; gap: 8px;">
+
+                                        {{-- Tombol Lihat / Ganti Warna --}}
+                                        <a href="{{ Route('DetailLaporan', $item->id) }}">
+                                            <button type="button" class="btn btn-sm btn-outline-success btn-change-color">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                                    fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                                                    <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0" />
+                                                    <path
+                                                        d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7" />
+                                                </svg>
+                                            </button>
+                                        </a>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="10" class="text-center py-4">
+                                    Belum ada data laporan kerusakan.
+                                </td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="shp-card-footer">
+                <span>Menampilkan {{ $laporan->count() }} data laporan</span>
+                <span>
+                    <i class="bi bi-info-circle"></i>
+                    Data laporan kerusakan irigasi
+                </span>
+            </div>
+        </div>
+
+
+    </div>
+
+
+    {{-- ==========================================
+    MODAL GANTI WARNA
+    Diletakkan di luar foreach
+========================================== --}}
+
+    <dialog id="modalGantiWarna" class="color-dialog">
+
+        <form id="formGantiWarna" method="POST"
+            data-update-url="{{ route('gis.layers.color.update', ['gisLayer' => '__ID__']) }}">
+
+            @csrf
+            @method('PATCH')
+
+            <div class="color-dialog-content">
+
+                {{-- Header --}}
+                <div class="color-dialog-header">
+                    <div>
+                        <h3 class="color-dialog-title">Ganti Warna Layer</h3>
+                        <p class="color-dialog-description">
+                            Atur warna dan transparansi layer GIS.
+                        </p>
+                    </div>
+
+                    <button type="button" class="color-dialog-close" id="closeColorDialog">
+                        &times;
+                    </button>
+                </div>
+
+                {{-- Body --}}
+                <div class="color-dialog-body">
+
+                    <div class="color-field">
+                        <label for="namaLayer">Nama Layer</label>
+                        <input type="text" id="namaLayer" readonly>
+                    </div>
+
+                    <div class="color-field">
+                        <label for="layerColor">Pilih Warna</label>
+                        <input type="color" id="layerColor" value="#2e872f">
+                    </div>
+
+                    <div class="color-field">
+                        <label for="layerOpacity">
+                            Transparansi:
+                            <span id="opacityValue">50%</span>
+                        </label>
+
+                        <input type="range" id="layerOpacity" min="0" max="100" value="50">
+                    </div>
+
+                    <div class="color-field">
+                        <label>Preview Warna</label>
+
+                        <div id="colorPreview" class="color-preview"></div>
+
+                        <code id="colorRgbaText">[46, 135, 48, 0.5]</code>
+                    </div>
+
+                    <input type="hidden" name="color" id="layerColorRgba">
+
+                </div>
+
+                {{-- Footer --}}
+                <div class="color-dialog-footer">
+                    <button type="button" class="btn-dialog-cancel" id="cancelColorDialog">
+                        Batal
+                    </button>
+
+                    <button type="submit" class="btn-dialog-save">
+                        <i class="bi bi-check-lg"></i>
+                        Simpan Warna
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </dialog>
+
+    <style>
+        .btn-delete {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--dasher-divider, #e2e8f0);
+            border-radius: 8px;
+            background: var(--dasher-panel, #fff);
+            color: var(--dasher-text, #d9042b);
+            cursor: pointer;
+        }
+
+        .btn-delete:hover {
+            background: var(--dasher-subtle, #f1f5f9);
+        }
+
+        /* CSS MODAL */
+        /* Tombol aksi */
+        .btn-change-color {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--dasher-divider, #e2e8f0);
+            border-radius: 8px;
+            background: var(--dasher-panel, #fff);
+            color: var(--dasher-text, #475569);
+            cursor: pointer;
+        }
+
+        .btn-change-color:hover {
+            background: var(--dasher-subtle, #f1f5f9);
+        }
+
+        /* Dialog */
+        .color-dialog {
+            position: fixed;
+            inset: 0;
+            margin: auto;
+
+            width: min(440px, calc(100% - 32px));
+            max-width: 440px;
+            max-height: calc(100% - 32px);
+            overflow-y: auto;
+
+            padding: 0;
+            border: 1px solid var(--dasher-divider, #e2e8f0);
+            border-radius: 14px;
+            background: var(--dasher-panel, #fff);
+            color: var(--dasher-text, #1e293b);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, .18);
+        }
+
+
+        .color-dialog::backdrop {
+            background: rgba(15, 23, 42, .55);
+            backdrop-filter: blur(2px);
+        }
+
+        .color-dialog-content {
+            width: 100%;
+        }
+
+        .color-dialog-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding: 20px;
+            border-bottom: 1px solid var(--dasher-divider, #e2e8f0);
+        }
+
+        .color-dialog-title {
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0;
+            color: var(--dasher-heading, #1e293b);
+        }
+
+        .color-dialog-description {
+            margin: 5px 0 0;
+            font-size: 12px;
+            color: var(--dasher-muted, #64748b);
+        }
+
+        .color-dialog-close {
+            border: none;
+            background: transparent;
+            font-size: 25px;
+            cursor: pointer;
+            color: inherit;
+        }
+
+        .color-dialog-body {
+            display: grid;
+            gap: 18px;
+            padding: 20px;
+        }
+
+        .color-field {
+            display: grid;
+            gap: 8px;
+        }
+
+        .color-field label {
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .color-field input[type="text"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--dasher-divider, #e2e8f0);
+            border-radius: 8px;
+            background: var(--dasher-canvas, #f8fafc);
+            color: inherit;
+        }
+
+        .color-field input[type="color"] {
+            width: 65px;
+            height: 40px;
+            border: 1px solid var(--dasher-divider, #e2e8f0);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .color-field input[type="range"] {
+            width: 100%;
+            accent-color: #27834b;
+        }
+
+        .color-preview {
+            height: 48px;
+            border-radius: 8px;
+            border: 1px solid var(--dasher-divider, #e2e8f0);
+        }
+
+        .color-dialog-body code {
+            font-size: 12px;
+            color: var(--dasher-muted, #64748b);
+        }
+
+        .color-dialog-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            padding: 16px 20px;
+            border-top: 1px solid var(--dasher-divider, #e2e8f0);
+        }
+
+        .btn-dialog-cancel,
+        .btn-dialog-save {
+            padding: 9px 15px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-dialog-cancel {
+            border: 1px solid var(--dasher-divider, #e2e8f0);
+            background: transparent;
+            color: inherit;
+        }
+
+        .btn-dialog-save {
+            border: none;
+            background: #27834b;
+            color: white;
+        }
+
+        .btn-dialog-save:hover {
+            background: #206b3e;
+        }
+
+        /* AKHIR CSS MODAL */
+        /* =====================================
+                                                                                                                                                                   THEME
+                                                                                                                                                                ===================================== */
+
+        .shp-page {
+            --shp-bg: #f5f7fb;
+            --shp-card: #ffffff;
+            --shp-text: #202938;
+            --shp-muted: #8490a2;
+            --shp-border: #e8edf3;
+            --shp-table-head: #f7f9fc;
+            --shp-hover: #f8fafc;
+            --shp-primary: #27864a;
+            --shp-primary-hover: #1f703d;
+
+            padding: 24px;
+            color: var(--shp-text);
+            background: var(--shp-bg);
+            min-height: 100%;
+            border-radius: 12px;
+        }
+
+        html[data-bs-theme="dark"] .shp-page,
+        body[data-bs-theme="dark"] .shp-page,
+        html.dark-mode .shp-page,
+        body.dark-mode .shp-page {
+            --shp-bg: #111827;
+            --shp-card: #1f2937;
+            --shp-text: #e5e7eb;
+            --shp-muted: #9ca3af;
+            --shp-border: #374151;
+            --shp-table-head: #273449;
+            --shp-hover: #293548;
+            --shp-primary: #39a968;
+            --shp-primary-hover: #2e955a;
+        }
+
+        /* HEADER */
+
+        .shp-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 26px;
+        }
+
+        .shp-breadcrumb {
+            font-size: 12px;
+            color: var(--shp-muted);
+            margin-bottom: 8px;
+        }
+
+        .shp-breadcrumb span {
+            margin: 0 7px;
+        }
+
+        .shp-header h4 {
+            font-size: 23px;
+            font-weight: 700;
+            margin: 0 0 7px;
+            color: var(--shp-text);
+        }
+
+        .shp-header p {
+            color: var(--shp-muted);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .shp-btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 11px 17px;
+            border-radius: 8px;
+            background: var(--shp-primary);
+            color: #fff;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .shp-btn-primary:hover {
+            background: var(--shp-primary-hover);
+            color: #fff;
+        }
+
+        /* CARD */
+
+        .shp-card {
+            background: var(--shp-card);
+            border: 1px solid var(--shp-border);
+            border-radius: 11px;
+            overflow: hidden;
+        }
+
+        .shp-card-header {
+            padding: 21px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            border-bottom: 1px solid var(--shp-border);
+        }
+
+        .shp-card-header h5 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--shp-text);
+            margin: 0 0 5px;
+        }
+
+        .shp-card-header p {
+            font-size: 12px;
+            color: var(--shp-muted);
+            margin: 0;
+        }
+
+        .shp-search {
+            position: relative;
+            width: 240px;
+            max-width: 100%;
+        }
+
+        .shp-search i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--shp-muted);
+        }
+
+        .shp-search input {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px 0 35px;
+            border: 1px solid var(--shp-border);
+            border-radius: 7px;
+            background: var(--shp-bg);
+            color: var(--shp-text);
+            font-size: 12px;
+        }
+
+        /* TABLE */
+
+        .shp-table-wrapper {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .shp-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 850px;
+        }
+
+        .shp-table thead {
+            background: var(--shp-table-head);
+        }
+
+        .shp-table th {
+            padding: 14px 18px;
+            color: var(--shp-muted);
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            white-space: nowrap;
+            border-bottom: 1px solid var(--shp-border);
+        }
+
+        .shp-table td {
+            padding: 14px 18px;
+            font-size: 13px;
+            color: var(--shp-text);
+            border-bottom: 1px solid var(--shp-border);
+        }
+
+        .shp-table tbody tr:hover {
+            background: var(--shp-hover);
+        }
+
+        /* COLOR */
+
+        .shp-color-indicator {
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            flex-shrink: 0;
+            border-radius: 5px;
+            border: 1px solid var(--shp-border);
+        }
+
+        .shp-color-large {
+            width: 32px;
+            height: 32px;
+        }
+
+        .shp-color-text {
+            color: var(--shp-muted);
+            font-size: 11px;
+        }
+
+        .shp-color-preview-box {
+            padding: 13px;
+            border: 1px solid var(--shp-border);
+            border-radius: 8px;
+            background: var(--shp-bg);
+        }
+
+        .shp-color-preview-box>span {
+            display: block;
+            color: var(--shp-muted);
+            font-size: 12px;
+            margin-bottom: 10px;
+        }
+
+        .shp-modal-content {
+            background: var(--shp-card);
+            color: var(--shp-text);
+            border: 1px solid var(--shp-border);
+        }
+
+        .shp-modal-content .modal-header,
+        .shp-modal-content .modal-footer {
+            border-color: var(--shp-border);
+        }
+
+        .shp-modal-content .modal-title {
+            color: var(--shp-text);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .shp-modal-content .form-label {
+            color: var(--shp-text);
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .shp-modal-content .form-control {
+            background-color: var(--shp-bg);
+            border-color: var(--shp-border);
+            color: var(--shp-text);
+        }
+
+        /* FOOTER */
+
+        .shp-card-footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            padding: 14px 20px;
+            color: var(--shp-muted);
+            font-size: 11px;
+        }
+
+        /* EMPTY */
+
+        .shp-empty {
+            padding: 55px 20px;
+            text-align: center;
+            max-width: 480px;
+            margin: auto;
+        }
+
+        .shp-empty-icon {
+            width: 65px;
+            height: 65px;
+            margin: 0 auto 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 16px;
+            background: rgba(39, 134, 74, .10);
+            color: var(--shp-primary);
+            font-size: 29px;
+        }
+
+        .shp-empty h6 {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--shp-text);
+        }
+
+        .shp-empty p {
+            color: var(--shp-muted);
+            font-size: 12px;
+            line-height: 1.7;
+            margin-bottom: 18px;
+        }
+
+        .shp-btn-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            border: 1px solid var(--shp-primary);
+            color: var(--shp-primary);
+            padding: 9px 14px;
+            border-radius: 7px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .shp-btn-outline:hover {
+            background: var(--shp-primary);
+            color: #fff;
+        }
+
+        @media(max-width: 600px) {
+            .shp-page {
+                padding: 14px;
+            }
+
+            .shp-header h4 {
+                font-size: 20px;
+            }
+
+            .shp-search {
+                width: 100%;
+            }
+
+            .shp-card-footer {
+                flex-direction: column;
+            }
+        }
+    </style>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const searchInput = document.getElementById('searchLaporan');
+            const table = document.getElementById('tableLaporan');
+
+            if (searchInput && table) {
+                searchInput.addEventListener('input', function() {
+                    const keyword = this.value.toLowerCase().trim();
+
+                    table.querySelectorAll('tbody tr').forEach(row => {
+                        row.style.display = row.textContent
+                            .toLowerCase()
+                            .includes(keyword) ? '' : 'none';
+                    });
+                });
+            }
+        });
+
+
+
+        // search js
+        // =====================================
+        // PENCARIAN DATA SHP
+        // =====================================
+
+        const searchInput = document.getElementById('searchSHP');
+        const table = document.getElementById('tableSHP');
+
+        if (searchInput && table) {
+            searchInput.addEventListener('input', function() {
+
+                const keyword = this.value.toLowerCase().trim();
+                const rows = table.querySelectorAll('tbody tr');
+
+                rows.forEach(row => {
+                    // Abaikan baris empty state
+                    const nameCell = row.querySelector('td:nth-child(2)');
+
+                    if (!nameCell) return;
+
+                    const fileName = nameCell.textContent.toLowerCase();
+
+                    row.style.display = fileName.includes(keyword) ? '' : 'none';
+                });
+            });
+        }
+        // akhir search js
+    </script>
+
+@endsection
