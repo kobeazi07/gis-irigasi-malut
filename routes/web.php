@@ -111,7 +111,10 @@ Route::get(
     [DashboardController::class, 'surveyAttachmentImage']
 );
 
-
+Route::patch('/shp/{gisLayer}/color', [DashboardController::class, 'updateColor'])
+    ->name('gis.layers.color.update');
+Route::delete('/gis/layers/{gisLayer}', [DashboardController::class, 'destroy'])
+    ->name('gis.layers.destroy');
 // survey
 Route::get('/survey', [DashboardController::class, 'indexsurvey'])->name('HalamanISurvey');
 Route::get('/tambahsurvey', [DashboardController::class, 'haltambahsurvey'])->name('HalamanTambahSurvey');

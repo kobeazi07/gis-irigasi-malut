@@ -18,6 +18,9 @@ class GisLayer extends Model
         'total_features',
         'created_by',
     ];
+    // protected $table = 'gis_layers';
+    // protected $guarded = [];
+
 
     public function uploads()
     {

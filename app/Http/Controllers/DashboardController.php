@@ -1016,7 +1016,52 @@ class DashboardController extends Controller
 
     public function indexshp()
     {
-        return view('dashboard.pages.shp.index');
+        $gis_layer = GisLayer::where('status', 'active')->get();
+        // dd($gis_layer);
+        return view('dashboard.pages.shp.index', compact('gis_layer'));
+    }
+    public function updateColor(Request $request, GisLayer $gisLayer)
+    {
+        $validated = $request->validate([
+            'color' => ['required', 'json'],
+        ]);
+
+        $color = json_decode($validated['color'], true);
+
+        // Validasi struktur RGBA
+        if (
+            !is_array($color) ||
+            count($color) !== 4 ||
+            !is_numeric($color[0]) ||
+            !is_numeric($color[1]) ||
+            !is_numeric($color[2]) ||
+            !is_numeric($color[3]) ||
+            $color[0] < 0 || $color[0] > 255 ||
+            $color[1] < 0 || $color[1] > 255 ||
+            $color[2] < 0 || $color[2] > 255 ||
+            $color[3] < 0 || $color[3] > 1
+        ) {
+            return back()->with('error', 'Format warna tidak valid.');
+        }
+
+        $gisLayer->color = [
+            (int) $color[0],
+            (int) $color[1],
+            (int) $color[2],
+            (float) $color[3],
+        ];
+
+        $gisLayer->save();
+
+        return back()->with('success', 'Warna layer berhasil diperbarui.');
+    }
+    public function destroy(GisLayer $gisLayer)
+    {
+        $gisLayer->delete();
+
+        return redirect()
+            ->back()
+            ->with('success', 'Data layer berhasil dihapus.');
     }
     public function haltambahshp()
     {

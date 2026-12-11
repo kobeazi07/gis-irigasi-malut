@@ -1,240 +1,130 @@
-@extends('dashboard.layouts.index')
+@extends('dashboard-static.layout')
 
-@section('konten')
-    <div class="container-fluid p-5">
+@section('title', 'Dashboard Data Irigasi')
 
-        {{-- HEADER --}}
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <div>
-                <h4 class="fw-bold mb-1">Dashboard Data Irigasi</h4>
-                <p class="text-muted mb-0">
-                    Ringkasan kondisi dan pengelolaan daerah irigasi
-                </p>
+@section('content')
+    @php
+        $metrics = [
+            ['Luas Baku', 'Hektare (Ha)', 'orders'],
+            ['Luas Potensial', 'Hektare (Ha)', 'revenue'],
+            ['Luas Fungsional', 'Hektare (Ha)', 'conversion'],
+            ['Jumlah Daerah Irigasi', 'Daerah Irigasi', 'orders'],
+        ];
+        $conditions = [
+            ['Baik', 0, 73, 'success'],
+            ['Rusak Ringan', 45, 18, 'warning'],
+            ['Rusak Berat', 20, 9, 'danger'],
+        ];
+        $coverageCounts = [
+            ['Total DI', 'dasher:text-heading'],
+            ['Sudah Terdata', 'dasher:text-success-text'],
+            ['Belum Terdata', 'dasher:text-danger-text'],
+        ];
+        $p3aStatuses = [
+            ['P3A Aktif', '0 DI', 'success', 'dasher:bg-success-subtle dasher:text-success-text'],
+            ['P3A Tidak Aktif', '0 DI', 'warning', 'dasher:bg-warning-subtle dasher:text-warning-text'],
+            ['Belum Terdata', '0DI', 'secondary', 'dasher:bg-secondary-subtle dasher:text-secondary-text'],
+        ];
+    @endphp
+
+    <div class="dasher:grid dasher:gap-4 dasher:md:gap-5">
+        <div class="dasher:flex dasher:items-center dasher:justify-between dasher:gap-3">
+            <div class="dasher:min-w-0">
+                <h1 class="dasher:text-[1.375rem]/tight dasher:font-bold dasher:text-heading dasher:md:text-dashboard-title">
+                    Dashboard Data Irigasi</h1>
+                <p class="dasher:mt-1 dasher:text-dashboard-label dasher:text-muted">Ringkasan kondisi dan pengelolaan daerah
+                    irigasi</p>
             </div>
-            <span class="badge bg-success">Data Statis</span>
+            <x-dasher.badge tone="success" class="dasher:shrink-0">Data Statis</x-dasher.badge>
         </div>
 
-        {{-- RINGKASAN LUAS --}}
-        <div class="row g-3 mb-4">
+        <section aria-label="Ringkasan luas"
+            class="dasher:grid dasher:grid-cols-1 dasher:gap-4 dasher:md:grid-cols-2 dasher:md:gap-5 dasher:xl:grid-cols-4">
+            @foreach ($metrics as [$label, $unit, $variant])
+                <x-dasher.metric-card :label="$label" value="0" :unit="$unit" :variant="$variant" />
+            @endforeach
+        </section>
 
-            <div class="col-md-6 col-xl-3">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Luas Baku</p>
-                        <h3 class="fw-bold text-primary">0</h3>
-                        <small class="text-muted">Hektare (Ha)</small>
+        <div class="dasher:grid dasher:gap-4 dasher:xl:grid-cols-2">
+            <x-dasher.card title="Jumlah Aset Irigasi">
+                <div class="dasher:grid dasher:grid-cols-2 dasher:gap-3">
+                    <div class="dasher:min-w-0 dasher:rounded-control dasher:bg-subtle dasher:p-2.5 dasher:md:p-3.5">
+                        <p class="dasher:text-[0.8125rem] dasher:text-muted">Bangunan</p>
+                        <p class="dasher:my-1 dasher:text-dashboard-metric dasher:font-bold dasher:text-heading">0</p>
+                        <x-dasher.badge tone="success" compact>0 Baik</x-dasher.badge>
+                    </div>
+                    <div class="dasher:min-w-0 dasher:rounded-control dasher:bg-subtle dasher:p-2.5 dasher:md:p-3.5">
+                        <p class="dasher:text-[0.8125rem] dasher:text-muted">Saluran</p>
+                        <p class="dasher:my-1 dasher:text-dashboard-metric dasher:font-bold dasher:text-heading">0</p>
+                        <x-dasher.badge tone="warning" compact>0 Perlu Perbaikan</x-dasher.badge>
                     </div>
                 </div>
-            </div>
 
-            <div class="col-md-6 col-xl-3">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Luas Potensial</p>
-                        <h3 class="fw-bold text-success">0</h3>
-                        <small class="text-muted">Hektare (Ha)</small>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-xl-3">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Luas Fungsional</p>
-                        <h3 class="fw-bold text-warning">0</h3>
-                        <small class="text-muted">Hektare (Ha)</small>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-md-6 col-xl-3">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-body">
-                        <p class="text-muted mb-1">Jumlah Daerah Irigasi</p>
-                        <h3 class="fw-bold text-info">0</h3>
-                        <small class="text-muted">Daerah Irigasi</small>
-                    </div>
-                </div>
-            </div>
-
-        </div>
-
-        <div class="row g-3 mb-4">
-
-            {{-- ASET --}}
-            <div class="col-xl-6">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-white py-3">
-                        <h6 class="fw-bold mb-0">Jumlah Aset Irigasi</h6>
-                    </div>
-                    <div class="card-body">
-
-                        <div class="row g-3">
-                            <div class="col-6">
-                                <div class="p-3 bg-light rounded">
-                                    <small class="text-muted">Bangunan</small>
-                                    <h3 class="fw-bold mb-1">0</h3>
-                                    <span class="badge bg-success">0 Baik</span>
-                                </div>
-                            </div>
-
-                            <div class="col-6">
-                                <div class="p-3 bg-light rounded">
-                                    <small class="text-muted">Saluran</small>
-                                    <h3 class="fw-bold mb-1">0</h3>
-                                    <span class="badge bg-warning text-dark">
-                                        0 Perlu Perbaikan
-                                    </span>
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr>
-
-                        <h6 class="fw-semibold mb-3">Kondisi Aset</h6>
-
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between mb-1">
-                                <small>Baik</small>
-                                <small>0</small>
-                            </div>
-                            <div class="progress" style="height: 9px">
-                                <div class="progress-bar bg-success" style="width: 73%"></div>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <div class="d-flex justify-content-between mb-1">
-                                <small>Rusak Ringan</small>
-                                <small>45</small>
-                            </div>
-                            <div class="progress" style="height: 9px">
-                                <div class="progress-bar bg-warning" style="width: 18%"></div>
-                            </div>
-                        </div>
-
+                <div class="dasher:mt-4 dasher:grid dasher:gap-3 dasher:border-t dasher:border-divider dasher:pt-4">
+                    <h3 class="dasher:text-dashboard-label dasher:font-semibold dasher:text-heading">Kondisi Aset</h3>
+                    @foreach ($conditions as [$label, $count, $percentage, $tone])
                         <div>
-                            <div class="d-flex justify-content-between mb-1">
-                                <small>Rusak Berat</small>
-                                <small>20</small>
+                            <div
+                                class="dasher:mb-1 dasher:flex dasher:justify-between dasher:gap-2 dasher:text-[0.8125rem]">
+                                <span>{{ $label }}</span>
+                                <span class="dasher:font-semibold dasher:tabular-nums">{{ $count }}</span>
                             </div>
-                            <div class="progress" style="height: 9px">
-                                <div class="progress-bar bg-danger" style="width: 9%"></div>
-                            </div>
+                            <x-dasher.progress :value="$percentage" :tone="$tone" />
                         </div>
-
-                    </div>
+                    @endforeach
                 </div>
-            </div>
+            </x-dasher.card>
 
-            {{-- CAKUPAN DATA --}}
-            <div class="col-xl-6">
-                <div class="card border-0 shadow-sm h-100">
-                    <div class="card-header bg-white py-3">
-                        <h6 class="fw-bold mb-0">Cakupan Data</h6>
+            <x-dasher.card title="Cakupan Data">
+                <div class="dasher:grid dasher:gap-4 dasher:text-center">
+                    <div class="dasher:py-4 dasher:xl:py-9">
+                        <p class="dasher:text-[2.5rem]/none dasher:font-bold dasher:text-success-text">0%</p>
+                        <p class="dasher:mt-2 dasher:text-[0.8125rem] dasher:text-muted">Kelengkapan Data Irigasi</p>
                     </div>
-                    <div class="card-body text-center">
-
-                        <div class="py-3">
-                            <h1 class="display-4 fw-bold text-success">0%</h1>
-                            <p class="text-muted">Kelengkapan Data Irigasi</p>
-                        </div>
-
-                        <div class="progress mb-3" style="height: 14px">
-                            <div class="progress-bar bg-success" style="width: 85%"></div>
-                        </div>
-
-                        <div class="row mt-4">
-                            <div class="col-4">
-                                <h5 class="fw-bold">0</h5>
-                                <small class="text-muted">Total DI</small>
+                    <x-dasher.progress :value="85" size="coverage" />
+                    <dl class="dasher:grid dasher:grid-cols-3 dasher:gap-2">
+                        @foreach ($coverageCounts as [$label, $color])
+                            <div class="dasher:flex dasher:min-w-0 dasher:flex-col-reverse dasher:gap-1">
+                                <dt class="dasher:text-dashboard-small dasher:text-muted">{{ $label }}</dt>
+                                <dd @class(['dasher:text-xl dasher:font-bold', $color])>0</dd>
                             </div>
-                            <div class="col-4">
-                                <h5 class="fw-bold text-success">0</h5>
-                                <small class="text-muted">Sudah Terdata</small>
-                            </div>
-                            <div class="col-4">
-                                <h5 class="fw-bold text-danger">0</h5>
-                                <small class="text-muted">Belum Terdata</small>
-                            </div>
-                        </div>
-
-                    </div>
+                        @endforeach
+                    </dl>
                 </div>
-            </div>
-
+            </x-dasher.card>
         </div>
 
-        {{-- STATUS P3A --}}
-        <div class="row g-3 mb-4">
-            <div class="col-12">
-                <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-white py-3">
-                        <h6 class="fw-bold mb-0">Status P3A per Daerah Irigasi</h6>
+        <x-dasher.card title="Status P3A per Daerah Irigasi">
+            <div class="dasher:grid dasher:gap-3 dasher:md:grid-cols-3 dasher:md:gap-4">
+                @foreach ($p3aStatuses as [$label, $value, $tone, $color])
+                    <div @class([
+                        'dasher:grid dasher:min-w-0 dasher:gap-2 dasher:rounded-control dasher:px-2.5 dasher:py-3',
+                        $color,
+                    ])>
+                        <x-dasher.badge :tone="$tone" compact>{{ $label }}</x-dasher.badge>
+                        <p class="dasher:text-dashboard-metric dasher:font-bold">{{ $value }}</p>
                     </div>
-
-                    <div class="card-body">
-                        <div class="row g-3">
-
-                            <div class="col-md-4">
-                                <div class="p-3 rounded bg-success bg-opacity-10">
-                                    <small class="text-muted">P3A Aktif</small>
-                                    <h3 class="fw-bold text-success mb-0">0 DI</h3>
-                                </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <div class="p-3 rounded bg-warning bg-opacity-10">
-                                    <small class="text-muted">P3A Tidak Aktif</small>
-                                    <h3 class="fw-bold text-warning mb-0">0 DI</h3>
-                                </div>
-                            </div>
-
-                            <div class="col-md-4">
-                                <div class="p-3 rounded bg-secondary bg-opacity-10">
-                                    <small class="text-muted">Belum Terdata</small>
-                                    <h3 class="fw-bold text-secondary mb-0">0DI</h3>
-                                </div>
-                            </div>
-
-                        </div>
-                    </div>
-                </div>
+                @endforeach
             </div>
-        </div>
+        </x-dasher.card>
 
-        {{-- TABEL DAERAH IRIGASI --}}
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white py-3">
-                <h6 class="fw-bold mb-0">Ringkasan Data per Daerah Irigasi</h6>
-            </div>
-
-            <div class="card-body">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle">
-                        <thead class="table-light">
-                            <tr>
-                                <th>No</th>
-                                <th>Nama Daerah Irigasi</th>
-                                <th>Luas Fungsional</th>
-                                <th>Jumlah Aset</th>
-                                <th>Status P3A</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td>1</td>
-                                <td></td>
-                                <td></td>
-                                <td></td>
-                                <td><span class="badge bg-success"></span></td>
-                            </tr>
-
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-
+        <x-dasher.table caption="Ringkasan Data per Daerah Irigasi">
+            <x-slot:head>
+                <tr class="dasher:whitespace-nowrap">
+                    <th scope="col" class="dasher:w-16">No</th>
+                    <th scope="col">Nama Daerah Irigasi</th>
+                    <th scope="col" class="dasher:w-36">Luas Fungsional</th>
+                    <th scope="col" class="dasher:w-29">Jumlah Aset</th>
+                    <th scope="col" class="dasher:w-29">Status P3A</th>
+                </tr>
+            </x-slot:head>
+            <tr>
+                <td>1</td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+            </tr>
+        </x-dasher.table>
     </div>
 @endsection
