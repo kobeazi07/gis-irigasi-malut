@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -9,7 +10,6 @@ class DasherKitTest extends TestCase
 {
     public function test_catalog_renders_every_included_figcraft_specimen_once(): void
     {
-        config(['session.driver' => 'database']);
         Http::preventStrayRequests();
         $this->expectsDatabaseQueryCount(0);
         $this->withoutVite();
@@ -19,10 +19,9 @@ class DasherKitTest extends TestCase
             fn (array $section) => collect($section['families'])->flatMap(fn (array $family) => array_column($family['samples'], 'id')),
         )->all();
 
-        $response = $this->get('/dashboard/dasher-kit')
+        $response = $this->actingAs(User::factory()->make())->get('/dashboard/dasher-kit')
             ->assertOk()
-            ->assertViewIs('dasher-kit.index')
-            ->assertCookieMissing(config('session.cookie'));
+            ->assertViewIs('dasher-kit.index');
 
         preg_match_all('/data-dasher-specimen="(\d+)"/', $response->getContent(), $matches);
         $rendered = array_map('intval', $matches[1]);

@@ -97,10 +97,16 @@
                                 <i data-feather="settings" aria-hidden="true"></i>
                                 <span>Account settings</span>
                             </a></li>
-                        <li><a class="danger" href="##">
-                                <i data-feather="log-out" aria-hidden="true"></i>
-                                <span>Log out</span>
-                            </a></li>
+                        <li>
+                            <form method="post" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit"
+                                    style="display: flex; align-items: center; width: 100%; font-size: 14px; font-weight: 500; line-height: 2.43; color: #f26464;">
+                                    <i data-feather="log-out" aria-hidden="true"></i>
+                                    <span>Keluar</span>
+                                </button>
+                            </form>
+                        </li>
                     </ul>
                 </div>
             </div>

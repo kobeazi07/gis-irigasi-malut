@@ -258,8 +258,8 @@ function setUpLocation(fields) {
     const label = button.querySelector('[data-survey-gps-label]');
     const error = fields.querySelector('[data-survey-gps-error]');
     const status = fields.querySelector('[data-survey-gps-status]');
-    const latitude = fields.querySelector('[name="latitude"]');
-    const longitude = fields.querySelector('[name="longitude"]');
+    const latitude = fields.elements.lintang;
+    const longitude = fields.elements.bujur;
     let coordinateEdits = 0;
 
     for (const field of [latitude, longitude]) {
@@ -300,22 +300,24 @@ function setUpLocation(fields) {
     button.disabled = false;
 }
 
-function setUpSurveyForm(page) {
-    const fields = page.querySelector('[data-survey-form]');
+function setUpSurveyForm(fields) {
+    const canvas = fields.querySelector('[data-survey-signature]');
+    const submit = fields.querySelector('[data-survey-submit]');
+    const signatureError = fields.querySelector('#survey-signature-error');
     const verifySignature = setUpSignature(
-        fields.querySelector('[data-survey-signature]'),
+        canvas,
         fields.querySelector('[data-survey-signature-clear]'),
     );
 
     setUpLocation(fields);
-    const confirmation = page.querySelector('[data-survey-confirmation]');
-    if (!confirmation) return;
 
     const buildingType = fields.elements.tipe_bangunan;
     buildingType.addEventListener('input', () => buildingType.setCustomValidity(''));
 
     fields.addEventListener('submit', (event) => {
         event.preventDefault();
+        if (submit.disabled) return;
+
         if (!buildingType.value.trim()) {
             buildingType.setCustomValidity('Isi tipe bangunan.');
             buildingType.reportValidity();
@@ -323,16 +325,25 @@ function setUpSurveyForm(page) {
         }
         if (!verifySignature()) return;
 
-        fields.hidden = true;
-        page.querySelector('[data-survey-form-header]').hidden = true;
-        page.querySelector('[data-survey-form-breadcrumb]').hidden = true;
-        confirmation.hidden = false;
-        document.title = 'Survei terkirim · WebGIS Irigasi';
-        window.scrollTo(0, 0);
-        confirmation.querySelector('[data-survey-confirmation-title]').focus({ preventScroll: true });
+        submit.disabled = true;
+        canvas.toBlob((signature) => {
+            if (!signature) {
+                signatureError.textContent = 'Tanda tangan gagal disiapkan. Gambar ulang tanda tangan.';
+                signatureError.hidden = false;
+                canvas.focus();
+                submit.disabled = false;
+                return;
+            }
+
+            fields.addEventListener('formdata', ({ formData }) => {
+                formData.set('tanda_tangan', signature, 'tanda-tangan.png');
+            }, { once: true });
+            fields.submit();
+        }, 'image/png');
     });
 
-    fields.querySelector('[data-survey-submit]').disabled = false;
+    submit.disabled = false;
+    window.addEventListener('pageshow', () => { submit.disabled = false; });
 }
 
 const surveyList = document.querySelector('[data-survey-index]');
@@ -342,5 +353,6 @@ if (surveyList) {
     if (table) enhanceTable(table);
 }
 
-const surveyCreate = document.querySelector('[data-survey-create]');
-if (surveyCreate) setUpSurveyForm(surveyCreate);
+const surveyForm = document.querySelector('[data-survey-form]');
+if (surveyForm) setUpSurveyForm(surveyForm);
+document.querySelector('[data-survey-confirmation-title]')?.focus();

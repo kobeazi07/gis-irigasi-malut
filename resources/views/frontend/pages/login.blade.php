@@ -53,18 +53,28 @@
                 <div class="text-center lg:text-left">
                     <h1 id="login-heading" class="font-landing-display text-xl leading-[1.625rem] font-bold">Masuk ke WebGIS
                     </h1>
-                    <p class="mt-2 text-[0.8125rem] leading-5 text-landing-muted">Untuk sementara, pilih Masuk untuk
-                        langsung membuka dashboard.</p>
+                    <p class="mt-2 text-[0.8125rem] leading-5 text-landing-muted">Gunakan username dan kata sandi akun Anda.</p>
                 </div>
 
-                <div class="mt-7 text-sm">
-                    <label for="login-email" class="block font-semibold">Email</label>
-                    <input id="login-email" type="email" placeholder="nama@instansi.go.id"
+                <form method="post" action="{{ route('home.login.store') }}" class="mt-7 text-sm">
+                    @csrf
+                    @php($previousUsername = old('username'))
+
+                    <label for="login-username" class="block font-semibold">Username</label>
+                    <input id="login-username" name="username" type="text" value="{{ is_string($previousUsername) ? $previousUsername : '' }}"
+                        placeholder="Masukkan username" autocomplete="username" autocapitalize="none" spellcheck="false"
+                        maxlength="64" required
+                        @error('username') aria-invalid="true" aria-describedby="login-username-error" @enderror
                         class="static-field-control mt-1.5 min-h-12 px-3.5">
+                    @error('username')
+                        <p id="login-username-error" role="alert" class="mt-1.5 text-landing-muted">{{ $message }}</p>
+                    @enderror
 
                     <label for="login-password" class="mt-4 block font-semibold">Kata sandi</label>
                     <div class="relative mt-1.5">
-                        <input id="login-password" type="password" placeholder="Masukkan kata sandi"
+                        <input id="login-password" name="password" type="password" placeholder="Masukkan kata sandi"
+                            autocomplete="current-password" required
+                            @error('password') aria-invalid="true" aria-describedby="login-password-error" @enderror
                             class="static-field-control min-h-12 px-3.5 pr-12">
                         <button id="login-password-toggle" type="button" aria-label="Tampilkan kata sandi"
                             aria-pressed="false" aria-controls="login-password" hidden
@@ -77,33 +87,20 @@
                             </svg>
                         </button>
                     </div>
+                    @error('password')
+                        <p id="login-password-error" role="alert" class="mt-1.5 text-landing-muted">{{ $message }}</p>
+                    @enderror
 
                     <div class="mt-2 flex flex-wrap items-center justify-between gap-x-4">
                         <label class="flex min-h-11 cursor-pointer items-center gap-2 text-landing-muted">
-                            <input type="checkbox" class="size-4 shrink-0 accent-landing-primary">
+                            <input type="checkbox" name="remember" value="1" @checked(old('remember') === '1')
+                                class="size-4 shrink-0 accent-landing-primary">
                             Ingat saya
                         </label>
-                        <button type="button" disabled class="static-button-text">Lupa kata sandi?</button>
                     </div>
 
-                    <a href="{{ route('HalamanDashboard') }}" class="static-button static-button-primary mt-1 w-full">
-                        Masuk
-                    </a>
-                </div>
-
-                <div class="my-4 flex items-center gap-3 text-[0.8125rem] leading-5 text-landing-muted">
-                    <span aria-hidden="true" class="h-px grow bg-landing-divider"></span>
-                    atau
-                    <span aria-hidden="true" class="h-px grow bg-landing-divider"></span>
-                </div>
-
-                <a class="static-button static-button-outline w-full">
-                    Masuk dengan ArcGIS
-                    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                        stroke-linecap="round" stroke-linejoin="round" class="size-4">
-                        <path d="M6 18 18 6m-8 0h8v8" />
-                    </svg>
-                </a>
+                    <button type="submit" class="static-button static-button-primary mt-1 w-full">Masuk</button>
+                </form>
 
                 <a href="{{ route('home') }}" class="static-button-text mx-auto mt-3 flex w-fit">
                     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
@@ -127,6 +124,7 @@
                 const isVisible = password.type === 'password';
                 password.type = isVisible ? 'text' : 'password';
                 toggle.setAttribute('aria-pressed', String(isVisible));
+                toggle.setAttribute('aria-label', isVisible ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
             });
 
             toggle.hidden = false;

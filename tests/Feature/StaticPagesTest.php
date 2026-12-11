@@ -2,7 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Services\ArcGIS\Survey123Service;
+use App\Models\User;
 use Illuminate\Support\Facades\Http;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -27,9 +27,7 @@ class StaticPagesTest extends TestCase
     {
         return [
             'report response' => ['/respons-pelaporan', 'frontend.pages.respons-pelaporan'],
-            'login' => ['/login', 'frontend.pages.login'],
             'guest map' => ['/peta', 'frontend.pages.peta'],
-            'dashboard overview' => ['/dashboard/ringkasan', 'dashboard-static.index'],
         ];
     }
 
@@ -52,62 +50,42 @@ class StaticPagesTest extends TestCase
         }
     }
 
-    public function test_login_links_directly_to_the_dashboard(): void
+    public function test_login_menampilkan_form_username_dan_kata_sandi(): void
     {
         $this->withoutVite();
 
         $this->get('/login')
             ->assertOk()
             ->assertSee('Masuk ke WebGIS')
-            ->assertSeeHtml('<a href="'.route('HalamanDashboard').'"')
-            ->assertDontSeeHtml('type="submit"');
+            ->assertSee('Gunakan username dan kata sandi akun Anda.')
+            ->assertSee('Ingat saya')
+            ->assertSeeHtml('<form method="post" action="'.url('/login').'"')
+            ->assertSeeHtml('name="username"')
+            ->assertSeeHtml('placeholder="Masukkan username"')
+            ->assertSeeHtml('name="password"')
+            ->assertSeeHtml('placeholder="Masukkan kata sandi"')
+            ->assertSeeHtml('type="checkbox" name="remember"')
+            ->assertSeeHtml('name="_token"')
+            ->assertSeeHtml('type="submit"')
+            ->assertDontSee('Masuk dengan ArcGIS')
+            ->assertDontSee('Lupa kata sandi?');
     }
 
-    public function test_production_survey_uses_the_dasher_list_with_existing_data(): void
-    {
-        $this->withoutVite();
-        Http::preventStrayRequests();
-
-        $this->mock(Survey123Service::class)
-            ->shouldReceive('getSurveys')
-            ->once()
-            ->andReturn(['features' => [
-                [
-                    'attributes' => [
-                        'objectid' => 42,
-                        'jenis_bangunan' => 'Bangunan Irigasi',
-                        'tipe_bangunan' => 'Pintu inspeksi',
-                        'fungsi_bangunan' => 'Berfungsi',
-                        'kondisi_bangunan' => 'Rusak Sedang',
-                        'tanggal_survei' => 1795737600000,
-                    ],
-                    'geometry' => ['x' => 127.3942, 'y' => 0],
-                ],
-            ]]);
-
-        $this->get(route('HalamanISurvey'))
-            ->assertOk()
-            ->assertViewIs('dashboard.pages.survey.index')
-            ->assertSeeHtml('data-survey-table')
-            ->assertSeeInOrder(['42', 'Bangunan Irigasi', 'Pintu inspeksi', 'Berfungsi', 'Rusak Sedang', '0, 127.3942'])
-            ->assertSeeHtml('href="'.route('HalamanTambahSurvey').'"')
-            ->assertDontSee('Data contoh')
-            ->assertDontSeeHtml('id="survey-photo-dialog"')
-            ->assertDontSee('/dashboard/survey-static/42');
-    }
-
-    public function test_production_survey_form_uses_the_new_layout_without_submission(): void
+    public function test_production_survey_form_posts_to_the_survey_resource(): void
     {
         $this->withoutVite();
 
-        $this->get(route('HalamanTambahSurvey'))
+        $this->actingAs(User::factory()->make())->get('/survey/create')
             ->assertOk()
             ->assertViewIs('dashboard.pages.survey.tambah')
             ->assertSee('Tambah Survei')
-            ->assertSee('Penyimpanan survei belum tersedia.')
             ->assertSee('Tanda tangan petugas')
-            ->assertSeeHtml('href="'.route('HalamanISurvey').'"')
-            ->assertDontSeeHtml('<form method="post"')
+            ->assertSeeHtml('href="'.url('/survey').'"')
+            ->assertSeeHtml('<form method="post" action="'.url('/survey').'"')
+            ->assertSeeHtml('enctype="multipart/form-data"')
+            ->assertSeeHtml('name="_token"')
+            ->assertSeeHtml('value="bangunan_irigasi"')
+            ->assertDontSee('Penyimpanan survei belum tersedia.')
             ->assertDontSee('/storesurvey')
             ->assertDontSee('Survei berhasil dikirim');
     }
@@ -116,7 +94,7 @@ class StaticPagesTest extends TestCase
     {
         $this->withoutVite();
 
-        $this->get(route('dashboard.overview'))
+        $this->actingAs(User::factory()->make())->get(route('dashboard.overview'))
             ->assertOk()
             ->assertSeeInOrder([
                 'Dashboard Data Irigasi',
@@ -145,7 +123,7 @@ class StaticPagesTest extends TestCase
         ]);
         Http::preventStrayRequests();
 
-        $this->get('/dashboard')
+        $this->actingAs(User::factory()->make())->get('/dashboard')
             ->assertOk()
             ->assertViewIs('dashboard.pages.dashboard');
     }

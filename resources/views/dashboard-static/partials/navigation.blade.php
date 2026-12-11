@@ -3,7 +3,7 @@
         ['Dashboard', route($isProductionSurvey ? 'HalamanDashboard' : 'dashboard.overview'), request()->routeIs('dashboard.overview'), 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],
         ['Manajemen SHP', $isProductionSurvey ? route('HalamanSHP') : null, false, 'M6 3h8l4 4v14H6zM14 3v5h4'],
         ['Peta GIS', $isProductionSurvey ? route('HalamanMap') : null, false, 'm3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15'],
-        ['Aplikasi Survey', route('HalamanISurvey'), $isProductionSurvey, 'M8 4H5v17h14V4h-3M8 2h8v5H8zM8 11h8M8 15h8'],
+        ['Aplikasi Survey', route('survey.index'), $isProductionSurvey, 'M8 4H5v17h14V4h-3M8 2h8v5H8zM8 11h8M8 15h8'],
         ['Settings', null, false, 'm9 4 1-2h4l1 2 2 1 2 .2 2 3-1 2v3l1 2-2 3-2 .2-2 1-1 2h-4l-1-2-2-1-2-.2-2-3 1-2v-3l-1-2 2-3 2-.2zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z'],
     ];
 @endphp
