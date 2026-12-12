@@ -89,9 +89,7 @@ Route::get(
     '/arcgis/test-survey123-token',
     [SurveiController::class, 'testSurvey123Token']
 )->middleware('auth:web')->name('arcgis.test-survey123-token');
-Route::get('/arcgis/features/areal', [DashboardController::class, 'areal']);
-Route::get('/arcgis/features/jalan', [DashboardController::class, 'jalan']);
-Route::get('/arcgis/features/sungai', [DashboardController::class, 'sungai']);
+
 Route::get(
     '/arcgis/features/survey-points',
     [SurveiController::class, 'surveyPoints']
@@ -119,9 +117,16 @@ Route::post('/storesurvey', [DashboardController::class, 'storesurvey'])->name('
 
 Route::prefix('survey')->name('survey.')->middleware('auth:web')->controller(SurveiController::class)->group(function (): void {
     Route::get('/', 'index')->name('index');
+    Route::get('/detail/{id}', 'detail')->name('detail');
     Route::get('/create', 'create')->name('create');
     Route::post('/', 'store')->name('store');
+    Route::post('/{id}', 'update')->name('update');
+    Route::post('/{id}/save', 'save')->name('save');
+
+    Route::post('/{id}/publish', 'publish')->name('publish');
 });
+Route::delete('/survey/{id}', [SurveiController::class, 'delete'])
+    ->name('survey.delete');
 
 Route::get('/shp', [DashboardController::class, 'indexshp'])->middleware('auth:web')->name('HalamanSHP');
 Route::get('/tambahshp', [DashboardController::class, 'haltambahshp'])->middleware('auth:web')->name('HalamanTambahSHP');
@@ -144,4 +149,15 @@ Route::prefix('gis')->middleware('auth:web')->group(function (): void {
 
     Route::get('/uploads/{upload}', [GisUploadController::class, 'status'])
         ->name('gis.upload.status');
+});
+
+Route::get('/arcgis/features/areal', [DashboardController::class, 'areal']);
+Route::get('/arcgis/features/jalan', [DashboardController::class, 'jalan']);
+Route::get('/arcgis/features/sungai', [DashboardController::class, 'sungai']);
+Route::get('/test-speed', function () {
+    return response()->json([
+        'status' => 'OK',
+        'message' => 'Laravel berjalan normal',
+        'time' => now()->toDateTimeString(),
+    ]);
 });

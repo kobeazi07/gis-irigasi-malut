@@ -17,10 +17,7 @@
                 <p>Kelola file spasial hasil pendataan dan survei kondisi saluran irigasi.</p>
             </div>
 
-            <a href="{{ route('HalamanTambahSHP') }}" class="shp-btn-primary">
-                <i class="bi bi-plus-lg"></i>
-                Tambah File SHP
-            </a>
+
         </div>
 
         {{-- NOTIFICATION --}}
@@ -416,8 +413,8 @@
 
         /* AKHIR CSS MODAL */
         /* =====================================
-                                                                                                                                                                   THEME
-                                                                                                                                                                ===================================== */
+                                                                                                                                                                       THEME
+                                                                                                                                                                    ===================================== */
 
         .shp-page {
             --shp-bg: #f5f7fb;

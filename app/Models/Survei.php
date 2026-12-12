@@ -15,10 +15,12 @@ use Illuminate\Database\Eloquent\Model;
     'tipe_bangunan',
     'fungsi_bangunan',
     'kondisi_bangunan',
+    'status',
     'tanggal_survei',
     'lintang',
     'bujur',
     'jalur_berkas_tanda_tangan',
+    'arcgis_object_id',
 ])]
 class Survei extends Model
 {

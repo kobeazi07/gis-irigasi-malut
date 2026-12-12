@@ -7,159 +7,225 @@
 @endpush
 
 @section('content')
+
     <div class="dasher:grid dasher:gap-5" data-survey-index>
+
+        {{-- Breadcrumb --}}
         <x-dasher.breadcrumb :items="[['label' => 'Survei']]" />
 
+        {{-- Header halaman --}}
         <header class="dasher:flex dasher:flex-wrap dasher:items-center dasher:justify-between dasher:gap-4">
+
             <div>
                 <h1 class="dasher:text-dashboard-title dasher:font-bold dasher:text-heading dasher:md:text-[2rem]/[1.35]">
-                    Data Survei Saluran</h1>
-                <p class="dasher:mt-1 dasher:text-dashboard-label dasher:text-muted">Daftar hasil survei kondisi bangunan
-                    irigasi.</p>
+                    Data Survei Saluran
+                </h1>
+
+                <p class="dasher:mt-1 dasher:text-dashboard-label dasher:text-muted">
+                    Daftar hasil survei kondisi bangunan irigasi.
+                </p>
             </div>
 
-            <x-dasher.button variant="primary" :href="route('HalamanTambahSurvey')">
+            <x-dasher.button variant="primary" :href="route('survey.create')">
                 <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                     stroke-width="1.5" stroke-linecap="round">
+                    <path d="M8 3v10M3 8h10" />
+                </svg>
 
-                    <x-dasher.button variant="primary" :href="route('survey.create')">
-                        <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 16 16" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                Tambah survei
+            </x-dasher.button>
 
-                            <path d="M8 3v10M3 8h10" />
-                        </svg>
-                        Tambah survei
-                    </x-dasher.button>
         </header>
 
-        @if ($riwayatArcgisGagal)
-            <x-dasher.card>
-                <p role="alert" class="dasher:text-danger-text">Riwayat survei ArcGIS belum dapat dimuat.</p>
-            </x-dasher.card>
-        @endif
+        {{-- Tabel survei --}}
+        @if (count($survei) > 0)
 
-        @if ($survei === [])
-            <x-dasher.card>
-                <p class="dasher:text-muted">
-                    {{ $riwayatArcgisGagal ? 'Belum ada survei lokal.' : 'Belum ada data survei.' }}</p>
-            </x-dasher.card>
-        @else
             <x-dasher.table caption="Data Survei Bangunan" variant="survey" table-id="survey-building-table"
                 class="survey-table" data-survey-table>
-                @if ($isSurveyPreview)
-                    <x-slot:header-meta>
-                        <x-dasher.badge class="dasher:shrink-0">Data contoh</x-dasher.badge>
-                    </x-slot:header-meta>
-                @endif
+
+                {{-- Kontrol tabel --}}
                 <x-slot:controls>
+
                     <div class="survey-table-toolbar">
+
+                        {{-- Jumlah entri --}}
                         <div
                             class="dasher:flex dasher:items-center dasher:gap-1.5 dasher:text-dashboard-small dasher:text-muted">
-                            <label for="survey-page-length">Tampilkan<span class="dasher:sr-only"> entri</span></label>
+
+                            <label for="survey-page-length">
+                                Tampilkan
+                                <span class="dasher:sr-only"> entri</span>
+                            </label>
+
                             <x-dasher.select id="survey-page-length" class="dasher:h-11!"
                                 aria-controls="survey-building-table" data-survey-page-length>
                                 @foreach ([5, 10, 25, 50, 100] as $length)
-                                    <option value="{{ $length }}" @selected($length === 10)>{{ $length }}
+                                    <option value="{{ $length }}" @selected($length === 10)>
+                                        {{ $length }}
                                     </option>
                                 @endforeach
                             </x-dasher.select>
+
                             <span aria-hidden="true">entri</span>
+
                         </div>
+
+                        {{-- Pencarian --}}
                         <div class="survey-table-search">
-                            <label for="survey-search" class="dasher:sr-only">Cari survei</label>
+
+                            <label for="survey-search" class="dasher:sr-only">
+                                Cari survei
+                            </label>
+
                             <x-dasher.text-input id="survey-search" type="search" class="dasher:h-11!"
                                 placeholder="Cari survei..." aria-controls="survey-building-table" data-survey-search />
+
                         </div>
+
                     </div>
+
                 </x-slot:controls>
+
+                {{-- Header tabel --}}
                 <x-slot:head>
                     <tr>
                         <th scope="col" data-survey-desktop>No</th>
-                        <th scope="col" data-survey-desktop>ID</th>
                         <th scope="col" data-survey-desktop>Jenis Bangunan</th>
-                        <th scope="col" aria-label="Tipe Bangunan"><span data-survey-desktop>Tipe Bangunan</span><span
-                                data-survey-mobile>Bangunan</span></th>
+
+                        <th scope="col" aria-label="Tipe Bangunan">
+                            <span data-survey-desktop>Tipe Bangunan</span>
+                            <span data-survey-mobile>Bangunan</span>
+                        </th>
+
                         <th scope="col" data-survey-desktop>Fungsi</th>
                         <th scope="col">Kondisi</th>
                         <th scope="col" data-survey-desktop>Tanggal Survei</th>
                         <th scope="col" data-survey-desktop>Koordinat</th>
+                        <th scope="col" data-survey-desktop>AKsi</th>
                     </tr>
                 </x-slot:head>
 
+                {{-- Data tabel --}}
                 @foreach ($survei as $baris)
                     @php
-                        if ($isSurveyPreview) {
-                            $objectId = $key;
-                            $coordinates = $survey['latitude'] . ', ' . $survey['longitude'];
-                        } else {
-                            $attributes = $survey['attributes'] ?? [];
-                            $geometry = $survey['geometry'] ?? [];
-                            $objectId = $attributes['objectid'] ?? ($attributes['OBJECTID'] ?? '–');
-                            $condition = $attributes['kondisi_bangunan'] ?? '–';
-                            $timestamp = $attributes['tanggal_survei'] ?? null;
-                            $date = is_numeric($timestamp) ? \Carbon\Carbon::createFromTimestampMs($timestamp) : null;
-                            $coordinates = isset($geometry['x'], $geometry['y'])
-                                ? $geometry['y'] . ', ' . $geometry['x']
-                                : '–';
-                            $survey = [
-                                'kind' => $attributes['jenis_bangunan'] ?? '–',
-                                'type' => $attributes['tipe_bangunan'] ?? '–',
-                                'function' => $attributes['fungsi_bangunan'] ?? '–',
-                                'condition' => $condition,
-                                'tone' => match ($condition) {
-                                    'Baik' => 'success',
-                                    'Rusak Ringan', 'Rusak Sedang' => 'warning',
-                                    'Rusak Berat' => 'danger',
-                                    default => 'secondary',
-                                },
-                                'date' => $date?->toDateString(),
-                                'date_label' => $date?->format('d-m-Y'),
-                            ];
+                        $tanggal = $baris['tanggal'] ?? null;
+
+                        if ($tanggal && !$tanggal instanceof \DateTimeInterface) {
+                            $tanggal = \Carbon\Carbon::parse($tanggal);
                         }
+
+                        $kondisi = $baris['kondisi'] ?? '–';
+
+                        $tone = match ($kondisi) {
+                            'Baik' => 'success',
+                            'Rusak Ringan', 'Rusak Sedang' => 'warning',
+                            'Rusak Berat' => 'danger',
+                            default => 'secondary',
+                        };
                     @endphp
+
                     <tr>
-                        <td data-survey-desktop class="dasher:tabular-nums">{{ $loop->iteration }}</td>
-                        <td data-survey-desktop class="dasher:tabular-nums">{{ $baris['id'] }}</td>
-                        <td data-survey-desktop>{{ $baris['jenis'] }}</td>
-                        <td data-search="{{ $baris['tipe'] }}">
-                            <span class="dasher:font-semibold dasher:text-heading">{{ $baris['tipe'] }}</span>
+
+                        {{-- Nomor --}}
+                        <td data-survey-desktop class="dasher:tabular-nums">
+                            {{ $loop->iteration }}
                         </td>
-                        <td data-survey-desktop>{{ $survey['function'] }}</td>
-                        <td data-search="{{ $survey['condition'] }}">
-                            <x-dasher.badge :tone="$survey['tone']"
-                                class="survey-condition">{{ $survey['condition'] }}</x-dasher.badge>
+
+                        {{-- Jenis bangunan --}}
+                        <td data-survey-desktop>
+                            {{ $baris['jenis'] ?? '–' }}
                         </td>
-                        <td data-survey-desktop data-order="{{ $tanggal?->toDateString() }}">
+
+                        {{-- Tipe bangunan --}}
+                        <td data-search="{{ $baris['tipe'] ?? '' }}">
+                            <span class="dasher:font-semibold dasher:text-heading">
+                                {{ $baris['tipe'] ?? '–' }}
+                            </span>
+                        </td>
+
+                        {{-- Fungsi --}}
+                        <td data-survey-desktop>
+                            {{ $baris['fungsi'] ?? '–' }}
+                        </td>
+
+                        {{-- Kondisi --}}
+                        <td data-search="{{ $kondisi }}">
+                            <x-dasher.badge :tone="$tone" class="survey-condition">
+                                {{ $kondisi }}
+                            </x-dasher.badge>
+                        </td>
+
+                        {{-- Tanggal survei --}}
+                        <td data-survey-desktop data-order="{{ $tanggal?->toDateString() ?? '' }}">
                             @if ($tanggal)
-                                <time datetime="{{ $tanggal->toDateString() }}">{{ $tanggal->format('d-m-Y') }}</time>
+                                <time datetime="{{ $tanggal->toDateString() }}">
+                                    {{ $tanggal->format('d-m-Y') }}
+                                </time>
                             @else
                                 –
                             @endif
                         </td>
-                        <td data-survey-desktop class="dasher:whitespace-nowrap dasher:tabular-nums">{{ $coordinates }}
+
+                        {{-- Koordinat --}}
+                        <td data-survey-desktop class="dasher:whitespace-nowrap dasher:tabular-nums">
+                            {{ $baris['koordinat'] ?? '–' }}
                         </td>
-                        @if ($isSurveyPreview)
-                            <td>
-                                <div class="dasher:flex dasher:items-center dasher:gap-2">
-                                    <x-dasher.button variant="primary" data-survey-photo
-                                        data-object-id="{{ $objectId }}" data-building="{{ $survey['type'] }}"
-                                        aria-label="Ambil foto untuk {{ $survey['type'] }} (Object ID {{ $objectId }})"
-                                        aria-haspopup="dialog" aria-controls="survey-photo-dialog">
-                                        <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
-                                            stroke-linejoin="round">
+                        {{-- aksi --}}
+                        <td data-survey-desktop>
+                            <div class="dasher:flex dasher:items-center dasher:justify-center dasher:gap-3">
+
+                                {{-- Lihat detail --}}
+                                <a href="{{ route('survey.detail', $baris['id']) }}" class="btn btn-sm btn-outline-success"
+                                    title="Lihat detail">
+
+                                    <!-- SVG mata tetap seperti sebelumnya -->
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                        fill="currentColor" class="bi bi-eye-fill" viewBox="0 0 16 16">
+                                        <path d="M10.5 8a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0" />
+                                        <path
+                                            d="M0 8s3-5.5 8-5.5S16 8 16 8s-3 5.5-8 5.5S0 8 0 8m8 3.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7" />
+                                    </svg>
+                                </a>
+
+                                {{-- Hapus --}}
+                                <form action="{{ route('survey.delete', $baris['id']) }}" method="POST"
+                                    onsubmit="return confirm('Apakah Anda yakin ingin menghapus data survei ini?')">
+
+                                    @csrf
+                                    @method('DELETE')
+
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
+                                        <!-- SVG trash tetap seperti sebelumnya -->
+                                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16"
+                                            fill="currentColor" class="bi bi-trash-fill" viewBox="0 0 16 16">
                                             <path
-                                                d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
-                                            <circle cx="12" cy="13" r="3" />
+                                                d="M2.5 1a1 1 0 0 0-1 1v1a1 1 0 0 0 1 1H3v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V4h.5a1 1 0 0 0 1-1V2a1 1 0 0 0-1-1H10a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1zm3 4a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 .5-.5M8 5a.5.5 0 0 1 .5.5v7a.5.5 0 0 1-1 0v-7A.5.5 0 0 1 8 5m3 .5v7a.5.5 0 0 1-1 0v-7a.5.5 0 0 1 1 0" />
                                         </svg>
-                                        Foto
-                                    </x-dasher.button>
-                                </div>
-                            </td>
-                        @endif
+                                    </button>
+                                </form>
+
+                            </div>
+                        </td>
                     </tr>
                 @endforeach
+
             </x-dasher.table>
+        @else
+            {{-- Data kosong --}}
+            <x-dasher.card>
+                <div class="dasher:py-6 dasher:text-center">
+                    <p class="dasher:font-semibold dasher:text-heading">
+                        Belum ada data survei.
+                    </p>
+
+                    <p class="dasher:mt-1 dasher:text-muted">
+                        Data hasil survei akan ditampilkan di sini.
+                    </p>
+                </div>
+            </x-dasher.card>
+
         @endif
+
     </div>
+
 @endsection
