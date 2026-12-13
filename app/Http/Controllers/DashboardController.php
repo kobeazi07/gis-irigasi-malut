@@ -14,14 +14,16 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use App\Enum\StatusLaporanKerusakan;
 use Illuminate\Validation\Rule;
+use App\Services\Gis\IrrigationDashboardService;
 
 class DashboardController extends Controller
 {
     public function __construct(private readonly ArcGISAuthService $arcgisAuth) {}
-
-    public function index()
+    public function index(IrrigationDashboardService $irrigationDashboard)
     {
-        return view('dashboard.pages.dashboard');
+        $dashboard = $irrigationDashboard->getDashboardData();
+
+        return view('dashboard.pages.dashboard', compact('dashboard'));
     }
 
     public function map()
