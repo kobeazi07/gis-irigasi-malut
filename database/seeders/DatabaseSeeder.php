@@ -15,6 +15,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+
         // User::factory(10)->create();
 
         User::factory()->create([
@@ -23,5 +24,8 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
             'password' => 'password123'
         ]);
+
+        $this->call(SurveiSeeder::class);
+        $this->call(BukuPanduanSeeder::class);
     }
 }

@@ -217,46 +217,8 @@
     background: var(--dasher-primary-subtle);
 }
 
-.survey-signature-area:has(canvas:focus-visible) .survey-signature-cursor {
-    display: block;
-}
-
-.survey-signature-cursor {
-    position: absolute;
-    top: 50%;
-    left: 20%;
-    display: none;
-    width: 0.75rem;
-    height: 0.75rem;
-    transform: translate(-50%, -50%);
-    border: 2px solid var(--dasher-primary-text);
-    border-radius: 50%;
-    pointer-events: none;
-}
-
-.survey-signature-cursor[data-drawing] {
-    background: var(--dasher-primary);
-}
-
 @media (width >= 64rem) {
     .survey-choices-columns {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-}
-
-.survey-photo-dialog {
-    inset: 0;
-    width: min(18.75rem, calc(100% - 2rem));
-    height: fit-content;
-    max-width: none;
-    max-height: calc(100dvh - 2rem);
-    margin: auto;
-    border: 1px solid var(--dasher-border);
-    border-radius: var(--dasher-kit-radius-xl);
-    background: var(--dasher-panel);
-}
-
-.survey-photo-dialog > div > header {
-    min-height: 3.25rem;
-    border-bottom: 0;
 }

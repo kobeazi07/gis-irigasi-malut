@@ -14,8 +14,10 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use RuntimeException;
 use Tests\TestCase;
@@ -108,11 +110,11 @@ class SurveiTest extends TestCase
         $this->withoutVite();
         Http::preventStrayRequests();
         $disk = Storage::fake('local');
-        $tandaTangan = UploadedFile::fake()->image('tanda-tangan.png', 600, 176);
+        $foto = UploadedFile::fake()->image('pintu-air.jpg', 800, 600);
 
         $this->post('/survey', [
             ...$this->dataSurvei(),
-            'tanda_tangan' => $tandaTangan,
+            'foto' => $foto,
         ])->assertRedirect('/survey');
 
         $survei = Survei::sole();
@@ -123,8 +125,9 @@ class SurveiTest extends TestCase
         $this->assertSame('2026-12-11', $survei->tanggal_survei->toDateString());
         $this->assertSame('0.000000', $survei->lintang);
         $this->assertSame('180.000000', $survei->bujur);
-        $disk->assertExists($survei->jalur_berkas_tanda_tangan);
-        $this->assertSame($tandaTangan->get(), $disk->get($survei->jalur_berkas_tanda_tangan));
+        $this->assertFalse(Schema::hasColumn('survei', 'jalur_berkas_tanda_tangan'));
+        $disk->assertExists($survei->jalur_berkas_foto);
+        $this->assertSame($foto->get(), $disk->get($survei->jalur_berkas_foto));
         Storage::fake('public')->assertDirectoryEmpty('/');
 
         $this->mock(Survey123Service::class)
@@ -135,13 +138,15 @@ class SurveiTest extends TestCase
         $this->get('/survey')
             ->assertOk()
             ->assertSeeInOrder(['Survei '.$survei->id, 'Pintu air'])
-            ->assertDontSee($survei->jalur_berkas_tanda_tangan);
+            ->assertDontSee($survei->jalur_berkas_foto);
     }
 
-    public function test_data_survei_dan_tanda_tangan_divalidasi_di_backend(): void
+    public function test_data_dan_foto_survei_divalidasi_di_backend(): void
     {
         $this->actingAs(User::factory()->create());
         $disk = Storage::fake('local');
+        $teks = UploadedFile::fake()->createWithContent('bukan-foto.jpg', 'berkas teks');
+        $bukanFoto = new UploadedFile($teks->getPathname(), 'bukan-foto.jpg', 'image/jpeg', UPLOAD_ERR_OK, true);
 
         $this->post('/survey', [
             ...$this->dataSurvei(),
@@ -152,19 +157,24 @@ class SurveiTest extends TestCase
             'tanggal_survei' => '2026-02-30',
             'lintang' => '-90.000001',
             'bujur' => '180.000001',
-            'tanda_tangan' => UploadedFile::fake()->image('tanda-tangan.jpg', 600, 176),
+            'foto' => $bukanFoto,
         ])->assertRedirect('/survey/create')
-            ->assertSessionHasErrors(['jenis_bangunan', 'fungsi_bangunan', 'kondisi_bangunan', 'tipe_bangunan', 'tanggal_survei', 'lintang', 'bujur', 'tanda_tangan'])
+            ->assertSessionHasErrors(['jenis_bangunan', 'fungsi_bangunan', 'kondisi_bangunan', 'tipe_bangunan', 'tanggal_survei', 'lintang', 'bujur', 'foto'])
             ->assertSessionHasInput('bujur', '180.000001');
 
         $this->post('/survey', $this->dataSurvei())
-            ->assertSessionHasErrors('tanda_tangan');
+            ->assertSessionHasErrors('foto');
+
+        $this->post('/survey', [
+            ...$this->dataSurvei(),
+            'foto' => [UploadedFile::fake()->image('satu.jpg'), UploadedFile::fake()->image('dua.jpg')],
+        ])->assertSessionHasErrors('foto');
 
         $this->assertDatabaseCount('survei', 0);
         $disk->assertDirectoryEmpty('/');
     }
 
-    public function test_berkas_tanda_tangan_dibersihkan_jika_insert_gagal(): void
+    public function test_foto_survei_dibersihkan_jika_insert_gagal(): void
     {
         $this->actingAs(User::factory()->create());
         $disk = Storage::fake('local');
@@ -177,7 +187,7 @@ class SurveiTest extends TestCase
 
         $this->post('/survey', [
             ...$this->dataSurvei(),
-            'tanda_tangan' => UploadedFile::fake()->image('tanda-tangan.png', 600, 176),
+            'foto' => UploadedFile::fake()->image('pintu-air.png', 800, 600),
         ])->assertRedirect('/survey/create')
             ->assertSessionHasInput('tipe_bangunan', 'Pintu air')
             ->assertSessionHas('error')
@@ -244,6 +254,44 @@ class SurveiTest extends TestCase
             ->assertOk()
             ->assertSee('Riwayat survei ArcGIS belum dapat dimuat.')
             ->assertSee('Pintu lokal tanpa koneksi ArcGIS');
+    }
+
+    public function test_pembersihan_berkas_lama_hanya_menghapus_direktori_tanda_tangan(): void
+    {
+        $disk = Storage::fake('local');
+        $disk->put('tanda-tangan-survei/tanda-tangan-lama.png', 'tanda tangan pengujian');
+        $disk->put('foto-survei/foto-bangunan.jpg', 'foto bangunan');
+        $migration = require database_path('migrations/2026_12_12_000003_delete_legacy_survey_signature_files.php');
+        $this->app->instance('env', 'local');
+
+        try {
+            $migration->up();
+            $migration->up();
+        } finally {
+            $this->app->instance('env', 'testing');
+        }
+
+        $disk->assertMissing('tanda-tangan-survei/tanda-tangan-lama.png');
+        $disk->assertExists('foto-survei/foto-bangunan.jpg');
+    }
+
+    public function test_migrasi_foto_mempertahankan_data_survei_lama(): void
+    {
+        $migration = require database_path('migrations/2026_12_12_000001_replace_survey_signature_with_photo.php');
+        $migration->down();
+        $id = DB::table('survei')->insertGetId([
+            ...$this->dataSurvei(),
+            'jalur_berkas_tanda_tangan' => 'tanda-tangan-survei/tanda-tangan-lama.png',
+        ]);
+
+        $migration->up();
+
+        $this->assertDatabaseHas('survei', [
+            'id' => $id,
+            'tipe_bangunan' => 'Pintu air',
+            'jalur_berkas_foto' => null,
+        ]);
+        $this->assertFalse(Schema::hasColumn('survei', 'jalur_berkas_tanda_tangan'));
     }
 
     /** @return array<string, string> */

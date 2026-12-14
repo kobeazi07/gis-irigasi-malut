@@ -18,18 +18,13 @@
                     irigasi.</p>
             </div>
 
-            <x-dasher.button variant="primary" :href="route('HalamanTambahSurvey')">
+            <x-dasher.button variant="primary" :href="route('survey.create')">
                 <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor"
                     stroke-width="1.5" stroke-linecap="round">
-
-                    <x-dasher.button variant="primary" :href="route('survey.create')">
-                        <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 16 16" fill="none"
-                            stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-
-                            <path d="M8 3v10M3 8h10" />
-                        </svg>
-                        Tambah survei
-                    </x-dasher.button>
+                    <path d="M8 3v10M3 8h10" />
+                </svg>
+                Tambah survei
+            </x-dasher.button>
         </header>
 
         @if ($riwayatArcgisGagal)
@@ -46,11 +41,6 @@
         @else
             <x-dasher.table caption="Data Survei Bangunan" variant="survey" table-id="survey-building-table"
                 class="survey-table" data-survey-table>
-                @if ($isSurveyPreview)
-                    <x-slot:header-meta>
-                        <x-dasher.badge class="dasher:shrink-0">Data contoh</x-dasher.badge>
-                    </x-slot:header-meta>
-                @endif
                 <x-slot:controls>
                     <div class="survey-table-toolbar">
                         <div
@@ -88,34 +78,13 @@
 
                 @foreach ($survei as $baris)
                     @php
-                        if ($isSurveyPreview) {
-                            $objectId = $key;
-                            $coordinates = $survey['latitude'] . ', ' . $survey['longitude'];
-                        } else {
-                            $attributes = $survey['attributes'] ?? [];
-                            $geometry = $survey['geometry'] ?? [];
-                            $objectId = $attributes['objectid'] ?? ($attributes['OBJECTID'] ?? '–');
-                            $condition = $attributes['kondisi_bangunan'] ?? '–';
-                            $timestamp = $attributes['tanggal_survei'] ?? null;
-                            $date = is_numeric($timestamp) ? \Carbon\Carbon::createFromTimestampMs($timestamp) : null;
-                            $coordinates = isset($geometry['x'], $geometry['y'])
-                                ? $geometry['y'] . ', ' . $geometry['x']
-                                : '–';
-                            $survey = [
-                                'kind' => $attributes['jenis_bangunan'] ?? '–',
-                                'type' => $attributes['tipe_bangunan'] ?? '–',
-                                'function' => $attributes['fungsi_bangunan'] ?? '–',
-                                'condition' => $condition,
-                                'tone' => match ($condition) {
-                                    'Baik' => 'success',
-                                    'Rusak Ringan', 'Rusak Sedang' => 'warning',
-                                    'Rusak Berat' => 'danger',
-                                    default => 'secondary',
-                                },
-                                'date' => $date?->toDateString(),
-                                'date_label' => $date?->format('d-m-Y'),
-                            ];
-                        }
+                        $tanggal = $baris['tanggal'];
+                        $warnaKondisi = match ($baris['kondisi']) {
+                            'Baik' => 'success',
+                            'Rusak Ringan', 'Rusak Sedang' => 'warning',
+                            'Rusak Berat' => 'danger',
+                            default => 'secondary',
+                        };
                     @endphp
                     <tr>
                         <td data-survey-desktop class="dasher:tabular-nums">{{ $loop->iteration }}</td>
@@ -124,10 +93,10 @@
                         <td data-search="{{ $baris['tipe'] }}">
                             <span class="dasher:font-semibold dasher:text-heading">{{ $baris['tipe'] }}</span>
                         </td>
-                        <td data-survey-desktop>{{ $survey['function'] }}</td>
-                        <td data-search="{{ $survey['condition'] }}">
-                            <x-dasher.badge :tone="$survey['tone']"
-                                class="survey-condition">{{ $survey['condition'] }}</x-dasher.badge>
+                        <td data-survey-desktop>{{ $baris['fungsi'] }}</td>
+                        <td data-search="{{ $baris['kondisi'] }}">
+                            <x-dasher.badge :tone="$warnaKondisi"
+                                class="survey-condition">{{ $baris['kondisi'] }}</x-dasher.badge>
                         </td>
                         <td data-survey-desktop data-order="{{ $tanggal?->toDateString() }}">
                             @if ($tanggal)
@@ -136,27 +105,9 @@
                                 –
                             @endif
                         </td>
-                        <td data-survey-desktop class="dasher:whitespace-nowrap dasher:tabular-nums">{{ $coordinates }}
+                        <td data-survey-desktop class="dasher:whitespace-nowrap dasher:tabular-nums">
+                            {{ $baris['koordinat'] }}
                         </td>
-                        @if ($isSurveyPreview)
-                            <td>
-                                <div class="dasher:flex dasher:items-center dasher:gap-2">
-                                    <x-dasher.button variant="primary" data-survey-photo
-                                        data-object-id="{{ $objectId }}" data-building="{{ $survey['type'] }}"
-                                        aria-label="Ambil foto untuk {{ $survey['type'] }} (Object ID {{ $objectId }})"
-                                        aria-haspopup="dialog" aria-controls="survey-photo-dialog">
-                                        <svg aria-hidden="true" class="dasher:size-4" viewBox="0 0 24 24" fill="none"
-                                            stroke="currentColor" stroke-width="1.75" stroke-linecap="round"
-                                            stroke-linejoin="round">
-                                            <path
-                                                d="M4 7h4l2-3h4l2 3h4a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" />
-                                            <circle cx="12" cy="13" r="3" />
-                                        </svg>
-                                        Foto
-                                    </x-dasher.button>
-                                </div>
-                            </td>
-                        @endif
                     </tr>
                 @endforeach
             </x-dasher.table>

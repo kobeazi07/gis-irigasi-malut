@@ -14,7 +14,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use RuntimeException;
 use Throwable;
@@ -78,26 +77,22 @@ class SurveiController extends Controller
 
     public function store(SimpanSurveiRequest $request): RedirectResponse
     {
-        $data = Arr::except($request->validated(), ['tanda_tangan']);
+        $data = Arr::except($request->validated(), ['foto']);
         $disk = Storage::disk('local');
         $jalur = null;
 
         try {
-            $jalur = $disk->putFileAs(
-                'tanda-tangan-survei',
-                $request->file('tanda_tangan'),
-                Str::uuid().'.png',
-            );
+            $jalur = $disk->putFile('foto-survei', $request->file('foto'));
 
             if ($jalur === false) {
-                throw new RuntimeException('Berkas tanda tangan survei gagal disimpan.');
+                throw new RuntimeException('Foto survei gagal disimpan.');
             }
 
-            $survei = Survei::query()->create([
+            Survei::query()->create([
                 ...$data,
                 'lintang' => round((float) $data['lintang'], 6),
                 'bujur' => round((float) $data['bujur'], 6),
-                'jalur_berkas_tanda_tangan' => $jalur,
+                'jalur_berkas_foto' => $jalur,
             ]);
         } catch (Throwable $error) {
             if (is_string($jalur)) {
@@ -108,7 +103,7 @@ class SurveiController extends Controller
 
             return to_route('survey.create')
                 ->withInput()
-                ->with('error', 'Survei belum dapat disimpan. Gambar ulang tanda tangan, lalu coba lagi.');
+                ->with('error', 'Survei belum dapat disimpan. Pilih kembali foto, lalu coba lagi.');
         }
 
         return redirect(route('survey.index'));

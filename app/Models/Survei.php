@@ -18,7 +18,7 @@ use Illuminate\Database\Eloquent\Model;
     'tanggal_survei',
     'lintang',
     'bujur',
-    'jalur_berkas_tanda_tangan',
+    'jalur_berkas_foto',
 ])]
 class Survei extends Model
 {

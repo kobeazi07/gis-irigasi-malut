@@ -16,6 +16,8 @@ use Illuminate\Support\Facades\DB;
     'nama_pelapor',
     'nomor_telepon',
     'lokasi',
+    'lintang',
+    'bujur',
     'nama_daerah_irigasi',
     'keterangan',
     'status',
@@ -35,6 +37,8 @@ class LaporanKerusakan extends Model
         return [
             'jenis_kerusakan' => JenisKerusakan::class,
             'status' => StatusLaporanKerusakan::class,
+            'lintang' => 'decimal:6',
+            'bujur' => 'decimal:6',
         ];
     }
 
@@ -51,9 +55,9 @@ class LaporanKerusakan extends Model
     }
 
     /**
-     * @param  array{jenis_kerusakan: string, nama_pelapor: string, nomor_telepon: string, lokasi?: string|null, nama_daerah_irigasi: string, keterangan: string}  $data
+     * @param  array{jenis_kerusakan: string, nama_pelapor: string, nomor_telepon: string, lokasi?: string|null, lintang: float, bujur: float, nama_daerah_irigasi: string, keterangan: string}  $data
      * @param  array<string, string|null>|null  $detail
-     * @param  list<array{jalur_berkas: string, lintang: float, bujur: float}>  $foto
+     * @param  list<array{jalur_berkas: string}>  $foto
      */
     public static function simpanLaporan(array $data, ?array $detail, array $foto): self
     {

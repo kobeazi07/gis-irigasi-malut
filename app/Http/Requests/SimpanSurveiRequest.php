@@ -23,7 +23,7 @@ class SimpanSurveiRequest extends FormRequest
             'tanggal_survei' => ['required', 'date_format:Y-m-d'],
             'lintang' => ['required', 'numeric', 'between:-90,90'],
             'bujur' => ['required', 'numeric', 'between:-180,180'],
-            'tanda_tangan' => ['bail', 'required', 'file', 'max:512', 'mimes:png', 'dimensions:width=600,height=176'],
+            'foto' => ['bail', 'required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ];
     }
 
@@ -48,12 +48,11 @@ class SimpanSurveiRequest extends FormRequest
             'bujur.required' => 'Isi bujur bangunan.',
             'bujur.numeric' => 'Bujur harus berupa angka.',
             'bujur.between' => 'Bujur harus berada di antara −180 dan 180.',
-            'tanda_tangan.required' => 'Lengkapi tanda tangan petugas.',
-            'tanda_tangan.uploaded' => 'Tanda tangan gagal diunggah. Gambar ulang tanda tangan.',
-            'tanda_tangan.file' => 'Tanda tangan gagal dibaca. Gambar ulang tanda tangan.',
-            'tanda_tangan.max' => 'Ukuran tanda tangan maksimal 512 KB. Gambar ulang tanda tangan.',
-            'tanda_tangan.mimes' => 'Format tanda tangan harus PNG. Gambar ulang tanda tangan.',
-            'tanda_tangan.dimensions' => 'Ukuran gambar tanda tangan tidak valid. Gambar ulang tanda tangan.',
+            'foto.required' => 'Pilih satu foto bangunan.',
+            'foto.uploaded' => 'Foto gagal diunggah. Pilih kembali foto dan coba lagi.',
+            'foto.file' => 'Unggah satu berkas foto.',
+            'foto.max' => 'Ukuran foto maksimal 10 MB.',
+            'foto.mimes' => 'Unggah foto dalam format JPEG, PNG, atau WebP.',
         ];
     }
 }

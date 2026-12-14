@@ -1,3 +1,5 @@
+import { setUpFormGeolocation } from './form-geolocation.js';
+
 const formulirLaporan = document.querySelector('[data-pelaporan-kerusakan]');
 const salinNomor = document.querySelector('[data-salin-nomor]');
 
@@ -29,6 +31,8 @@ if (salinNomor) {
 }
 
 if (formulirLaporan) {
+    setUpFormGeolocation(formulirLaporan);
+
     const detailSaluran = formulirLaporan.querySelector('[data-detail-saluran]');
     const panjangKerusakan = formulirLaporan.querySelector('[data-panjang-kerusakan]');
     const perbaruiDetailSaluran = () => {
