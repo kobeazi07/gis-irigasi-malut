@@ -133,6 +133,7 @@ class AuthenticationTest extends TestCase
 
         $this->postJson('/gis/upload')->assertUnauthorized();
         $this->postJson('/survey')->assertUnauthorized();
+        $this->deleteJson('/survey/1')->assertUnauthorized();
         $this->getJson('/gis/layers')->assertUnauthorized();
         $this->getJson('/gis/uploads/1')->assertUnauthorized();
         $this->getJson('/arcgis/test-connection')->assertUnauthorized();

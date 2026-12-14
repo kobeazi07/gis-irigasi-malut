@@ -60,7 +60,17 @@ class Survey123Service
             $this->layerUrl() . '/query',
             $this->parameters($params)
         );
+        // dd([
+        //     'step' => 'STEP 4: RESPONSE DARI ARCGIS',
 
+        //     'url' => $this->layerUrl() . '/addFeatures',
+
+        //     'http_status' => $response->status(),
+
+        //     'response' => $response->json(),
+
+        //     'response_raw' => $response->body(),
+        // ]);
         if (!$response->successful()) {
             throw new RuntimeException(
                 'Gagal mengambil data ArcGIS.'
@@ -127,5 +137,100 @@ class Survey123Service
         }
 
         return $result;
+    }
+
+
+    /**
+     * UPDATE DATA SURVEY
+     */
+    public function updateSurvey(
+        int|string $objectId,
+        array $attributes,
+        array $geometry
+    ): array {
+        // Pastikan OBJECTID ikut dikirim
+        $attributes['OBJECTID'] = (int) $objectId;
+
+        $feature = [
+            'attributes' => $attributes,
+            'geometry' => $geometry,
+        ];
+
+        $params = $this->parameters([
+            'f' => 'json',
+            'features' => json_encode(
+                [$feature],
+                JSON_UNESCAPED_UNICODE
+            ),
+        ]);
+
+        $response = Http::asForm()->timeout(30)->post(
+            $this->layerUrl() . '/updateFeatures',
+            $params
+        );
+
+        if (!$response->successful()) {
+            throw new RuntimeException(
+                'Gagal memperbarui data di ArcGIS.'
+            );
+        }
+
+        $data = $response->json();
+
+        if (isset($data['error'])) {
+            throw new RuntimeException(
+                $data['error']['message'] ?? 'ArcGIS updateFeatures error.'
+            );
+        }
+
+        $result = $data['updateResults'][0] ?? null;
+
+        if (!$result || !($result['success'] ?? false)) {
+            throw new RuntimeException(
+                $result['error']['description']
+                    ?? 'Data gagal diperbarui di ArcGIS.'
+            );
+        }
+
+        return $result;
+    }
+    public function deleteSurvey($objectId): array
+    {
+        $params = $this->parameters([
+            'f' => 'json',
+            'objectIds' => (string) $objectId,
+        ]);
+
+        $response = Http::asForm()
+            ->timeout(30)
+            ->post(
+                $this->layerUrl() . '/deleteFeatures',
+                $params
+            );
+
+        if (!$response->successful()) {
+            throw new \RuntimeException(
+                'Gagal menghubungi ArcGIS. HTTP Status: ' . $response->status()
+            );
+        }
+
+        $data = $response->json();
+
+        if (isset($data['error'])) {
+            throw new \RuntimeException(
+                $data['error']['message'] ?? 'Terjadi kesalahan saat menghapus data ArcGIS.'
+            );
+        }
+
+        $deleteResult = $data['deleteResults'][0] ?? null;
+
+        if (!$deleteResult || !($deleteResult['success'] ?? false)) {
+            throw new \RuntimeException(
+                $deleteResult['error']['description']
+                    ?? 'Data gagal dihapus dari ArcGIS.'
+            );
+        }
+
+        return $deleteResult;
     }
 }

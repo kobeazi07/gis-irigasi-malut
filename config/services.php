@@ -41,6 +41,7 @@ return [
         'redirect_uri' => env('ARCGIS_REDIRECT_URI'),
         'portal' => env('ARCGIS_PORTAL'),
         'gis_feature_layer_url' => env('ARCGIS_FEATURE_LAYER_URL'),
+        'feature_layer_url' => env('ARCGIS_FEATURE_LAYER_URL'),
         'survey123_feature_layer_url' => env('ARCGIS_SURVEY123_FEATURE_LAYER_URL'),
 
         // aha

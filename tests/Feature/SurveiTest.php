@@ -294,6 +294,19 @@ class SurveiTest extends TestCase
         $this->assertFalse(Schema::hasColumn('survei', 'jalur_berkas_tanda_tangan'));
     }
 
+    public function test_migrasi_tanda_tangan_melewati_tabel_yang_sudah_memakai_foto(): void
+    {
+        $migration = require database_path('migrations/2026_12_12_014434_make_jalur_berkas_tanda_tangan_nullable_on_survei_table.php');
+        $this->assertFalse(Schema::hasColumn('survei', 'jalur_berkas_tanda_tangan'));
+
+        $queries = DB::connection()->pretend(function () use ($migration): void {
+            $migration->up();
+            $migration->down();
+        });
+
+        $this->assertDoesNotMatchRegularExpression('/\b(?:alter|create|drop) table\b/i', implode("\n", array_column($queries, 'query')));
+    }
+
     /** @return array<string, string> */
     private function dataSurvei(): array
     {
