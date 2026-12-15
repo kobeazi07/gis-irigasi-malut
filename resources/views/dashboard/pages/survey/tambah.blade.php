@@ -25,7 +25,8 @@
                     bangunan irigasi.</p>
             </header>
 
-            <form method="post" action="{{ route('survey.store') }}" class="dasher:grid dasher:gap-5" data-survey-form
+            <form method="post" action="{{ route('survey.store') }}" enctype="multipart/form-data"
+                class="dasher:grid dasher:gap-5" data-survey-form
                 data-survey-user="{{ auth()->id() }}">
                 @csrf
 
@@ -99,6 +100,16 @@
                         <x-dasher.text-input id="tanggal-survei" type="date" name="tanggal_survei" label="Tanggal Survei"
                             :value="$isian['tanggal_survei'] ?? null" :error="$errors->first('tanggal_survei')" required />
                     </x-dasher.card>
+
+                    <x-dasher.card class="survey-form-card">
+                        <h2>Dokumentasi</h2>
+                        <p id="survey-photo-help" class="dasher:text-dashboard-label dasher:text-muted">Pilih satu foto
+                            JPEG, PNG, atau WebP, maksimal 10 MB.</p>
+                        <x-dasher.text-input id="survey-photo" type="file" name="foto" label="Foto bangunan"
+                            accept="image/jpeg,image/png,image/webp" aria-describedby="survey-photo-help" :error="$errors->first('foto')"
+                            class="dasher:py-2" required />
+                    </x-dasher.card>
+
                     <x-dasher.card class="survey-form-card">
                         <h2>Lokasi bangunan</h2>
                         <p class="dasher:text-dashboard-label dasher:text-muted">Gunakan GPS di lapangan atau masukkan

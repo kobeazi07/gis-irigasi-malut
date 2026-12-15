@@ -47,7 +47,7 @@
                         2 => 'Sedang ditinjau',
                         3 => 'Selesai ditinjau',
                     }],
-                    3 => ['Umpan Balik Laporan', filled($laporan->tindak_lanjut) ? 'Tersedia' : 'Belum tersedia'],
+                    3 => ['Laporan Selesai', $tahapAktif === 3 ? 'Selesai ditangani' : 'Menunggu penyelesaian'],
                 ];
                 $parameterLaporan = ['nomor_pelaporan' => $nomorPelaporan];
             @endphp
@@ -64,11 +64,11 @@
 
                 <ol class="mt-5 grid gap-8 md:grid-cols-3 md:gap-0">
                     @foreach ($tahapan as $nomorTahap => [$judulTahap, $keteranganTahap])
-                        <li class="static-status-step relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3.5 md:grid-cols-1 md:justify-items-center md:gap-y-2 md:text-center" data-tahap="{{ $nomorTahap }}" @if ($nomorTahap === $tahapAktif) aria-current="step" @endif>
+                        <li class="static-status-step relative grid grid-cols-[auto_minmax(0,1fr)] items-start gap-x-3.5 md:grid-cols-1 md:justify-items-center md:gap-y-2 md:text-center"
+                            data-tahap="{{ $nomorTahap }}" @if ($nomorTahap === $tahapAktif) aria-current="step" @elseif ($nomorTahap < $tahapAktif) data-penghubung-tercapai @endif>
                             <span aria-hidden="true" @class([
                                 'relative z-10 grid size-[2.0625rem] place-items-center rounded-full border text-sm font-bold',
-                                'border-landing-primary bg-landing-primary text-landing-on-primary' => $nomorTahap === 1 || $nomorTahap < $tahapAktif,
-                                'border-landing-accent bg-landing-section text-landing-accent' => $nomorTahap !== 1 && $nomorTahap === $tahapAktif,
+                                'border-landing-primary bg-landing-primary text-landing-on-primary' => $nomorTahap <= $tahapAktif,
                                 'border-landing-input-border bg-landing-page text-landing-muted' => $nomorTahap > $tahapAktif,
                             ])>{{ $nomorTahap }}</span>
                             <div class="grid min-w-0 gap-1.5">

@@ -24,7 +24,7 @@ class SimpanSurveiRequest extends FormRequest
             'tanggal_survei' => ['required', 'date_format:Y-m-d'],
             'lintang' => ['required', 'numeric', 'between:-90,90'],
             'bujur' => ['required', 'numeric', 'between:-180,180'],
-
+            'foto' => ['bail', 'required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ];
     }
 
@@ -51,7 +51,11 @@ class SimpanSurveiRequest extends FormRequest
             'bujur.required' => 'Isi bujur bangunan.',
             'bujur.numeric' => 'Bujur harus berupa angka.',
             'bujur.between' => 'Bujur harus berada di antara −180 dan 180.',
-
+            'foto.required' => 'Pilih satu foto bangunan.',
+            'foto.uploaded' => 'Foto gagal diunggah. Pilih kembali foto dan coba lagi.',
+            'foto.file' => 'Unggah satu berkas foto.',
+            'foto.max' => 'Ukuran foto maksimal 10 MB.',
+            'foto.mimes' => 'Unggah foto dalam format JPEG, PNG, atau WebP.',
         ];
     }
 }

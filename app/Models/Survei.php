@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Model;
     'tanggal_survei',
     'lintang',
     'bujur',
-    'jalur_berkas_tanda_tangan',
+    'jalur_berkas_foto',
     'arcgis_object_id',
 ])]
 class Survei extends Model

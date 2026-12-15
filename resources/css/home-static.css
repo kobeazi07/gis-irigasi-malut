@@ -211,8 +211,12 @@
     }
 
     .static-status-step:not(:last-child)::before {
-        @apply absolute top-4 -bottom-12 left-4 w-px bg-landing-follow-up-track content-[''];
-        @apply md:bottom-auto md:left-1/2 md:h-px md:w-full;
+        @apply absolute top-4 -bottom-12 left-4 w-0.5 bg-landing-follow-up-track content-[''];
+        @apply md:bottom-auto md:left-1/2 md:h-0.5 md:w-full;
+    }
+
+    .static-status-step[data-penghubung-tercapai]::before {
+        @apply bg-landing-primary;
     }
 }
 

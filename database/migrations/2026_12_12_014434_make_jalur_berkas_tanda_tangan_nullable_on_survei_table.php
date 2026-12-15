@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (! Schema::hasColumn('survei', 'jalur_berkas_tanda_tangan')) {
+            return;
+        }
+
         Schema::table('survei', function (Blueprint $table) {
             $table->string('jalur_berkas_tanda_tangan')
                 ->nullable()
@@ -23,6 +27,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        if (! Schema::hasColumn('survei', 'jalur_berkas_tanda_tangan')) {
+            return;
+        }
+
         Schema::table('survei', function (Blueprint $table) {
             $table->string('jalur_berkas_tanda_tangan')
                 ->nullable(false)

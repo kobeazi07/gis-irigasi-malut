@@ -116,7 +116,7 @@ async function getLatestSurveyDraft(userId) {
         transaction.onerror = () => db.close();
     });
 }
- 
+
 
 async function enhanceTable(section) {
     const { default: DataTable } = await import('datatables.net');
@@ -134,7 +134,7 @@ async function enhanceTable(section) {
             bottomEnd: { paging: { type: 'simple_numbers' } },
         },
         columnDefs: [
-            { targets: section.querySelector('[data-survey-actions]') ? [0, -1] : 0, orderable: false, searchable: false },
+            { targets: 0, orderable: false, searchable: false },
         ],
         language: {
             info: 'Menampilkan _START_–_END_ dari _TOTAL_ entri',
@@ -308,13 +308,13 @@ function setUpLocation(fields) {
 
         navigator.geolocation.getCurrentPosition(({ coords }) => {
             if (coordinateEdits === editsAtStart) {
-               latitude.value = coords.latitude.toFixed(6);
-longitude.value = coords.longitude.toFixed(6);
+                latitude.value = coords.latitude.toFixed(6);
+                longitude.value = coords.longitude.toFixed(6);
 
-latitude.dispatchEvent(new Event('input', { bubbles: true }));
-longitude.dispatchEvent(new Event('input', { bubbles: true }));
+                latitude.dispatchEvent(new Event('input', { bubbles: true }));
+                longitude.dispatchEvent(new Event('input', { bubbles: true }));
 
-status.textContent = 'Koordinat GPS terisi.';
+                status.textContent = 'Koordinat GPS terisi.';
             } else {
                 status.textContent = 'Koordinat yang Anda masukkan tetap digunakan.';
             }
@@ -384,10 +384,10 @@ async function setUpSurveyForm(fields) {
             await saveSurveyDraft(draft);
             showStatus('Draft tersimpan di perangkat.');
         } catch (error) {
-    console.error('Gagal menyimpan draft survei:', error);
-    showStatus('Draft gagal disimpan. Periksa penyimpanan perangkat.');
-    throw error;
-}
+            console.error('Gagal menyimpan draft survei:', error);
+            showStatus('Draft gagal disimpan. Periksa penyimpanan perangkat.');
+            throw error;
+        }
     }
 
     function scheduleSave() {
@@ -435,6 +435,7 @@ async function setUpSurveyForm(fields) {
         if (submit.disabled) return;
 
         if (!buildingType.value.trim()) {
+            event.preventDefault();
             buildingType.setCustomValidity('Isi tipe bangunan.');
             buildingType.reportValidity();
             return;
@@ -459,7 +460,13 @@ async function setUpSurveyForm(fields) {
 
 const surveyList = document.querySelector('[data-survey-index]');
 if (surveyList) {
-    if (surveyList.querySelector('#survey-photo-dialog')) setUpPhotoDialog(surveyList);
+    const draftTersimpan = surveyList.dataset.surveyDraftTersimpan;
+    if (draftTersimpan) {
+        deleteSurveyDraft(draftTersimpan).catch(error => {
+            console.error('Gagal menghapus draft survei yang sudah tersimpan:', error);
+        });
+    }
+
     const table = surveyList.querySelector('[data-survey-table]');
     if (table) enhanceTable(table);
 }

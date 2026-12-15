@@ -103,7 +103,27 @@
                                 <input type="{{ $type }}" name="{{ $name }}" value="{{ old($name) }}" maxlength="{{ $maxlength }}" placeholder="{{ $placeholder }}" class="static-field-control" @required($isRequired)>
                             </label>
                         @endforeach
+
+                        @foreach (['lintang' => ['Lintang', 90], 'bujur' => ['Bujur', 180]] as $name => [$label, $limit])
+                            <label class="static-field">
+                                <span>{{ $label }} <span class="text-landing-warning-text">*</span></span>
+                                <input type="number" name="{{ $name }}" value="{{ old($name) }}" min="{{ -$limit }}"
+                                    max="{{ $limit }}" step="any" class="static-field-control" required
+                                    @error($name) aria-invalid="true" aria-describedby="{{ $name }}-error" @enderror>
+                                @error($name)
+                                    <span id="{{ $name }}-error" class="text-sm text-landing-warning-text">{{ $message }}</span>
+                                @enderror
+                            </label>
+                        @endforeach
                     </fieldset>
+
+                    <button type="button" class="static-button static-button-outline mt-4" data-form-gps disabled>
+                        <span data-form-gps-label>Ambil lokasi GPS</span>
+                    </button>
+                    <p class="mt-2 text-sm text-landing-warning-text" role="status" data-form-gps-error hidden>
+                        Lokasi GPS belum tersedia. Aktifkan izin lokasi dan coba lagi, atau isi lintang dan bujur secara manual.
+                    </p>
+                    <p class="sr-only" role="status" data-form-gps-status></p>
                 </section>
 
                 <section aria-labelledby="foto-keterangan" class="static-panel">
@@ -111,7 +131,7 @@
                     <label for="foto-laporan" class="mt-4 block text-sm font-semibold">Foto kerusakan <span class="text-landing-warning-text">*</span></label>
                     <div class="mt-2 grid justify-items-center gap-3 rounded-xl border border-landing-control-border bg-landing-selected px-4 py-5 text-center">
                         <span aria-hidden="true" class="grid size-10 place-items-center rounded-full bg-landing-section text-2xl leading-none text-landing-accent">+</span>
-                        <p id="panduan-foto" class="text-sm font-semibold">Aktifkan tag lokasi pada aplikasi Kamera dan ambil foto dalam posisi lanskap. Unggah 1–5 foto JPEG atau TIFF, maksimal 10 MB per foto.</p>
+                        <p id="panduan-foto" class="text-sm font-semibold">Unggah 1–5 foto lanskap (lebih lebar daripada tinggi), dalam format JPEG atau TIFF, maksimal 10 MB per foto.</p>
                         <div class="flex w-full min-w-0 flex-wrap items-center justify-center gap-3">
                             <input id="foto-laporan" name="foto[]" type="file" accept="image/jpeg,image/tiff" multiple required aria-describedby="panduan-foto status-foto" class="static-field-control min-w-0 max-w-full overflow-hidden sm:w-auto" data-foto-galeri>
                             <input type="file" accept="image/jpeg" capture="environment" hidden data-foto-kamera>

@@ -15,7 +15,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 use RuntimeException;
 use Throwable;
@@ -170,7 +169,9 @@ class SurveiController extends Controller
 
     public function store(SimpanSurveiRequest $request): RedirectResponse|JsonResponse
     {
-        $data = $request->validated();
+        $data = Arr::except($request->validated(), ['foto']);
+        $disk = Storage::disk('local');
+        $jalur = null;
 
         $clientUuid = $data['client_uuid'];
 
@@ -194,18 +195,29 @@ class SurveiController extends Controller
             }
 
             return to_route('survey.index')
-                ->with('success', 'Survei sudah tersimpan sebelumnya.');
+                ->with('success', 'Survei sudah tersimpan sebelumnya.')
+                ->with('survei_draft_tersimpan', $clientUuid);
         }
 
         try {
+            $jalur = $disk->putFile('foto-survei', $request->file('foto'));
+
+            if ($jalur === false) {
+                throw new RuntimeException('Berkas foto survei gagal disimpan.');
+            }
+
             $survei = Survei::query()->create([
                 ...$data,
-                'client_uuid' => $clientUuid,
                 'lintang' => round((float) $data['lintang'], 6),
                 'bujur' => round((float) $data['bujur'], 6),
+                'jalur_berkas_foto' => $jalur,
                 'status' => 'draft',
             ]);
         } catch (Throwable $error) {
+            if (is_string($jalur)) {
+                $disk->delete($jalur);
+            }
+
             // Menangani kemungkinan UUID yang sama masuk bersamaan.
             $surveiLama = Survei::query()
                 ->where('client_uuid', $clientUuid)
@@ -226,7 +238,8 @@ class SurveiController extends Controller
                 }
 
                 return to_route('survey.index')
-                    ->with('success', 'Survei sudah tersimpan sebelumnya.');
+                    ->with('success', 'Survei sudah tersimpan sebelumnya.')
+                    ->with('survei_draft_tersimpan', $clientUuid);
             }
 
             report($error);
@@ -240,7 +253,7 @@ class SurveiController extends Controller
 
             return to_route('survey.create')
                 ->withInput()
-                ->with('error', 'Survei belum dapat disimpan. Silakan coba kembali.');
+                ->with('error', 'Survei belum dapat disimpan. Pilih kembali foto, lalu coba lagi.');
         }
 
         if ($request->expectsJson()) {
@@ -257,8 +270,10 @@ class SurveiController extends Controller
         }
 
         return to_route('survey.index')
-            ->with('success', 'Survei berhasil disimpan.');
+            ->with('success', 'Survei berhasil disimpan.')
+            ->with('survei_draft_tersimpan', $clientUuid);
     }
+
     public function surveyPoints(): JsonResponse
     {
         $token = $this->arcgisAuth->getSharedAccessToken();

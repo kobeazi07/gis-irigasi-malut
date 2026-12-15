@@ -60,7 +60,7 @@
 
                 <button type="button" class="btn-response" id="btnBukaRespons">
                     <i class="bi bi-reply"></i>
-                    Respons Laporan
+                    Perbarui Progres
                 </button>
                 {{-- MODAL RESPONS LAPORAN --}}
                 {{-- DIALOG RESPONS LAPORAN --}}
@@ -73,7 +73,7 @@
 
                         <div class="response-header">
                             <div>
-                                <h5>Respons Laporan</h5>
+                                <h5>Perbarui Progres</h5>
                                 <p>{{ $laporan->nomor_pelaporan }}</p>
                             </div>
 
@@ -126,7 +126,7 @@
 
                             <button type="submit" class="btn-submit-response">
                                 <i class="bi bi-save"></i>
-                                Simpan Respons
+                                Simpan Progres
                             </button>
                         </div>
 
@@ -165,6 +165,13 @@
                     <label>Lokasi Kerusakan</label>
                     <strong>{{ $laporan->lokasi ?: '-' }}</strong>
                 </div>
+
+                @if ($laporan->lintang !== null && $laporan->bujur !== null)
+                    <div class="detail-item">
+                        <label>Koordinat Lokasi</label>
+                        <strong>{{ $laporan->lintang }}, {{ $laporan->bujur }}</strong>
+                    </div>
+                @endif
 
                 <div class="detail-item full">
                     <label>Keterangan</label>
@@ -289,8 +296,6 @@
                                     <small>
                                         {{ $foto->lintang }}, {{ $foto->bujur }}
                                     </small>
-                                @else
-                                    <small>Koordinat belum tersedia</small>
                                 @endif
                             </div>
                         </div>

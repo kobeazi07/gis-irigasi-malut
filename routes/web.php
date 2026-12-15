@@ -125,9 +125,8 @@ Route::prefix('survey')->name('survey.')->middleware('auth:web')->controller(Sur
     Route::post('/{id}/save', 'save')->name('save');
 
     Route::post('/{id}/publish', 'publish')->name('publish');
+    Route::delete('/{id}', 'delete')->name('delete');
 });
-Route::delete('/survey/{id}', [SurveiController::class, 'delete'])
-    ->name('survey.delete');
 
 Route::get('/shp', [DashboardController::class, 'indexshp'])->middleware('auth:web')->name('HalamanSHP');
 Route::get('/tambahshp', [DashboardController::class, 'haltambahshp'])->middleware('auth:web')->name('HalamanTambahSHP');

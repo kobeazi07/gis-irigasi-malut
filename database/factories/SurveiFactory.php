@@ -22,7 +22,6 @@ class SurveiFactory extends Factory
             'tanggal_survei' => today()->toDateString(),
             'lintang' => fake()->latitude(-3, 2),
             'bujur' => fake()->longitude(124, 130),
-            'jalur_berkas_tanda_tangan' => 'tanda-tangan-survei/'.fake()->uuid().'.png',
         ];
     }
 }
