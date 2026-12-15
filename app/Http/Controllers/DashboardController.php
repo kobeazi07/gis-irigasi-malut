@@ -7,6 +7,7 @@ use App\Models\GisLayer;
 use App\Models\Maps;
 use App\Models\LaporanKerusakan;
 use App\Models\User;
+use App\Models\P3A;
 use Illuminate\Support\Facades\Hash;
 use App\Models\DetailSaluranLaporanKerusakan;
 use Illuminate\Support\Facades\DB;
@@ -904,5 +905,78 @@ class DashboardController extends Controller
         return redirect()
             ->route('HalamanAdminUsers')
             ->with('success', 'User berhasil dihapus.');
+    }
+
+    public function PAIndex()
+    {
+        $p3as = P3A::latest()->get();
+
+        return view('dashboard.pages.p3a.index', compact('p3as'));
+    }
+    public function PATambah()
+    {
+        return view('dashboard.pages.p3a.tambah');
+    }
+    public function PAStore(Request $request)
+    {
+        $request->all();
+        $validated = $request->validate([
+            'nama_p3a' => 'required|string|max:255',
+            'tanggal_pembentukan' => 'nullable|date',
+            'desa' => 'nullable|string|max:150',
+            'kecamatan' => 'nullable|string|max:150',
+            'kabupaten' => 'nullable|string|max:150',
+            'provinsi' => 'nullable|string|max:150',
+            'luas_layanan_irigasi' => 'nullable|numeric|min:0',
+            'nama_ketua' => 'nullable|string|max:255',
+            'nik' => 'nullable|digits:16',
+            'no_hp' => 'nullable|string|max:20',
+            'informasi_tambahan' => 'nullable|string',
+        ]);
+
+        P3A::create($validated);
+
+        return redirect()
+            ->route('p3a.index')
+            ->with('success', 'Data P3A berhasil ditambahkan.');
+    }
+    public function PAEdit($id)
+    {
+        $p3a = P3A::findOrFail($id);
+
+        return view('dashboard.pages.p3a.edit', compact('p3a'));
+    }
+    public function PAUpdate(Request $request, $id)
+    {
+        $p3a = P3A::findOrFail($id);
+
+        $validated = $request->validate([
+            'nama_p3a' => 'required|string|max:255',
+            'tanggal_pembentukan' => 'nullable|date',
+            'desa' => 'nullable|string|max:150',
+            'kecamatan' => 'nullable|string|max:150',
+            'kabupaten' => 'nullable|string|max:150',
+            'provinsi' => 'nullable|string|max:150',
+            'luas_layanan_irigasi' => 'nullable|numeric|min:0',
+            'nama_ketua' => 'nullable|string|max:255',
+            'nik' => 'nullable|digits:16',
+            'no_hp' => 'nullable|string|max:20',
+            'informasi_tambahan' => 'nullable|string',
+        ]);
+
+        $p3a->update($validated);
+
+        return redirect()
+            ->route('p3a.index')
+            ->with('success', 'Data P3A berhasil diperbarui.');
+    }
+    public function PADelete($id)
+    {
+        $p3a = P3A::findOrFail($id);
+        $p3a->delete();
+
+        return redirect()
+            ->route('p3a.index')
+            ->with('success', 'Data P3A berhasil dihapus.');
     }
 }

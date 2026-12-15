@@ -27,6 +27,12 @@
             request()->routeIs('HalamanAdminUsers'),
             'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6',
         ],
+        [
+            'Manajemen Data P3A',
+            route('p3a.index'),
+            request()->routeIs('p3a.index'),
+            'M3 21h18M5 21V7l8-4 8 4v14M9 21v-6h6v6M9 9h.01M15 9h.01M9 12h.01M15 12h.01',
+        ],
         // ['Aplikasi Survey', route('HalamanISurvey'), $isProductionSurvey, 'M8 4H5v17h14V4h-3M8 2h8v5H8zM8 11h8M8 15h8'],
         // [
         //     'Settings',

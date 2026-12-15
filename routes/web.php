@@ -195,3 +195,20 @@ Route::middleware('auth:web')->group(function () {
     Route::delete('/hapus_user/{id}', [DashboardController::class, 'hapus_user'])
         ->name('HapusUser');
 });
+
+Route::prefix('p3a')
+    ->name('p3a.')
+    ->middleware('auth:web')
+    ->controller(DashboardController::class)
+    ->group(function (): void {
+
+        Route::get('/', 'PAIndex')->name('index');
+
+        Route::get('/tambah', 'PATambah')->name('tambah');
+        Route::post('/store', 'PAStore')->name('store');
+
+        Route::get('/edit/{id}', 'PAEdit')->name('edit');
+        Route::put('/update/{id}', 'PAUpdate')->name('update');
+
+        Route::delete('/delete/{id}', 'PADelete')->name('delete');
+    });
