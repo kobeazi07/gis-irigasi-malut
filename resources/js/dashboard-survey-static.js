@@ -1,8 +1,127 @@
+const SURVEY_DB_NAME = 'webgis-irigasi-malut';
+const SURVEY_DB_VERSION = 1;
+const SURVEY_STORE_NAME = 'drafts';
+
+function openSurveyDatabase() {
+    return new Promise((resolve, reject) => {
+        const request = indexedDB.open(
+            SURVEY_DB_NAME,
+            SURVEY_DB_VERSION
+        );
+
+        request.onupgradeneeded = () => {
+            const db = request.result;
+
+            if (!db.objectStoreNames.contains(SURVEY_STORE_NAME)) {
+                db.createObjectStore(SURVEY_STORE_NAME, {
+                    keyPath: 'key',
+                });
+            }
+        };
+
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+    });
+}
+
+async function saveSurveyDraft(draft) {
+    const db = await openSurveyDatabase();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(SURVEY_STORE_NAME, 'readwrite');
+
+        transaction.objectStore(SURVEY_STORE_NAME).put(draft);
+
+        transaction.oncomplete = () => {
+            db.close();
+            resolve(true);
+        };
+
+        transaction.onerror = () => {
+            db.close();
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+            db.close();
+            reject(transaction.error);
+        };
+    });
+}
+
+async function getSurveyDraft(key) {
+    const db = await openSurveyDatabase();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(SURVEY_STORE_NAME, 'readonly');
+        const request = transaction.objectStore(SURVEY_STORE_NAME).get(key);
+
+        request.onsuccess = () => resolve(request.result ?? null);
+        request.onerror = () => reject(request.error);
+
+        transaction.oncomplete = () => db.close();
+        transaction.onerror = () => db.close();
+    });
+}
+
+async function deleteSurveyDraft(key) {
+    const db = await openSurveyDatabase();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(SURVEY_STORE_NAME, 'readwrite');
+
+        transaction.objectStore(SURVEY_STORE_NAME).delete(key);
+
+        transaction.oncomplete = () => {
+            db.close();
+            resolve(true);
+        };
+
+        transaction.onerror = () => {
+            db.close();
+            reject(transaction.error);
+        };
+
+        transaction.onabort = () => {
+            db.close();
+            reject(transaction.error);
+        };
+    });
+}
+
+async function getLatestSurveyDraft(userId) {
+    const db = await openSurveyDatabase();
+
+    return new Promise((resolve, reject) => {
+        const transaction = db.transaction(
+            SURVEY_STORE_NAME,
+            'readonly'
+        );
+
+        const request = transaction
+            .objectStore(SURVEY_STORE_NAME)
+            .getAll();
+
+        request.onsuccess = () => {
+            const drafts = request.result
+                .filter(draft => draft.userId === userId)
+                .sort((a, b) => b.updatedAt - a.updatedAt);
+
+            resolve(drafts[0] ?? null);
+        };
+
+        request.onerror = () => reject(request.error);
+
+        transaction.oncomplete = () => db.close();
+        transaction.onerror = () => db.close();
+    });
+}
+ 
+
 async function enhanceTable(section) {
     const { default: DataTable } = await import('datatables.net');
     const search = section.querySelector('[data-survey-search]');
     const pageLength = section.querySelector('[data-survey-page-length]');
-
     const table = new DataTable(section.querySelector('table'), {
         autoWidth: false,
         order: [],
@@ -156,103 +275,6 @@ function setUpPhotoDialog(list) {
     });
 }
 
-function setUpSignature(canvas, clearButton) {
-    const context = canvas.getContext('2d');
-    const error = document.getElementById('survey-signature-error');
-    const cursor = canvas.parentElement.querySelector('[data-survey-signature-cursor]');
-    const status = document.querySelector('[data-survey-signature-status]');
-    const keyboardPoint = { x: canvas.width * 0.2, y: canvas.height * 0.5 };
-    const directions = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] };
-    let activePointer;
-    let signed = false;
-
-    function drawSegment(from, to) {
-        context.beginPath();
-        context.moveTo(from.x, from.y);
-        context.lineTo(to.x, to.y);
-        context.stroke();
-        signed = true;
-        clearButton.disabled = false;
-        canvas.removeAttribute('aria-invalid');
-        error.hidden = true;
-    }
-
-    context.strokeStyle = getComputedStyle(canvas).getPropertyValue('--dasher-primary').trim();
-    context.lineWidth = 2.5;
-    context.lineCap = 'round';
-
-    function point(event) {
-        const rect = canvas.getBoundingClientRect();
-        return {
-            x: (event.clientX - rect.left) * canvas.width / rect.width,
-            y: (event.clientY - rect.top) * canvas.height / rect.height,
-        };
-    }
-
-    canvas.addEventListener('pointerdown', (event) => {
-        if (event.button !== 0 || activePointer) return;
-
-        canvas.setPointerCapture(event.pointerId);
-        activePointer = { id: event.pointerId, ...point(event) };
-    });
-
-    canvas.addEventListener('pointermove', (event) => {
-        if (activePointer?.id !== event.pointerId) return;
-
-        const { x, y } = point(event);
-        if (Math.hypot(x - activePointer.x, y - activePointer.y) < 1) return;
-
-        drawSegment(activePointer, { x, y });
-        activePointer = { id: event.pointerId, x, y };
-    });
-
-    canvas.addEventListener('lostpointercapture', (event) => {
-        if (activePointer?.id === event.pointerId) activePointer = undefined;
-    });
-
-    canvas.addEventListener('keydown', (event) => {
-        if (event.key === ' ') {
-            event.preventDefault();
-            if (!event.repeat) {
-                const isDrawing = cursor.toggleAttribute('data-drawing');
-                status.textContent = isDrawing ? 'Penanda menggambar.' : 'Penanda siap dipindahkan.';
-            }
-            return;
-        }
-        if (!Object.hasOwn(directions, event.key)) return;
-
-        event.preventDefault();
-        const [horizontal, vertical] = directions[event.key];
-        const next = {
-            x: Math.max(0, Math.min(canvas.width, keyboardPoint.x + horizontal)),
-            y: Math.max(0, Math.min(canvas.height, keyboardPoint.y + vertical)),
-        };
-        if (cursor.hasAttribute('data-drawing') && (next.x !== keyboardPoint.x || next.y !== keyboardPoint.y)) {
-            drawSegment(keyboardPoint, next);
-        }
-        Object.assign(keyboardPoint, next);
-        cursor.style.left = `${next.x / canvas.width * 100}%`;
-        cursor.style.top = `${next.y / canvas.height * 100}%`;
-    });
-
-    canvas.addEventListener('blur', () => { cursor.removeAttribute('data-drawing'); });
-    clearButton.addEventListener('click', () => {
-        context.clearRect(0, 0, canvas.width, canvas.height);
-        signed = false;
-        clearButton.disabled = true;
-        canvas.focus();
-    });
-
-    return () => {
-        if (signed) return true;
-
-        error.hidden = false;
-        canvas.setAttribute('aria-invalid', 'true');
-        canvas.focus();
-        return false;
-    };
-}
-
 function setUpLocation(fields) {
     const button = fields.querySelector('[data-survey-gps]');
     const label = button.querySelector('[data-survey-gps-label]');
@@ -286,9 +308,13 @@ function setUpLocation(fields) {
 
         navigator.geolocation.getCurrentPosition(({ coords }) => {
             if (coordinateEdits === editsAtStart) {
-                latitude.value = coords.latitude.toFixed(6);
-                longitude.value = coords.longitude.toFixed(6);
-                status.textContent = 'Koordinat GPS terisi.';
+               latitude.value = coords.latitude.toFixed(6);
+longitude.value = coords.longitude.toFixed(6);
+
+latitude.dispatchEvent(new Event('input', { bubbles: true }));
+longitude.dispatchEvent(new Event('input', { bubbles: true }));
+
+status.textContent = 'Koordinat GPS terisi.';
             } else {
                 status.textContent = 'Koordinat yang Anda masukkan tetap digunakan.';
             }
@@ -300,22 +326,112 @@ function setUpLocation(fields) {
     button.disabled = false;
 }
 
-function setUpSurveyForm(fields) {
-    const canvas = fields.querySelector('[data-survey-signature]');
+
+async function setUpSurveyForm(fields) {
     const submit = fields.querySelector('[data-survey-submit]');
-    const signatureError = fields.querySelector('#survey-signature-error');
-    const verifySignature = setUpSignature(
-        canvas,
-        fields.querySelector('[data-survey-signature-clear]'),
-    );
+    const uuidInput = fields.querySelector('[data-survey-client-uuid]');
+    const status = fields.querySelector('[data-survey-sync-status]');
+    const userId = fields.dataset.surveyUser;
+
+    const buildingType = fields.elements.tipe_bangunan;
 
     setUpLocation(fields);
 
-    const buildingType = fields.elements.tipe_bangunan;
-    buildingType.addEventListener('input', () => buildingType.setCustomValidity(''));
+    let saveTimer;
+    let restoring = true;
+
+    function showStatus(message) {
+        status.textContent = message;
+    }
+
+    function collectFormData() {
+        return {
+            jenis_bangunan: fields.elements.jenis_bangunan.value,
+            tipe_bangunan: fields.elements.tipe_bangunan.value,
+            fungsi_bangunan: fields.elements.fungsi_bangunan.value,
+            kondisi_bangunan: fields.elements.kondisi_bangunan.value,
+            tanggal_survei: fields.elements.tanggal_survei.value,
+            lintang: fields.elements.lintang.value,
+            bujur: fields.elements.bujur.value,
+        };
+    }
+
+    function restoreFormData(data) {
+        fields.elements.jenis_bangunan.value = data.jenis_bangunan ?? '';
+        fields.elements.tipe_bangunan.value = data.tipe_bangunan ?? '';
+        fields.elements.fungsi_bangunan.value = data.fungsi_bangunan ?? '';
+        fields.elements.kondisi_bangunan.value = data.kondisi_bangunan ?? '';
+        fields.elements.tanggal_survei.value = data.tanggal_survei ?? '';
+        fields.elements.lintang.value = data.lintang ?? '';
+        fields.elements.bujur.value = data.bujur ?? '';
+    }
+
+    async function saveCurrentDraft() {
+        if (restoring) return;
+
+        const clientUuid = uuidInput.value;
+
+        const draft = {
+            key: `${userId}:${clientUuid}`,
+            userId,
+            clientUuid,
+            data: collectFormData(),
+            updatedAt: Date.now(),
+            synced: false,
+        };
+
+        try {
+            await saveSurveyDraft(draft);
+            showStatus('Draft tersimpan di perangkat.');
+        } catch (error) {
+    console.error('Gagal menyimpan draft survei:', error);
+    showStatus('Draft gagal disimpan. Periksa penyimpanan perangkat.');
+    throw error;
+}
+    }
+
+    function scheduleSave() {
+        if (restoring) return;
+
+        showStatus('Menyimpan draft...');
+
+        clearTimeout(saveTimer);
+
+        saveTimer = setTimeout(() => {
+            saveCurrentDraft();
+        }, 500);
+    }
+
+    fields.addEventListener('input', scheduleSave);
+    fields.addEventListener('change', scheduleSave);
+
+    buildingType.addEventListener('input', () => {
+        buildingType.setCustomValidity('');
+    });
+
+    // Pulihkan draft terakhir milik akun yang sedang login.
+    try {
+        const previousDraft = await getLatestSurveyDraft(userId);
+
+        if (previousDraft) {
+            uuidInput.value = previousDraft.clientUuid;
+            restoreFormData(previousDraft.data);
+
+            showStatus('Draft sebelumnya berhasil dipulihkan.');
+        } else {
+            showStatus('Draft belum disimpan.');
+        }
+    } catch (error) {
+        console.error('Gagal memulihkan draft:', error);
+        showStatus('Penyimpanan lokal tidak dapat diakses.');
+    }
+
+    restoring = false;
+    submit.disabled = false;
 
     fields.addEventListener('submit', (event) => {
         event.preventDefault();
+
         if (submit.disabled) return;
 
         if (!buildingType.value.trim()) {
@@ -323,27 +439,22 @@ function setUpSurveyForm(fields) {
             buildingType.reportValidity();
             return;
         }
-        if (!verifySignature()) return;
 
+        clearTimeout(saveTimer);
         submit.disabled = true;
-        canvas.toBlob((signature) => {
-            if (!signature) {
-                signatureError.textContent = 'Tanda tangan gagal disiapkan. Gambar ulang tanda tangan.';
-                signatureError.hidden = false;
-                canvas.focus();
-                submit.disabled = false;
-                return;
-            }
 
-            fields.addEventListener('formdata', ({ formData }) => {
-                formData.set('tanda_tangan', signature, 'tanda-tangan.png');
-            }, { once: true });
+        // Simpan perubahan terakhir sebelum pengiriman.
+        saveCurrentDraft().then(() => {
             fields.submit();
-        }, 'image/png');
+        }).catch(() => {
+            submit.disabled = false;
+            showStatus('Draft gagal disimpan. Survei belum dikirim.');
+        });
     });
 
-    submit.disabled = false;
-    window.addEventListener('pageshow', () => { submit.disabled = false; });
+    window.addEventListener('pageshow', () => {
+        submit.disabled = false;
+    });
 }
 
 const surveyList = document.querySelector('[data-survey-index]');

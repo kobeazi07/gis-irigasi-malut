@@ -16,6 +16,7 @@ class SimpanSurveiRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'client_uuid' => ['required', 'uuid'],
             'jenis_bangunan' => ['required', Rule::enum(JenisBangunan::class)],
             'tipe_bangunan' => ['required', 'string', 'max:255'],
             'fungsi_bangunan' => ['required', Rule::enum(FungsiBangunan::class)],
@@ -23,7 +24,7 @@ class SimpanSurveiRequest extends FormRequest
             'tanggal_survei' => ['required', 'date_format:Y-m-d'],
             'lintang' => ['required', 'numeric', 'between:-90,90'],
             'bujur' => ['required', 'numeric', 'between:-180,180'],
-            'tanda_tangan' => ['bail', 'required', 'file', 'max:512', 'mimes:png', 'dimensions:width=600,height=176'],
+
         ];
     }
 
@@ -31,6 +32,8 @@ class SimpanSurveiRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'client_uuid.required' => 'Identitas draft survei tidak ditemukan.',
+            'client_uuid.uuid' => 'Identitas draft survei tidak valid.',
             'jenis_bangunan.required' => 'Pilih jenis bangunan.',
             'jenis_bangunan.enum' => 'Pilih jenis bangunan yang tersedia.',
             'tipe_bangunan.required' => 'Isi tipe bangunan.',
@@ -48,12 +51,7 @@ class SimpanSurveiRequest extends FormRequest
             'bujur.required' => 'Isi bujur bangunan.',
             'bujur.numeric' => 'Bujur harus berupa angka.',
             'bujur.between' => 'Bujur harus berada di antara −180 dan 180.',
-            'tanda_tangan.required' => 'Lengkapi tanda tangan petugas.',
-            'tanda_tangan.uploaded' => 'Tanda tangan gagal diunggah. Gambar ulang tanda tangan.',
-            'tanda_tangan.file' => 'Tanda tangan gagal dibaca. Gambar ulang tanda tangan.',
-            'tanda_tangan.max' => 'Ukuran tanda tangan maksimal 512 KB. Gambar ulang tanda tangan.',
-            'tanda_tangan.mimes' => 'Format tanda tangan harus PNG. Gambar ulang tanda tangan.',
-            'tanda_tangan.dimensions' => 'Ukuran gambar tanda tangan tidak valid. Gambar ulang tanda tangan.',
+
         ];
     }
 }

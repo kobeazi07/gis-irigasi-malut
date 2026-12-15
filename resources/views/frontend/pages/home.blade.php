@@ -88,69 +88,188 @@
         </ol>
     </section>
 
+
+
     <section id="peta" aria-labelledby="peta-heading" class="scroll-mt-6 bg-landing-section">
         <div
-            class="static-shell grid gap-6 py-landing-section-mobile lg:grid-cols-[1fr_2.1fr] lg:gap-x-14 lg:py-landing-section">
-            <div class="lg:self-end">
+            class="static-shell grid items-center gap-8 py-landing-section-mobile lg:grid-cols-[1fr_2.1fr] lg:gap-x-14 lg:py-landing-section">
+
+            {{-- Kolom Kiri: Heading dan Tombol --}}
+            <div class="flex flex-col justify-center">
+
                 <h2 id="peta-heading"
                     class="font-landing-display text-landing-heading-mobile font-bold tracking-landing-display lg:text-[3rem]/[1.05]">
-                    Peta Irigasi Maluku Utara
+                    Peta 360 Irigasi Maluku Utara
                 </h2>
+
                 <p class="mt-3 max-w-[21rem] text-landing-muted">
-                    Buka peta interaktif untuk melihat data irigasi.
+                    Buka peta 360 untuk melihat visual irigasi.
                 </p>
-            </div>
 
-            <canvas id="peta-canvas" aria-hidden="true"
-                class="aspect-[684/700] h-auto w-full min-w-0 self-start rounded-landing-map bg-landing-panel sm:aspect-[1672/1300] lg:col-start-2 lg:row-span-2 lg:row-start-1"></canvas>
-
-            <div class="lg:self-start">
-                <div class="max-w-[20rem] border-t border-landing-legend-divider pt-4">
-                    <h3 class="text-sm font-bold">Lapisan peta irigasi</h3>
-                    <ul class="mt-2 grid gap-1.5 text-sm text-landing-muted">
-                        <li class="flex items-center gap-2.5">
-                            <span aria-hidden="true"
-                                class="h-3 w-4 rounded-xs border border-landing-irrigation-outline bg-landing-irrigation-area"></span>
-                            Daerah irigasi
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <span aria-hidden="true" class="h-0.5 w-4 bg-landing-irrigation-channel"></span>
-                            Jaringan saluran
-                        </li>
-                        <li class="flex items-center gap-2.5">
-                            <span aria-hidden="true"
-                                class="mx-1 size-2 rounded-full bg-landing-irrigation-structure"></span>
-                            Bangunan irigasi
-                        </li>
-                    </ul>
+                <div class="mt-8">
+                    <a href="{{ route('Peta360') }}" class="static-button static-button-primary w-full sm:w-auto">
+                        Buka Peta 360
+                        <span aria-hidden="true" class="text-lg leading-none">→</span>
+                    </a>
                 </div>
-                <a href="{{ route('home.peta') }}" class="static-button static-button-primary mt-5 w-full sm:w-auto">
-                    Buka Peta Interaktif <span aria-hidden="true" class="text-lg leading-none">→</span>
-                </a>
+
             </div>
+
+            {{-- Kolom Kanan: Peta 360 --}}
+            <div class="w-full overflow-hidden rounded-xl">
+                <iframe id="tour-embedded" title="D.I. GANE TIMUR SP2"
+                    src="https://tour.panoee.net/iframe/6b0a41429ecf682458ef5f0e?embedFullscreen=1&amp;embedVr=1&amp;embedGyro=1"
+                    width="100%" height="440" frameborder="0" scrolling="no"
+                    allow="autoplay; accelerometer; gyroscope; fullscreen; xr-spatial-tracking" loading="lazy"
+                    allowfullscreen class="block w-full"></iframe>
+            </div>
+
         </div>
+
+        {{-- Panoee Gyroscope Script --}}
+        <script>
+            (function() {
+                const iframeId = 'tour-embedded';
+                const panoeeOrigin = 'https://tour.panoee.net';
+                let iframeReady = false;
+
+                function getMotionData(value, properties) {
+                    if (!value) return null;
+
+                    const result = {};
+
+                    properties.forEach(function(property) {
+                        result[property] =
+                            typeof value[property] === 'number' ?
+                            value[property] :
+                            null;
+                    });
+
+                    return result;
+                }
+
+                function sendMotionData(payload) {
+                    const iframe = document.getElementById(iframeId);
+
+                    if (!iframe || !iframe.contentWindow) return;
+
+                    iframe.contentWindow.postMessage(payload, panoeeOrigin);
+                }
+
+                const iframe = document.getElementById(iframeId);
+
+                if (iframe) {
+                    iframe.addEventListener('load', function() {
+                        iframeReady = true;
+                    });
+                }
+
+                window.addEventListener('message', function(event) {
+                    if (
+                        !iframeReady ||
+                        !event.data ||
+                        event.data.type !== 'devicemotion' ||
+                        event.source !== window.parent
+                    ) {
+                        return;
+                    }
+
+                    sendMotionData(event.data);
+                }, false);
+
+                window.addEventListener('devicemotion', function(event) {
+                    if (!iframeReady) return;
+
+                    sendMotionData({
+                        type: 'devicemotion',
+                        deviceMotionEvent: {
+                            acceleration: getMotionData(
+                                event.acceleration,
+                                ['x', 'y', 'z']
+                            ),
+                            accelerationIncludingGravity: getMotionData(
+                                event.accelerationIncludingGravity,
+                                ['x', 'y', 'z']
+                            ),
+                            rotationRate: getMotionData(
+                                event.rotationRate,
+                                ['alpha', 'beta', 'gamma']
+                            ),
+                            interval: typeof event.interval === 'number' ?
+                                event.interval : 0,
+                            timeStamp: event.timeStamp
+                        }
+                    });
+                }, {
+                    passive: true
+                });
+            })();
+        </script>
     </section>
 
+
+
+    {{-- section perhitungan --}}
+
+
+    @php
+        $metrics = [
+            [
+                'label' => 'Luas Baku',
+                'value' => null,
+                'unit' => 'hektare',
+            ],
+            [
+                'label' => 'Luas Potensial',
+                'value' => $dashboard['potential_area'] ?? 0,
+                'unit' => 'hektare',
+            ],
+            [
+                'label' => 'Luas Fungsional',
+                'value' => $dashboard['functional_area'] ?? 0,
+                'unit' => 'hektare',
+            ],
+            [
+                'label' => 'Jumlah Daerah Irigasi',
+                'value' => count($dashboard['irrigation_summary'] ?? []),
+                'unit' => 'daerah irigasi',
+            ],
+        ];
+    @endphp
+
     <section aria-labelledby="data-heading" class="static-shell py-landing-section-mobile lg:py-landing-section">
+
         <h2 id="data-heading"
             class="font-landing-display text-landing-heading-mobile font-bold tracking-landing-display lg:text-landing-heading">
             Dashboard Data Irigasi
         </h2>
-        <p class="mt-2 text-landing-muted">Contoh data untuk pratinjau desain.</p>
+
+        <p class="mt-2 text-landing-muted">
+            Ringkasan data daerah irigasi Provinsi Maluku Utara.
+        </p>
+
         <dl class="mt-6 grid grid-cols-2 border-t border-landing-section-divider pt-4 md:grid-cols-4">
-            @foreach ([['Luas Baku', '12.500', 'hektare'], ['Luas Potensial', '10.250', 'hektare'], ['Luas Fungsional', '8.750', 'hektare'], ['Jumlah Daerah Irigasi', '35', 'daerah irigasi']] as [$label, $value, $unit])
-                <div
-                    class="min-w-0 border-landing-divider py-3 pr-2 even:border-l even:pl-4 md:px-5 md:first:pl-0 md:not-first:border-l">
-                    <dt class="text-sm font-semibold lg:text-lg">{{ $label }}</dt>
-                    <dd>
-                        <span
-                            class="block font-landing-display text-[clamp(1.75rem,8vw,2.625rem)]/tight font-bold tracking-landing-display text-landing-identity tabular-nums lg:text-[clamp(2.625rem,5.25vw,4.6875rem)]">{{ $value }}</span>
-                        <span class="text-sm text-landing-muted">{{ $unit }}</span>
+
+            @foreach ($metrics as $metric)
+                <div>
+                    <dt class="text-sm text-landing-muted">
+                        {{ $metric['label'] }}
+                    </dt>
+
+                    <dd class="mt-2 font-landing-display text-2xl font-bold">
+                        {{ $metric['value'] !== null ? number_format(round((float) $metric['value']), 0, ',', '.') : '-' }}
                     </dd>
+
+                    <span class="text-xs text-landing-muted">
+                        {{ $metric['unit'] }}
+                    </span>
                 </div>
             @endforeach
+
         </dl>
     </section>
+
+    {{-- akhir section perhitungan --}}
 
     <section aria-labelledby="ajakan-heading"
         class="static-shell mb-8 rounded-landing-map bg-landing-cta px-6 py-9 text-center lg:rounded-[1.25rem] lg:px-14 lg:py-12">
@@ -166,4 +285,5 @@
             Mulai Jelajahi Peta <span aria-hidden="true" class="text-lg leading-none">→</span>
         </a>
     </section>
+
 @endsection

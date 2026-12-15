@@ -12,6 +12,7 @@ class GisLayer extends Model
         'irrigation_area',
         'geometry_type',
         'arcgis_item_id',
+        'jenis_data',
         'feature_service_url',
         'status',
         'active_upload_id',

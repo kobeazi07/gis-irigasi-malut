@@ -117,6 +117,29 @@
                             @enderror
                         </div>
 
+                        {{-- DAERAH IRIGASI --}}
+                        <div class="upload-form-group">
+                            <label for="jenis_data" class="upload-label">
+                                Jenis Data <span>*</span>
+                            </label>
+
+                            <select name="jenis_data" id="jenis_data" class="upload-control" required>
+                                <option value="">Pilih Jenis Data</option>
+                                <option value="Awal" {{ old('jenis_data') == 'Awal' ? 'selected' : '' }}>
+                                    Awal
+                                </option>
+                                <option value="Baru" {{ old('jenis_data') == 'Baru' ? 'selected' : '' }}>
+                                    Baru
+                                </option>
+
+                            </select>
+
+                            @error('jenis_data')
+                                <small class="upload-error">{{ $message }}</small>
+                            @enderror
+                        </div>
+
+
                         {{-- UPLOAD FILE --}}
                         <div class="upload-form-group">
                             <label class="upload-label">

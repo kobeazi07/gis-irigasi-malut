@@ -81,108 +81,88 @@
 
         </section>
 
-        {{-- RINGKASAN FITUR GIS --}}
-        <div class="dasher:grid dasher:gap-4 dasher:xl:grid-cols-2">
 
-            <x-dasher.card title="Ringkasan Fitur GIS">
+        {{-- KLASIFIKASI KONDISI BANGUNAN --}}
+        <div class="dasher:grid dasher:gap-4">
 
-                <div class="dasher:grid dasher:grid-cols-2 dasher:gap-3">
-
-                    <div class="dasher:min-w-0 dasher:rounded-control dasher:bg-subtle dasher:p-3 dasher:md:p-4">
-                        <p class="dasher:text-[0.8125rem] dasher:text-muted">
-                            Total Fitur Aktif
-                        </p>
-
-                        <p class="dasher:my-1 dasher:text-dashboard-metric dasher:font-bold dasher:text-heading">
-                            {{ number_format($totalFeatures, 0, ',', '.') }}
-                        </p>
-
-                        <x-dasher.badge tone="success" compact>
-                            {{ $dashboard['total_layers'] ?? 0 }} Layer Aktif
-                        </x-dasher.badge>
-                    </div>
-
-                    <div class="dasher:min-w-0 dasher:rounded-control dasher:bg-subtle dasher:p-3 dasher:md:p-4">
-                        <p class="dasher:text-[0.8125rem] dasher:text-muted">
-                            Total Panjang Saluran
-                        </p>
-
-                        <p class="dasher:my-1 dasher:text-dashboard-metric dasher:font-bold dasher:text-heading">
-                            {{ $formatLength($totalCanalKm * 1000) }}
-                        </p>
-
-                        <x-dasher.badge tone="warning" compact>
-                            Kilometer (km)
-                        </x-dasher.badge>
-                    </div>
-
-                </div>
-
-                <div class="dasher:mt-4 dasher:grid dasher:gap-3 dasher:border-t dasher:border-divider dasher:pt-4">
-                    <h3 class="dasher:text-dashboard-label dasher:font-semibold dasher:text-heading">
-                        Distribusi Fitur Berdasarkan Kategori
-                    </h3>
-
-                    @foreach ($categoryDefinitions as $category)
-                        @php
-                            $count = (int) $categoryCounts->get($category['key'], 0);
-                            $percentage = $totalFeatures > 0 ? ($count / $totalFeatures) * 100 : 0;
-                        @endphp
-
-                        <div>
-                            <div
-                                class="dasher:mb-1 dasher:flex dasher:justify-between dasher:gap-2 dasher:text-[0.8125rem]">
-                                <span>{{ $category['label'] }}</span>
-                                <span class="dasher:font-semibold dasher:tabular-nums">
-                                    {{ number_format($count, 0, ',', '.') }}
-                                </span>
-                            </div>
-
-                            <x-dasher.progress :value="$percentage" :tone="$category['tone']" />
-                        </div>
-                    @endforeach
-                </div>
-
-            </x-dasher.card>
-
-            {{-- DAERAH IRIGASI --}}
-            <x-dasher.card title="Daerah Irigasi Teridentifikasi">
+            <x-dasher.card title="Klasifikasi Kondisi Bangunan">
 
                 <div class="dasher:grid dasher:gap-4">
 
-                    <div class="dasher:py-3 dasher:text-center">
-                        <p class="dasher:text-[2.5rem]/none dasher:font-bold dasher:text-success-text">
-                            {{ $totalDI }}
+                    {{-- TOTAL BANGUNAN --}}
+                    <div class="dasher:rounded-control dasher:bg-subtle dasher:p-3 dasher:md:p-4">
+
+                        <p class="dasher:text-[0.8125rem] dasher:text-muted">
+                            Total Bangunan Terdata
                         </p>
 
-                        <p class="dasher:mt-2 dasher:text-[0.8125rem] dasher:text-muted">
-                            DI dengan data pada layer aktif
+                        <p class="dasher:my-1 dasher:text-dashboard-metric dasher:font-bold dasher:text-heading">
+                            {{ number_format($totalSurveyBuildings, 0, ',', '.') }}
                         </p>
+
+                        <x-dasher.badge tone="success" compact>
+                            Data Survei ArcGIS
+                        </x-dasher.badge>
+
                     </div>
 
-                    <div class="dasher:grid dasher:gap-3">
-                        @foreach ($irrigationSummary as $di)
-                            <div
-                                class="dasher:flex dasher:items-center dasher:justify-between dasher:gap-3 dasher:rounded-control dasher:bg-subtle dasher:p-3">
-                                <div>
-                                    <p class="dasher:font-semibold dasher:text-heading">
-                                        {{ $di['name'] }}
-                                    </p>
-                                    <p class="dasher:text-xs dasher:text-muted">
-                                        {{ number_format($di['feature_count'], 0, ',', '.') }} fitur
-                                    </p>
+                    {{-- PESAN ERROR --}}
+                    @if ($surveyError)
+                        <div class="dasher:rounded-control dasher:bg-warning-subtle dasher:p-3">
+                            <p class="dasher:text-sm">
+                                {{ $surveyError }}
+                            </p>
+                        </div>
+                    @endif
+
+                    {{-- DISTRIBUSI KONDISI BANGUNAN --}}
+                    <div class="dasher:grid dasher:gap-4">
+
+                        <h3 class="dasher:text-dashboard-label dasher:font-semibold dasher:text-heading">
+                            Distribusi Kondisi Bangunan
+                        </h3>
+
+                        @forelse ($buildingConditionSummary as $condition)
+                            <div>
+
+                                <div
+                                    class="dasher:mb-1 dasher:flex dasher:items-center dasher:justify-between dasher:gap-3 dasher:text-[0.8125rem]">
+
+                                    <span class="dasher:font-medium dasher:text-heading">
+                                        {{ $condition['label'] }}
+                                    </span>
+
+                                    <div class="dasher:flex dasher:items-center dasher:gap-2">
+
+                                        <span class="dasher:font-semibold dasher:tabular-nums">
+                                            {{ number_format($condition['count'], 0, ',', '.') }}
+                                        </span>
+
+                                        <span class="dasher:text-muted">
+                                            ({{ number_format($condition['percentage'], 1, ',', '.') }}%)
+                                        </span>
+
+                                    </div>
+
                                 </div>
 
-                                <x-dasher.badge tone="success" compact>
-                                    Terdata
-                                </x-dasher.badge>
+                                <x-dasher.progress :value="$condition['percentage']" :tone="$condition['tone']" />
+
                             </div>
-                        @endforeach
+
+                        @empty
+
+                            <p class="dasher:py-4 dasher:text-center dasher:text-muted dasher:text-sm">
+                                Belum ada data kondisi bangunan.
+                            </p>
+                        @endforelse
+
                     </div>
 
-                    <p class="dasher:text-xs dasher:text-muted">
-                        Jumlah ini berdasarkan DI yang ditemukan pada layer aktif,
-                        bukan jumlah keseluruhan DI yang terdaftar.
+                    <p class="dasher:border-t dasher:border-divider dasher:pt-3 dasher:text-xs dasher:text-muted">
+                        Klasifikasi berdasarkan atribut
+                        <strong>kondisi_bangunan</strong>
+                        dari data survei ArcGIS Online.
                     </p>
 
                 </div>
@@ -190,6 +170,7 @@
             </x-dasher.card>
 
         </div>
+
 
         {{-- DATA YANG BELUM TERSEDIA --}}
         <x-dasher.card title="Ketersediaan Data Tambahan">

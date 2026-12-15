@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 #[Fillable([
+    'client_uuid',
     'jenis_bangunan',
     'tipe_bangunan',
     'fungsi_bangunan',
