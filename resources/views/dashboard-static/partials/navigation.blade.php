@@ -2,8 +2,8 @@
     $menu = [
         [
             'Dashboard',
-            route($isProductionSurvey ? 'HalamanDashboard' : 'dashboard.overview'),
-            request()->routeIs('dashboard.overview'),
+            route($isProductionSurvey ? 'HalamanDashboard' : 'HalamanDashboard'),
+            request()->routeIs('HalamanDashboard'),
             'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
         ],
         // ['Manajemen SHP', $isProductionSurvey ? route('HalamanSHP') : null, false, 'M6 3h8l4 4v14H6zM14 3v5h4'],
@@ -12,7 +12,20 @@
             'Manajemen Laporan',
             route('AdminLaporan'),
             request()->routeIs('AdminLaporan'),
-            'M9 3h6l4 4v14H5V3h4zm5 0v5h5M8 12h8M8 16h8',
+            'M9
+             3h6l4 4v14H5V3h4zm5 0v5h5M8 12h8M8 16h8',
+        ],
+        [
+            'Manajemen Peta 360',
+            route('HalamanAdminmaps'),
+            request()->routeIs('HalamanAdminmaps'),
+            'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
+        ],
+        [
+            'Manajemen User',
+            route('HalamanAdminUsers'),
+            request()->routeIs('HalamanAdminUsers'),
+            'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM20 8v6M23 11h-6',
         ],
         // ['Aplikasi Survey', route('HalamanISurvey'), $isProductionSurvey, 'M8 4H5v17h14V4h-3M8 2h8v5H8zM8 11h8M8 15h8'],
         // [
@@ -36,13 +49,15 @@
         //     'm3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15',
         // ],
         ['Aplikasi Survey', route('survey.index'), $isProductionSurvey, 'M8 4H5v17h14V4h-3M8 2h8v5H8zM8 11h8M8 15h8'],
-        [
-            'Settings',
-            null,
-            false,
-            'm9 4 1-2h4l1 2 2 1 2 .2 2 3-1 2v3l1 2-2 3-2 .2-2 1-1 2h-4l-1-2-2-1-2-.2-2-3 1-2v-3l-1-2 2-3 2-.2zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z',
-        ],
+        // [
+        //     'Settings',
+        //     null,
+        //     false,
+        //     'm9 4 1-2h4l1 2 2 1 2 .2 2 3-1 2v3l1 2-2 3-2 .2-2 1-1 2h-4l-1-2-2-1-2-.2-2-3 1-2v-3l-1-2 2-3 2-.2zM15 12a3 3 0 1 0-6 0 3 3 0 0 0 6 0z',
+        // ],
+        // Manajemen Maps
     ];
+
 @endphp
 
 <nav aria-label="Menu dashboard" class="dasher:px-3 dasher:py-3">

@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -106,16 +107,19 @@ class SurveiTest extends TestCase
 
     public function test_survei_tersimpan_dan_muncul_di_daftar(): void
     {
-        $this->actingAs(User::factory()->create());
+        $petugas = User::factory()->create();
+        $this->actingAs($petugas);
         $this->withoutVite();
         Http::preventStrayRequests();
         $disk = Storage::fake('local');
         $foto = UploadedFile::fake()->image('pintu-air.jpg', 800, 600);
+        $data = $this->dataSurvei();
 
         $this->post('/survey', [
-            ...$this->dataSurvei(),
+            ...$data,
             'foto' => $foto,
-        ])->assertRedirect('/survey');
+        ])->assertRedirect('/survey')
+            ->assertSessionHas('survei_draft_tersimpan', $data['client_uuid']);
 
         $survei = Survei::sole();
         $this->assertSame(JenisBangunan::BangunanIrigasi, $survei->jenis_bangunan);
@@ -137,8 +141,36 @@ class SurveiTest extends TestCase
 
         $this->get('/survey')
             ->assertOk()
-            ->assertSeeInOrder(['Survei '.$survei->id, 'Pintu air'])
+            ->assertSee('Pintu air')
+            ->assertSeeHtml('href="'.route('survey.detail', $survei->id).'"')
+            ->assertSeeHtml('data-survey-draft-tersimpan="'.$petugas->id.':'.$data['client_uuid'].'"')
             ->assertDontSee($survei->jalur_berkas_foto);
+    }
+
+    public function test_sinkronisasi_ulang_uuid_survei_mempertahankan_foto_awal(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $disk = Storage::fake('local');
+        $data = $this->dataSurvei();
+
+        $response = $this->post('/survey', [
+            ...$data,
+            'foto' => UploadedFile::fake()->image('foto-awal.jpg'),
+        ], ['Accept' => 'application/json'])->assertCreated()
+            ->assertJsonPath('duplicate', false);
+
+        $survei = Survei::query()->sole();
+        $disk->assertExists($survei->jalur_berkas_foto);
+
+        $this->post('/survey', [
+            ...$data,
+            'foto' => UploadedFile::fake()->image('foto-ulangan.png'),
+        ], ['Accept' => 'application/json'])->assertOk()
+            ->assertJsonPath('duplicate', true)
+            ->assertJsonPath('data.id', $response->json('data.id'));
+
+        $this->assertDatabaseCount('survei', 1);
+        $this->assertSame([$survei->jalur_berkas_foto], $disk->allFiles());
     }
 
     public function test_data_dan_foto_survei_divalidasi_di_backend(): void
@@ -311,6 +343,7 @@ class SurveiTest extends TestCase
     private function dataSurvei(): array
     {
         return [
+            'client_uuid' => (string) Str::uuid(),
             'jenis_bangunan' => 'bangunan_irigasi',
             'tipe_bangunan' => 'Pintu air',
             'fungsi_bangunan' => 'berfungsi',

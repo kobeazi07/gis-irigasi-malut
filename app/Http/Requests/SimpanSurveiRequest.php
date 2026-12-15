@@ -16,6 +16,7 @@ class SimpanSurveiRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'client_uuid' => ['required', 'uuid'],
             'jenis_bangunan' => ['required', Rule::enum(JenisBangunan::class)],
             'tipe_bangunan' => ['required', 'string', 'max:255'],
             'fungsi_bangunan' => ['required', Rule::enum(FungsiBangunan::class)],
@@ -31,6 +32,8 @@ class SimpanSurveiRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'client_uuid.required' => 'Identitas draft survei tidak ditemukan.',
+            'client_uuid.uuid' => 'Identitas draft survei tidak valid.',
             'jenis_bangunan.required' => 'Pilih jenis bangunan.',
             'jenis_bangunan.enum' => 'Pilih jenis bangunan yang tersedia.',
             'tipe_bangunan.required' => 'Isi tipe bangunan.',

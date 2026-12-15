@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/peta360', [HomeController::class, 'peta360'])->name('Peta360');
 Route::controller(PelaporanKerusakanController::class)->name('home.')->group(function (): void {
     Route::get('/pelaporan-kerusakan', 'create')->name('pelaporan-kerusakan');
     Route::post('/pelaporan-kerusakan', 'store')->name('pelaporan-kerusakan.simpan');
@@ -159,4 +160,37 @@ Route::get('/test-speed', function () {
         'message' => 'Laravel berjalan normal',
         'time' => now()->toDateTimeString(),
     ]);
+});
+Route::middleware('auth:web')->group(function () {
+    Route::get('/admin_maps', [DashboardController::class, 'admin_maps'])
+        ->name('HalamanAdminmaps');
+
+    Route::post('/tambah_maps', [DashboardController::class, 'tambah_maps'])
+        ->name('Tambah_maps');
+
+    Route::post('/edit_maps/{id}', [DashboardController::class, 'edit_maps'])
+        ->name('Edit_maps');
+
+    Route::delete('/maps/{maps}', [DashboardController::class, 'maps_destroy'])
+        ->name('maps.destroy');
+});
+Route::middleware('auth:web')->group(function () {
+
+    Route::get('/admin_users', [DashboardController::class, 'admin_users'])
+        ->name('HalamanAdminUsers');
+
+    Route::get('/tambah_user', [DashboardController::class, 'tambah_user'])
+        ->name('TambahUser');
+
+    Route::post('/store_user', [DashboardController::class, 'store_user'])
+        ->name('StoreUser');
+
+    Route::get('/edit_user/{id}', [DashboardController::class, 'edit_user'])
+        ->name('EditUser');
+
+    Route::put('/update_user/{id}', [DashboardController::class, 'update_user'])
+        ->name('UpdateUser');
+
+    Route::delete('/hapus_user/{id}', [DashboardController::class, 'hapus_user'])
+        ->name('HapusUser');
 });

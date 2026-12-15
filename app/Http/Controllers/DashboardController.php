@@ -4,27 +4,205 @@ namespace App\Http\Controllers;
 
 use App\Models\ArcGISConnection;
 use App\Models\GisLayer;
+use App\Models\Maps;
 use App\Models\LaporanKerusakan;
+use App\Models\User;
+use Illuminate\Support\Facades\Hash;
 use App\Models\DetailSaluranLaporanKerusakan;
+use Illuminate\Support\Facades\DB;
 use App\Models\FotoLaporanKerusakan;
 use App\Services\ArcGIS\ArcGISAuthService;
+use App\Services\Gis\IrrigationDashboardService;
+use App\Services\ArcGIS\Survey123Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use App\Enum\StatusLaporanKerusakan;
 use Illuminate\Validation\Rule;
-use App\Services\Gis\IrrigationDashboardService;
+
 
 class DashboardController extends Controller
 {
     public function __construct(private readonly ArcGISAuthService $arcgisAuth) {}
-    public function index(IrrigationDashboardService $irrigationDashboard)
-    {
+
+
+    public function index(
+        IrrigationDashboardService $irrigationDashboard,
+        Survey123Service $surveyService
+    ) {
+        // ==========================================
+        // 1. DATA DASHBOARD IRIGASI
+        // ==========================================
+
         $dashboard = $irrigationDashboard->getDashboardData();
 
-        return view('dashboard.pages.dashboard', compact('dashboard'));
+
+        // ==========================================
+        // 2. DEFINISI KONDISI BANGUNAN
+        // Hanya 4 kategori yang ditampilkan
+        // ==========================================
+
+        $conditionDefinitions = [
+            'baik' => [
+                'label' => 'Baik',
+                'tone' => 'success',
+            ],
+            'rusak ringan' => [
+                'label' => 'Rusak Ringan',
+                'tone' => 'primary',
+            ],
+            'rusak sedang' => [
+                'label' => 'Rusak Sedang',
+                'tone' => 'warning',
+            ],
+            'rusak berat' => [
+                'label' => 'Rusak Berat',
+                'tone' => 'danger',
+            ],
+        ];
+
+        $conditionCounts = array_fill_keys(
+            array_keys($conditionDefinitions),
+            0
+        );
+
+        // Total seluruh data survei
+        $totalSurveyBuildings = 0;
+
+        // Total bangunan yang memiliki kondisi valid
+        $totalRatedBuildings = 0;
+
+        $surveyError = null;
+
+
+        // ==========================================
+        // 3. AMBIL DAN HITUNG DATA SURVEI
+        // ==========================================
+
+        try {
+            $pageSize = 1000;
+            $offset = 0;
+            $maxPages = 100;
+            $page = 0;
+
+            do {
+                $surveyData = $surveyService->getSurveys([
+                    'where' => '1=1',
+                    'outFields' => 'kondisi_bangunan',
+                    'returnGeometry' => 'false',
+                    'resultRecordCount' => $pageSize,
+                    'resultOffset' => $offset,
+                    'orderByFields' => 'objectid ASC',
+                ]);
+
+                $features = $surveyData['features'] ?? [];
+
+                $fetched = count($features);
+
+                if ($fetched === 0) {
+                    break;
+                }
+
+                foreach ($features as $feature) {
+
+                    $attributes = $feature['attributes'] ?? [];
+
+                    // Hitung seluruh data survei
+                    $totalSurveyBuildings++;
+
+                    $condition = strtolower(
+                        trim(
+                            (string) (
+                                $attributes['kondisi_bangunan'] ?? ''
+                            )
+                        )
+                    );
+
+                    // Hanya kategori yang ada di conditionDefinitions
+                    // yang akan dihitung.
+                    // Tidak Dinilai, Belum Diisi, dan kategori lainnya
+                    // otomatis dilewati.
+
+                    if (!array_key_exists($condition, $conditionDefinitions)) {
+                        continue;
+                    }
+
+                    // Hitung kondisi bangunan valid
+                    $conditionCounts[$condition]++;
+
+                    $totalRatedBuildings++;
+                }
+
+                // Pagination
+                $offset += $fetched;
+
+                $hasMore = (bool) (
+                    $surveyData['exceededTransferLimit'] ?? false
+                );
+
+                $page++;
+            } while (
+                $fetched > 0 &&
+                ($hasMore || $fetched === $pageSize) &&
+                $page < $maxPages
+            );
+
+            if ($page >= $maxPages && ($hasMore ?? false)) {
+                throw new \RuntimeException(
+                    'Batas pengambilan halaman survei tercapai.'
+                );
+            }
+        } catch (\Throwable $e) {
+
+            logger()->error('Gagal mengambil data kondisi bangunan', [
+                'message' => $e->getMessage(),
+            ]);
+
+            $surveyError = 'Data kondisi bangunan gagal dimuat.';
+        }
+
+
+        // ==========================================
+        // 4. FORMAT DATA UNTUK BLADE
+        // ==========================================
+
+        $buildingConditionSummary = [];
+
+        foreach ($conditionDefinitions as $key => $definition) {
+
+            $count = $conditionCounts[$key];
+
+            // Persentase hanya menggunakan bangunan
+            // yang memiliki kondisi valid.
+            $percentage = $totalRatedBuildings > 0
+                ? ($count / $totalRatedBuildings) * 100
+                : 0;
+
+            $buildingConditionSummary[] = [
+                'key' => $key,
+                'label' => $definition['label'],
+                'count' => $count,
+                'percentage' => round($percentage, 1),
+                'tone' => $definition['tone'],
+            ];
+        }
+
+
+        // ==========================================
+        // 5. KIRIM DATA KE VIEW
+        // ==========================================
+
+        return view('dashboard.pages.dashboard', compact(
+            'dashboard',
+            'buildingConditionSummary',
+            'totalSurveyBuildings',
+            'totalRatedBuildings',
+            'surveyError'
+        ));
     }
+
 
     public function map()
     {
@@ -541,5 +719,190 @@ class DashboardController extends Controller
         return redirect()
             ->route('DetailLaporan', $laporan->id)
             ->with('success', 'Respons laporan berhasil disimpan.');
+    }
+
+    public function admin_maps()
+    {
+        $maps = Maps::get();
+
+        return view('dashboard.pages.maps.index', compact('maps'));
+    }
+    public function tambah_maps(Request $request)
+    {
+
+        DB::beginTransaction();
+
+        try {
+
+
+            $maps = Maps::create([
+                'date' => $request->date,
+                'embed' => $request->embed,
+            ]);
+
+            DB::commit();
+            return response()->json([
+                'status' => 1,
+                'message' => 'maps berhasil ditambahkan'
+            ]);
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            return response()->json([
+                'status' => 0,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+    public function edit_maps(Request $request, $id)
+    {
+        $request->validate([
+            'di' => ['required', 'string', 'max:255'],
+            'embed' => ['required', 'string'],
+        ]);
+
+        $maps = Maps::findOrFail($id);
+
+        $maps->update([
+            'di' => $request->di,
+            'embed' => $request->embed,
+        ]);
+
+        return redirect()
+            ->route('HalamanAdminmaps')
+            ->with('success', 'Data maps berhasil diperbarui.');
+    }
+    public function maps_destroy(Maps $maps)
+    {
+        DB::beginTransaction();
+
+        try {
+
+            // hapus file gambar jika ada
+            if ($maps->logo && file_exists(public_path($maps->logo))) {
+                unlink(public_path($maps->logo));
+            }
+
+            // hapus data
+            $maps->delete();
+
+            DB::commit();
+
+            return response()->json([
+                'status'  => 1,
+                'message' => 'Data maps berhasil dihapus'
+            ]);
+        } catch (\Exception $e) {
+
+            DB::rollBack();
+
+            return response()->json([
+                'status'  => 0,
+                'message' => $e->getMessage()
+            ], 500);
+        }
+    }
+
+    // ==========================================
+    // MANAJEMEN USER
+    // ==========================================
+
+    // Menampilkan daftar user
+    public function admin_users()
+    {
+        $users = User::get();
+
+        return view('dashboard.pages.users.index', compact('users'));
+    }
+
+    // Halaman tambah user
+    public function tambah_user()
+    {
+        return view('dashboard.pages.users.tambah');
+    }
+
+    // Simpan user baru
+    public function store_user(Request $request)
+    {
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => ['required', 'string', 'max:50', 'unique:users,username'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email'],
+            'password' => ['required', 'string', 'min:8'],
+            'role' => ['required', Rule::in(['admin', 'surveyor'])],
+        ]);
+
+        $validated['password'] = Hash::make($validated['password']);
+
+        User::create($validated);
+
+        return redirect()
+            ->route('HalamanAdminUsers')
+            ->with('success', 'User berhasil ditambahkan.');
+    }
+
+    // Halaman edit user
+    public function edit_user($id)
+    {
+        $user = User::findOrFail($id);
+
+        return view('dashboard.pages.users.edit', compact('user'));
+    }
+
+    // Update user
+    public function update_user(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        $validated = $request->validate([
+            'name' => ['required', 'string', 'max:255'],
+            'username' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('users', 'username')->ignore($user->id),
+            ],
+            'email' => [
+                'required',
+                'email',
+                'max:255',
+                Rule::unique('users', 'email')->ignore($user->id),
+            ],
+            'password' => ['nullable', 'string', 'min:8'],
+            'role' => ['required', Rule::in(['admin', 'surveyor'])],
+        ]);
+
+        // Password hanya diperbarui jika diisi
+        if (!empty($validated['password'])) {
+            $validated['password'] = Hash::make($validated['password']);
+        } else {
+            unset($validated['password']);
+        }
+
+        $user->update($validated);
+
+        return redirect()
+            ->route('HalamanAdminUsers')
+            ->with('success', 'User berhasil diperbarui.');
+    }
+
+    // Hapus user
+    // Hapus user
+    public function hapus_user(int $id)
+    {
+        $user = User::findOrFail($id);
+
+        // Mencegah penghapusan akun sendiri
+        if ((int) $user->id === (int) Auth::id()) {
+            return redirect()
+                ->route('HalamanAdminUsers')
+                ->with('error', 'Anda tidak dapat menghapus akun sendiri.');
+        }
+
+        $user->delete();
+
+        return redirect()
+            ->route('HalamanAdminUsers')
+            ->with('success', 'User berhasil dihapus.');
     }
 }

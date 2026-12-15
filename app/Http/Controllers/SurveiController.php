@@ -166,38 +166,112 @@ class SurveiController extends Controller
         return view('dashboard.pages.survey.tambah');
     }
 
-    public function store(SimpanSurveiRequest $request): RedirectResponse
+
+    public function store(SimpanSurveiRequest $request): RedirectResponse|JsonResponse
     {
         $data = Arr::except($request->validated(), ['foto']);
         $disk = Storage::disk('local');
         $jalur = null;
 
+        $clientUuid = $data['client_uuid'];
+
+        // Cek apakah survei dengan UUID yang sama sudah tersimpan.
+        $surveiLama = Survei::query()
+            ->where('client_uuid', $clientUuid)
+            ->first();
+
+        if ($surveiLama) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => true,
+                    'message' => 'Survei sudah pernah disinkronkan.',
+                    'data' => [
+                        'id' => $surveiLama->id,
+                        'client_uuid' => $surveiLama->client_uuid,
+                        'status' => $surveiLama->status,
+                    ],
+                    'duplicate' => true,
+                ]);
+            }
+
+            return to_route('survey.index')
+                ->with('success', 'Survei sudah tersimpan sebelumnya.')
+                ->with('survei_draft_tersimpan', $clientUuid);
+        }
+
         try {
             $jalur = $disk->putFile('foto-survei', $request->file('foto'));
 
             if ($jalur === false) {
-                throw new RuntimeException('Foto survei gagal disimpan.');
+                throw new RuntimeException('Berkas foto survei gagal disimpan.');
             }
 
-            Survei::query()->create([
+            $survei = Survei::query()->create([
                 ...$data,
                 'lintang' => round((float) $data['lintang'], 6),
                 'bujur' => round((float) $data['bujur'], 6),
                 'jalur_berkas_foto' => $jalur,
+                'status' => 'draft',
             ]);
         } catch (Throwable $error) {
             if (is_string($jalur)) {
                 $disk->delete($jalur);
             }
 
+            // Menangani kemungkinan UUID yang sama masuk bersamaan.
+            $surveiLama = Survei::query()
+                ->where('client_uuid', $clientUuid)
+                ->first();
+
+            if ($surveiLama) {
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'status' => true,
+                        'message' => 'Survei sudah pernah disinkronkan.',
+                        'data' => [
+                            'id' => $surveiLama->id,
+                            'client_uuid' => $surveiLama->client_uuid,
+                            'status' => $surveiLama->status,
+                        ],
+                        'duplicate' => true,
+                    ]);
+                }
+
+                return to_route('survey.index')
+                    ->with('success', 'Survei sudah tersimpan sebelumnya.')
+                    ->with('survei_draft_tersimpan', $clientUuid);
+            }
+
             report($error);
+
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'status' => false,
+                    'message' => 'Survei belum berhasil disimpan.',
+                ], 500);
+            }
 
             return to_route('survey.create')
                 ->withInput()
                 ->with('error', 'Survei belum dapat disimpan. Pilih kembali foto, lalu coba lagi.');
         }
 
-        return redirect(route('survey.index'));
+        if ($request->expectsJson()) {
+            return response()->json([
+                'status' => true,
+                'message' => 'Survei berhasil disinkronkan.',
+                'data' => [
+                    'id' => $survei->id,
+                    'client_uuid' => $survei->client_uuid,
+                    'status' => $survei->status,
+                ],
+                'duplicate' => false,
+            ], 201);
+        }
+
+        return to_route('survey.index')
+            ->with('success', 'Survei berhasil disimpan.')
+            ->with('survei_draft_tersimpan', $clientUuid);
     }
 
     public function surveyPoints(): JsonResponse

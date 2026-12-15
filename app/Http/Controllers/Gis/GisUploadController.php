@@ -34,6 +34,11 @@ class GisUploadController extends Controller
                 'string',
                 'max:150',
             ],
+            'jenis_data' => [
+                'required',
+                'string',
+                'max:150',
+            ],
         ]);
 
         if ($validator->fails()) {
@@ -84,23 +89,36 @@ class GisUploadController extends Controller
                 ])
                 ->withInput();
         }
+        $areaName = ucwords(
+            str_replace(['-', '_'], ' ', $request->irrigation_area)
+        );
+
+        $layerName = ucfirst($request->category)
+            . ' - ' . $areaName
+            . ' - ' . $request->jenis_data;
+
 
         // Cari atau buat layer
         $layer = GisLayer::firstOrCreate(
             [
                 'category' => $request->category,
                 'irrigation_area' => $request->irrigation_area,
+                'jenis_data' => $request->jenis_data,
             ],
             [
-                'name' => ucfirst($request->category) . ' - ' .
-                    $request->irrigation_area,
+                'name' => $layerName,
                 'status' => 'inactive',
                 'created_by' => Auth::id(),
             ]
         );
-
         // Simpan file
-        $filename = Str::uuid() . '.geojson';
+        $fileNamePrefix = Str::slug(
+            $request->category . '-' .
+                $request->irrigation_area . '-' .
+                $request->jenis_data
+        );
+
+        $filename = $fileNamePrefix . '-' . Str::uuid() . '.geojson';
 
         $path = $file->storeAs(
             'gis/uploads',

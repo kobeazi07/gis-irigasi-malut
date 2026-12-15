@@ -8,7 +8,10 @@
 
 @section('content')
 
-    <div class="dasher:grid dasher:gap-5" data-survey-index>
+    <div class="dasher:grid dasher:gap-5" data-survey-index
+        @if ($uuidDraftTersimpan = session('survei_draft_tersimpan'))
+            data-survey-draft-tersimpan="{{ auth()->id() . ':' . $uuidDraftTersimpan }}"
+        @endif>
 
         {{-- Breadcrumb --}}
         <x-dasher.breadcrumb :items="[['label' => 'Survei']]" />

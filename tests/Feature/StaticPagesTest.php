@@ -82,6 +82,8 @@ class StaticPagesTest extends TestCase
             ->assertSee('Foto bangunan')
             ->assertSeeHtml('name="foto"')
             ->assertSee('Ambil lokasi GPS')
+            ->assertSeeHtml('data-survey-gps-label')
+            ->assertSeeHtml('data-survey-gps-status')
             ->assertDontSee('Tanda tangan petugas')
             ->assertSeeHtml('href="'.url('/survey').'"')
             ->assertSeeHtml('<form method="post" action="'.url('/survey').'"')
