@@ -11,16 +11,19 @@ use Illuminate\Support\Facades\Cache;
 
 class HomeController extends Controller
 {
+
     public function index(
         IrrigationDashboardService $irrigationDashboard,
         Survey123Service $surveyService
     ): View {
-        $dashboard = $irrigationDashboard->getDashboardData();
+        // ==========================================
+        // 1. DASHBOARD GIS: KHUSUS DATA BARU
+        // ==========================================
 
+        $dashboard = $irrigationDashboard->getDashboardData('Baru');
 
         // ==========================================
         // 2. DEFINISI KONDISI BANGUNAN
-        // Hanya 4 kategori yang ditampilkan
         // ==========================================
 
         $conditionDefinitions = [
@@ -42,17 +45,6 @@ class HomeController extends Controller
             ],
         ];
 
-        $conditionCounts = array_fill_keys(
-            array_keys($conditionDefinitions),
-            0
-        );
-
-        // Total seluruh data survei
-        $totalSurveyBuildings = 0;
-
-        // Total bangunan yang memiliki kondisi valid
-        $totalRatedBuildings = 0;
-
         // ==========================================
         // 3. AMBIL DATA SURVEI DENGAN CACHE
         // ==========================================
@@ -61,7 +53,7 @@ class HomeController extends Controller
 
         try {
             $surveySummary = Cache::remember(
-                'home.building_condition_summary',
+                'home.building_condition_summary_baru_v2',
                 now()->addMinutes(10),
                 function () use ($surveyService, $conditionDefinitions) {
 
@@ -74,9 +66,10 @@ class HomeController extends Controller
                     $totalRatedBuildings = 0;
 
                     $pageSize = 1000;
-                    $offset = 0;
                     $maxPages = 100;
+                    $offset = 0;
                     $page = 0;
+                    $hasMore = false;
 
                     do {
                         $surveyData = $surveyService->getSurveys([
@@ -106,7 +99,7 @@ class HomeController extends Controller
                                 ))
                             );
 
-                            if (!array_key_exists($condition, $conditionDefinitions)) {
+                            if (!isset($conditionDefinitions[$condition])) {
                                 continue;
                             }
 
@@ -122,7 +115,6 @@ class HomeController extends Controller
 
                         $page++;
                     } while (
-                        $fetched > 0 &&
                         ($hasMore || $fetched === $pageSize) &&
                         $page < $maxPages
                     );
@@ -164,15 +156,13 @@ class HomeController extends Controller
             $surveyError = 'Data kondisi bangunan gagal dimuat.';
         }
 
-
         // ==========================================
-        // 4. FORMAT DATA UNTUK BLADE
+        // 4. FORMAT DISTRIBUSI KONDISI BANGUNAN
         // ==========================================
 
         $buildingConditionSummary = [];
 
         foreach ($conditionDefinitions as $key => $definition) {
-
             $count = $conditionCounts[$key];
 
             $percentage = $totalRatedBuildings > 0
@@ -187,14 +177,7 @@ class HomeController extends Controller
                 'tone' => $definition['tone'],
             ];
         }
-        // dd([
-        //     'dashboard' => $dashboard,
-        //     'buildingConditionSummary' => $buildingConditionSummary,
-        //     'totalSurveyBuildings' => $totalSurveyBuildings,
-        //     'totalRatedBuildings' => $totalRatedBuildings,
-        //     'surveyError' => $surveyError,
-        // ]);
-        // dd($dashboard['irrigation_summary']);
+
         // ==========================================
         // 5. KIRIM DATA KE VIEW
         // ==========================================

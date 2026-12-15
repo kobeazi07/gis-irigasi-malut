@@ -31,7 +31,7 @@
 
         <form action="{{ route('p3a.update', $p3a->id) }}" method="POST">
             @csrf
-            @method('PUT')
+            @method('POST')
 
             <x-dasher.card>
                 <div class="dasher:grid dasher:gap-6">

@@ -4,36 +4,55 @@ namespace App\Services\Gis;
 
 use App\Models\GisLayer;
 use App\Services\ArcGIS\ArcGISAuthService;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use RuntimeException;
 
 class IrrigationDashboardService
 {
+    private const DASHBOARD_CACHE_TTL = 300; // 5 menit
+    private const METADATA_CACHE_TTL = 3600; // 1 jam
+
     public function __construct(
         private readonly ArcGISAuthService $arcgisAuth
     ) {}
 
     /**
-     * Mengambil dan mengolah data dashboard dari seluruh layer aktif.
+     * Mengambil data dashboard dengan cache.
      */
-    public function getDashboardData(): array
+    // public function getDashboardData(): array
+    // {
+    //     return Cache::remember(
+    //         'irrigation_dashboard_data_v2',
+    //         now()->addSeconds(self::DASHBOARD_CACHE_TTL),
+    //         fn() => $this->buildDashboardData()
+    //     );
+    // }
+    public function getDashboardData(?string $jenisData = null): array
     {
-        // Ambil access token ArcGIS
-        $token = $this->arcgisAuth->getSharedAccessToken();
+        $cacheKey = 'irrigation_dashboard_data_v3_' .
+            strtolower($jenisData ?? 'all');
 
-        if (!$token) {
-            throw new RuntimeException(
-                'Token ArcGIS tidak tersedia.'
-            );
-        }
-
-        // Hanya mengambil layer dengan status active
+        return Cache::remember(
+            $cacheKey,
+            now()->addSeconds(self::DASHBOARD_CACHE_TTL),
+            fn() => $this->buildDashboardData($jenisData)
+        );
+    }
+    /**
+     * Proses pengambilan dan pengolahan data dashboard.
+     */
+    private function buildDashboardData(?string $jenisData = null): array
+    {
         $layers = GisLayer::query()
             ->where('status', 'active')
             ->whereNotNull('feature_service_url')
+            ->when(
+                $jenisData,
+                fn($query) => $query->where('jenis_data', $jenisData)
+            )
             ->get();
 
-        // Struktur awal data dashboard
         $result = [
             'total_layers' => $layers->count(),
             'total_features' => 0,
@@ -45,7 +64,16 @@ class IrrigationDashboardService
             'errors' => [],
         ];
 
-        // Proses setiap layer aktif
+        if ($layers->isEmpty()) {
+            return $result;
+        }
+
+        $token = $this->arcgisAuth->getSharedAccessToken();
+
+        if (!$token) {
+            throw new RuntimeException('Token ArcGIS tidak tersedia.');
+        }
+
         foreach ($layers as $layer) {
             try {
                 $baseUrl = rtrim(
@@ -53,60 +81,85 @@ class IrrigationDashboardService
                     '/'
                 );
 
-                // Ambil metadata Feature Layer
-                $metadataResponse = Http::timeout(30)
-                    ->get($baseUrl . '/0', [
-                        'f' => 'json',
-                        'token' => $token,
-                    ]);
+                // Metadata disimpan dalam cache selama 1 jam.
+                $metadata = Cache::remember(
+                    'arcgis_layer_metadata_' . $layer->id . '_' . md5($baseUrl),
+                    now()->addSeconds(self::METADATA_CACHE_TTL),
+                    fn() => $this->getLayerMetadata($baseUrl, $token)
+                );
 
-                $metadata = $metadataResponse->json();
-
-                if (
-                    !$metadataResponse->successful() ||
-                    isset($metadata['error'])
-                ) {
-                    throw new RuntimeException(
-                        'Gagal membaca metadata Feature Service.'
-                    );
-                }
-
-                // Identifikasi field yang tersedia
                 $fields = collect($metadata['fields'] ?? [])
                     ->pluck('name')
                     ->map(fn($field) => strtolower($field))
                     ->all();
 
-                // Ambil jumlah fitur
-                $countResponse = Http::timeout(30)
-                    ->get($baseUrl . '/0/query', [
-                        'where' => '1=1',
-                        'returnCountOnly' => 'true',
-                        'f' => 'json',
-                        'token' => $token,
-                    ]);
-
-                $countData = $countResponse->json();
-
-                if (
-                    !$countResponse->successful() ||
-                    isset($countData['error'])
-                ) {
-                    throw new RuntimeException(
-                        'Gagal mengambil jumlah fitur.'
-                    );
-                }
-
-                $featureCount = (int) (
-                    $countData['count'] ?? 0
-                );
-
-                $result['total_features'] += $featureCount;
-
-                // Informasi dasar setiap layer
                 $category = strtolower(
                     (string) $layer->category
                 );
+
+                $objectIdField = $metadata['objectIdField']
+                    ?? $metadata['objectIdFieldName']
+                    ?? null;
+
+                // Susun statistik sesuai kategori layer.
+                $statistics = [];
+
+                if ($objectIdField) {
+                    $statistics[] = [
+                        'statisticType' => 'count',
+                        'onStatisticField' => $objectIdField,
+                        'outStatisticFieldName' => 'total_features',
+                    ];
+                }
+
+                if (
+                    in_array($category, ['potensial', 'fungsional']) &&
+                    in_array('luas_ha', $fields)
+                ) {
+                    $statistics[] = [
+                        'statisticType' => 'sum',
+                        'onStatisticField' => $this->getOriginalFieldName(
+                            $metadata,
+                            'luas_ha'
+                        ),
+                        'outStatisticFieldName' => 'total_area',
+                    ];
+                }
+
+                if (
+                    $category === 'saluran' &&
+                    in_array('panjang_m', $fields)
+                ) {
+                    $statistics[] = [
+                        'statisticType' => 'sum',
+                        'onStatisticField' => $this->getOriginalFieldName(
+                            $metadata,
+                            'panjang_m'
+                        ),
+                        'outStatisticFieldName' => 'total_length',
+                    ];
+                }
+
+                // Satu request untuk seluruh statistik layer.
+                $stats = $this->getLayerStatistics(
+                    $baseUrl,
+                    $statistics,
+                    $token
+                );
+
+                $featureCount = (int) (
+                    $stats['total_features'] ?? 0
+                );
+
+                $area = (float) (
+                    $stats['total_area'] ?? 0
+                );
+
+                $length = (float) (
+                    $stats['total_length'] ?? 0
+                );
+
+                $result['total_features'] += $featureCount;
 
                 $detail = [
                     'id' => $layer->id,
@@ -114,51 +167,22 @@ class IrrigationDashboardService
                     'category' => $category,
                     'irrigation_area' => $layer->irrigation_area,
                     'feature_count' => $featureCount,
-                    'area_ha' => 0,
-                    'length_m' => 0,
+                    'area_ha' => $area,
+                    'length_m' => $length,
                 ];
 
-                // Hitung luas potensial dan fungsional
-                if (
-                    in_array(
-                        $category,
-                        ['potensial', 'fungsional']
-                    ) &&
-                    in_array('luas_ha', $fields)
-                ) {
-                    $detail['area_ha'] = $this->sumField(
-                        $baseUrl,
-                        'LUAS_HA',
-                        $token
-                    );
-
-                    if ($category === 'potensial') {
-                        $result['potential_area'] +=
-                            $detail['area_ha'];
-                    }
-
-                    if ($category === 'fungsional') {
-                        $result['functional_area'] +=
-                            $detail['area_ha'];
-                    }
+                if ($category === 'potensial') {
+                    $result['potential_area'] += $area;
                 }
 
-                // Hitung panjang saluran
-                if (
-                    $category === 'saluran' &&
-                    in_array('panjang_m', $fields)
-                ) {
-                    $detail['length_m'] = $this->sumField(
-                        $baseUrl,
-                        'Panjang_m',
-                        $token
-                    );
-
-                    $result['canal_length'] +=
-                        $detail['length_m'];
+                if ($category === 'fungsional') {
+                    $result['functional_area'] += $area;
                 }
 
-                // Simpan detail layer
+                if ($category === 'saluran') {
+                    $result['canal_length'] += $length;
+                }
+
                 $result['details'][] = $detail;
             } catch (\Throwable $e) {
                 $result['errors'][] = [
@@ -168,102 +192,23 @@ class IrrigationDashboardService
             }
         }
 
-        // ==========================================
-        // REKAP DATA BERDASARKAN DAERAH IRIGASI
-        // ==========================================
-
-        foreach ($result['details'] as $detail) {
-            $area = trim(
-                (string) $detail['irrigation_area']
-            );
-
-            if ($area === '') {
-                continue;
-            }
-
-            // Normalisasi nama DI:
-            // Aha dan AHA menjadi satu wilayah.
-            // gane-timur menjadi Gane Timur.
-            $areaKey = strtolower(
-                preg_replace(
-                    '/\s+/',
-                    ' ',
-                    preg_replace('/[-_]+/', ' ', $area)
-                )
-            );
-
-            // Buat data awal DI jika belum tersedia
-            if (
-                !isset(
-                    $result['irrigation_summary'][$areaKey]
-                )
-            ) {
-                $result['irrigation_summary'][$areaKey] = [
-                    'name' => ucwords($areaKey),
-                    'functional_area' => 0,
-                    'potential_area' => 0,
-                    'feature_count' => 0,
-                    'canal_length' => 0,
-                ];
-            }
-
-            // Referensi data rekap DI
-            $summary = &$result['irrigation_summary'][$areaKey];
-
-            // Total jumlah fitur
-            $summary['feature_count'] +=
-                $detail['feature_count'];
-
-            // Total luas fungsional
-            if ($detail['category'] === 'fungsional') {
-                $summary['functional_area'] +=
-                    $detail['area_ha'];
-            }
-
-            // Total luas potensial
-            if ($detail['category'] === 'potensial') {
-                $summary['potential_area'] +=
-                    $detail['area_ha'];
-            }
-
-            // Total panjang saluran
-            if ($detail['category'] === 'saluran') {
-                $summary['canal_length'] +=
-                    $detail['length_m'];
-            }
-
-            unset($summary);
-        }
-
-        // Urutkan DI berdasarkan nama
-        ksort($result['irrigation_summary']);
-
-        // Ubah associative array menjadi indexed array
-        $result['irrigation_summary'] = array_values(
-            $result['irrigation_summary']
+        $result['irrigation_summary'] = $this->buildIrrigationSummary(
+            $result['details']
         );
 
         return $result;
     }
 
     /**
-     * Menghitung total nilai suatu field menggunakan ArcGIS Statistics.
+     * Mengambil metadata layer.
      */
-    private function sumField(
+    private function getLayerMetadata(
         string $baseUrl,
-        string $field,
         string $token
-    ): float {
-        $response = Http::timeout(30)
-            ->get($baseUrl . '/0/query', [
-                'where' => '1=1',
-                'outStatistics' => json_encode([
-                    [
-                        'statisticType' => 'sum',
-                        'onStatisticField' => $field,
-                        'outStatisticFieldName' => 'total_value',
-                    ],
-                ]),
+    ): array {
+        $response = Http::connectTimeout(5)
+            ->timeout(15)
+            ->get($baseUrl . '/0', [
                 'f' => 'json',
                 'token' => $token,
             ]);
@@ -272,15 +217,128 @@ class IrrigationDashboardService
 
         if (
             !$response->successful() ||
+            !is_array($data) ||
             isset($data['error'])
         ) {
             throw new RuntimeException(
-                'Gagal menghitung total ' . $field . '.'
+                'Gagal membaca metadata Feature Service.'
             );
         }
 
-        return (float) (
-            $data['features'][0]['attributes']['total_value'] ?? 0
-        );
+        return $data;
+    }
+
+    /**
+     * Mengambil seluruh statistik dalam satu request.
+     */
+    private function getLayerStatistics(
+        string $baseUrl,
+        array $statistics,
+        string $token
+    ): array {
+        if (empty($statistics)) {
+            return [];
+        }
+
+        $response = Http::connectTimeout(5)
+            ->timeout(15)
+            ->get($baseUrl . '/0/query', [
+                'where' => '1=1',
+                'outStatistics' => json_encode($statistics),
+                'returnGeometry' => 'false',
+                'f' => 'json',
+                'token' => $token,
+            ]);
+
+        $data = $response->json();
+
+        if (
+            !$response->successful() ||
+            !is_array($data) ||
+            isset($data['error'])
+        ) {
+            throw new RuntimeException(
+                'Gagal mengambil statistik Feature Service.'
+            );
+        }
+
+        return $data['features'][0]['attributes'] ?? [];
+    }
+
+    /**
+     * Mendapatkan nama field asli dari metadata.
+     */
+    private function getOriginalFieldName(
+        array $metadata,
+        string $fieldName
+    ): string {
+        foreach ($metadata['fields'] ?? [] as $field) {
+            if (
+                strtolower($field['name'] ?? '') === $fieldName
+            ) {
+                return $field['name'];
+            }
+        }
+
+        return $fieldName;
+    }
+
+    /**
+     * Rekapitulasi berdasarkan Daerah Irigasi.
+     */
+    private function buildIrrigationSummary(
+        array $details
+    ): array {
+        $summary = [];
+
+        foreach ($details as $detail) {
+            $area = trim(
+                (string) ($detail['irrigation_area'] ?? '')
+            );
+
+            if ($area === '') {
+                continue;
+            }
+
+            $areaKey = strtolower(
+                preg_replace(
+                    '/\s+/',
+                    ' ',
+                    preg_replace('/[-_]+/', ' ', $area)
+                )
+            );
+
+            if (!isset($summary[$areaKey])) {
+                $summary[$areaKey] = [
+                    'name' => ucwords($areaKey),
+                    'functional_area' => 0,
+                    'potential_area' => 0,
+                    'feature_count' => 0,
+                    'canal_length' => 0,
+                ];
+            }
+
+            $summary[$areaKey]['feature_count'] +=
+                $detail['feature_count'];
+
+            if ($detail['category'] === 'fungsional') {
+                $summary[$areaKey]['functional_area'] +=
+                    $detail['area_ha'];
+            }
+
+            if ($detail['category'] === 'potensial') {
+                $summary[$areaKey]['potential_area'] +=
+                    $detail['area_ha'];
+            }
+
+            if ($detail['category'] === 'saluran') {
+                $summary[$areaKey]['canal_length'] +=
+                    $detail['length_m'];
+            }
+        }
+
+        ksort($summary);
+
+        return array_values($summary);
     }
 }

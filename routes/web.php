@@ -207,7 +207,7 @@ Route::prefix('p3a')
         Route::post('/store', 'PAStore')->name('store');
 
         Route::get('/edit/{id}', 'PAEdit')->name('edit');
-        Route::put('/update/{id}', 'PAUpdate')->name('update');
+        Route::post('/update/{id}', 'PAUpdate')->name('update');
 
         Route::delete('/delete/{id}', 'PADelete')->name('delete');
     });

@@ -6,48 +6,21 @@
     @php
         $details = collect($dashboard['details'] ?? []);
         $irrigationSummary = $dashboard['irrigation_summary'] ?? [];
-        $totalFeatures = (int) ($dashboard['total_features'] ?? 0);
-        $totalDI = count($irrigationSummary);
-
-        $categoryDefinitions = [
-            ['key' => 'fungsional', 'label' => 'Fungsional', 'tone' => 'success'],
-            ['key' => 'potensial', 'label' => 'Potensial', 'tone' => 'primary'],
-            ['key' => 'saluran', 'label' => 'Saluran', 'tone' => 'warning'],
-        ];
-
-        $categoryCounts = $details->groupBy('category')->map(fn($items) => $items->sum('feature_count'));
-
-        $metrics = [
-            ['Luas Baku', '—', 'Data belum tersedia', 'orders'],
-            [
-                'Luas Potensial',
-                number_format($dashboard['potential_area'] ?? 0, 2, ',', '.'),
-                'Hektare (Ha)',
-                'revenue',
-            ],
-            [
-                'Luas Fungsional',
-                number_format($dashboard['functional_area'] ?? 0, 2, ',', '.'),
-                'Hektare (Ha)',
-                'conversion',
-            ],
-            ['Jumlah Daerah Irigasi', $totalDI, 'Daerah Irigasi', 'orders'],
-        ];
-
-        $totalCanalKm = ($dashboard['canal_length'] ?? 0) / 1000;
 
         $formatArea = fn($value) => number_format((float) $value, 2, ',', '.');
         $formatLength = fn($value) => number_format((float) $value / 1000, 2, ',', '.');
     @endphp
 
-    <div class="dasher:grid dasher:gap-4 dasher:md:gap-5">
+    {{-- HEADER --}}
+    <div class="dasher:grid dasher:gap-4 dasher:mt-4 dasher:mb-6">
 
-        {{-- HEADER --}}
         <div class="dasher:flex dasher:items-center dasher:justify-between dasher:gap-3">
+
             <div class="dasher:min-w-0">
                 <h1 class="dasher:text-[1.375rem]/tight dasher:font-bold dasher:text-heading dasher:md:text-dashboard-title">
                     Dashboard Data Irigasi
                 </h1>
+
                 <p class="dasher:mt-1 dasher:text-dashboard-label dasher:text-muted">
                     Ringkasan data daerah irigasi dari ArcGIS Online
                 </p>
@@ -56,157 +29,297 @@
             <x-dasher.badge tone="success" class="dasher:shrink-0">
                 Data ArcGIS
             </x-dasher.badge>
+
         </div>
 
-        {{-- ERROR NOTIFICATION --}}
-        @if (!empty($dashboard['errors']))
-            <div class="dasher:rounded-control dasher:bg-warning-subtle dasher:p-3">
-                <p class="dasher:text-sm dasher:font-semibold">
-                    Terdapat {{ count($dashboard['errors']) }} layer yang gagal diproses.
-                </p>
-                <p class="dasher:mt-1 dasher:text-xs">
-                    Beberapa informasi dashboard mungkin belum lengkap.
-                    Silakan periksa log aplikasi.
-                </p>
-            </div>
-        @endif
+        {{-- NAVIGATION TAB --}}
+        <div class="dasher:border-b dasher:border-divider">
 
-        {{-- METRICS --}}
-        <section aria-label="Ringkasan luas"
-            class="dasher:grid dasher:grid-cols-1 dasher:gap-4 dasher:md:grid-cols-2 dasher:md:gap-5 dasher:xl:grid-cols-4">
+            <nav class="dasher:flex dasher:gap-6" aria-label="Jenis Data Irigasi">
 
-            @foreach ($metrics as [$label, $value, $unit, $variant])
-                <x-dasher.metric-card :label="$label" :value="$value" :unit="$unit" :variant="$variant" />
-            @endforeach
+                {{-- DATA BARU --}}
+                <a href="{{ route('HalamanDashboard', ['jenis_data' => 'Baru']) }}" @class([
+                    'dasher:border-b-2 dasher:pb-3 dasher:text-sm dasher:font-semibold dasher:transition-colors',
+                    'dasher:border-primary dasher:text-primary' => $jenisData === 'Baru',
+                    'dasher:border-transparent dasher:text-muted hover:dasher:text-heading' =>
+                        $jenisData !== 'Baru',
+                ])>
+                    Data Baru
+                </a>
 
-        </section>
+                {{-- DATA AWAL --}}
+                <a href="{{ route('HalamanDashboard', ['jenis_data' => 'Awal']) }}" @class([
+                    'dasher:border-b-2 dasher:pb-3 dasher:text-sm dasher:font-semibold dasher:transition-colors',
+                    'dasher:border-primary dasher:text-primary' => $jenisData === 'Awal',
+                    'dasher:border-transparent dasher:text-muted hover:dasher:text-heading' =>
+                        $jenisData !== 'Awal',
+                ])>
+                    Data Awal
+                </a>
 
+            </nav>
 
-        {{-- KLASIFIKASI KONDISI BANGUNAN --}}
-        <div class="dasher:grid dasher:gap-4">
+        </div>
 
-            <x-dasher.card title="Klasifikasi Kondisi Bangunan">
+        {{-- INFORMASI TAB AKTIF --}}
+        <div class="dasher:flex dasher:items-center dasher:gap-2">
 
+            <x-dasher.badge :tone="$jenisData === 'Baru' ? 'success' : 'primary'">
+                Data {{ $jenisData }}
+            </x-dasher.badge>
+
+            <span class="dasher:text-xs dasher:text-muted">
+                Menampilkan statistik {{ strtolower($jenisData) }} dari GIS Layer.
+            </span>
+
+        </div>
+
+    </div>
+
+    {{-- ERROR NOTIFICATION --}}
+    @if (!empty($dashboard['errors']))
+        <div class="dasher:my-4 dasher:rounded-control dasher:bg-warning-subtle dasher:p-3">
+
+            <p class="dasher:text-sm dasher:font-semibold">
+                Terdapat {{ count($dashboard['errors']) }} layer yang gagal diproses.
+            </p>
+
+            <p class="dasher:mt-1 dasher:text-xs">
+                Beberapa informasi dashboard mungkin belum lengkap.
+                Silakan periksa log aplikasi.
+            </p>
+
+        </div>
+    @endif
+
+    {{-- METRICS --}}
+    <section aria-label="Ringkasan data irigasi {{ $jenisData }}"
+        class="dasher:my-6 dasher:grid dasher:grid-cols-1 dasher:gap-4 dasher:md:grid-cols-2 dasher:md:gap-5 dasher:xl:grid-cols-4">
+
+        @foreach ($metrics as [$label, $value, $unit, $variant])
+            <x-dasher.metric-card :label="$label" :value="$value" :unit="$unit" :variant="$variant" />
+        @endforeach
+
+    </section>
+
+    {{-- KLASIFIKASI KONDISI BANGUNAN --}}
+    <div class="dasher:my-6 dasher:grid dasher:gap-4">
+
+        <x-dasher.card title="Klasifikasi Kondisi Bangunan">
+
+            <div class="dasher:grid dasher:gap-4">
+
+                {{-- TOTAL BANGUNAN --}}
+                <div class="dasher:rounded-control dasher:bg-subtle dasher:p-3 dasher:md:p-4">
+
+                    <p class="dasher:text-[0.8125rem] dasher:text-muted">
+                        Total Bangunan Terdata
+                    </p>
+
+                    <p class="dasher:my-1 dasher:text-dashboard-metric dasher:font-bold dasher:text-heading">
+                        {{ number_format($totalSurveyBuildings, 0, ',', '.') }}
+                    </p>
+
+                    <x-dasher.badge tone="success" compact>
+                        Data Survei ArcGIS
+                    </x-dasher.badge>
+
+                </div>
+
+                {{-- PESAN ERROR --}}
+                @if ($surveyError)
+                    <div class="dasher:rounded-control dasher:bg-warning-subtle dasher:p-3">
+                        <p class="dasher:text-sm">
+                            {{ $surveyError }}
+                        </p>
+                    </div>
+                @endif
+
+                {{-- DISTRIBUSI KONDISI BANGUNAN --}}
                 <div class="dasher:grid dasher:gap-4">
 
-                    {{-- TOTAL BANGUNAN --}}
-                    <div class="dasher:rounded-control dasher:bg-subtle dasher:p-3 dasher:md:p-4">
+                    <h3 class="dasher:text-dashboard-label dasher:font-semibold dasher:text-heading">
+                        Distribusi Kondisi Bangunan
+                    </h3>
 
-                        <p class="dasher:text-[0.8125rem] dasher:text-muted">
-                            Total Bangunan Terdata
-                        </p>
+                    @forelse ($buildingConditionSummary as $condition)
+                        <div>
 
-                        <p class="dasher:my-1 dasher:text-dashboard-metric dasher:font-bold dasher:text-heading">
-                            {{ number_format($totalSurveyBuildings, 0, ',', '.') }}
-                        </p>
+                            <div
+                                class="dasher:mb-1 dasher:flex dasher:items-center dasher:justify-between dasher:gap-3 dasher:text-[0.8125rem]">
 
-                        <x-dasher.badge tone="success" compact>
-                            Data Survei ArcGIS
-                        </x-dasher.badge>
+                                <span class="dasher:font-medium dasher:text-heading">
+                                    {{ $condition['label'] }}
+                                </span>
 
-                    </div>
+                                <div class="dasher:flex dasher:items-center dasher:gap-2">
 
-                    {{-- PESAN ERROR --}}
-                    @if ($surveyError)
-                        <div class="dasher:rounded-control dasher:bg-warning-subtle dasher:p-3">
-                            <p class="dasher:text-sm">
-                                {{ $surveyError }}
-                            </p>
-                        </div>
-                    @endif
-
-                    {{-- DISTRIBUSI KONDISI BANGUNAN --}}
-                    <div class="dasher:grid dasher:gap-4">
-
-                        <h3 class="dasher:text-dashboard-label dasher:font-semibold dasher:text-heading">
-                            Distribusi Kondisi Bangunan
-                        </h3>
-
-                        @forelse ($buildingConditionSummary as $condition)
-                            <div>
-
-                                <div
-                                    class="dasher:mb-1 dasher:flex dasher:items-center dasher:justify-between dasher:gap-3 dasher:text-[0.8125rem]">
-
-                                    <span class="dasher:font-medium dasher:text-heading">
-                                        {{ $condition['label'] }}
+                                    <span class="dasher:font-semibold dasher:tabular-nums">
+                                        {{ number_format($condition['count'], 0, ',', '.') }}
                                     </span>
 
-                                    <div class="dasher:flex dasher:items-center dasher:gap-2">
-
-                                        <span class="dasher:font-semibold dasher:tabular-nums">
-                                            {{ number_format($condition['count'], 0, ',', '.') }}
-                                        </span>
-
-                                        <span class="dasher:text-muted">
-                                            ({{ number_format($condition['percentage'], 1, ',', '.') }}%)
-                                        </span>
-
-                                    </div>
+                                    <span class="dasher:text-muted">
+                                        ({{ number_format($condition['percentage'], 1, ',', '.') }}%)
+                                    </span>
 
                                 </div>
 
-                                <x-dasher.progress :value="$condition['percentage']" :tone="$condition['tone']" />
-
                             </div>
 
-                        @empty
+                            <x-dasher.progress :value="$condition['percentage']" :tone="$condition['tone']" />
 
-                            <p class="dasher:py-4 dasher:text-center dasher:text-muted dasher:text-sm">
-                                Belum ada data kondisi bangunan.
-                            </p>
-                        @endforelse
+                        </div>
 
-                    </div>
+                    @empty
 
-                    <p class="dasher:border-t dasher:border-divider dasher:pt-3 dasher:text-xs dasher:text-muted">
-                        Klasifikasi berdasarkan atribut
-                        <strong>kondisi_bangunan</strong>
-                        dari data survei ArcGIS Online.
-                    </p>
+                        <p class="dasher:py-4 dasher:text-center dasher:text-muted dasher:text-sm">
+                            Belum ada data kondisi bangunan.
+                        </p>
+                    @endforelse
 
                 </div>
 
-            </x-dasher.card>
+                <p class="dasher:border-t dasher:border-divider dasher:pt-3 dasher:text-xs dasher:text-muted">
+                    Klasifikasi berdasarkan atribut
+                    <strong>kondisi_bangunan</strong>
+                    dari data survei ArcGIS Online.
+                </p>
+
+            </div>
+
+        </x-dasher.card>
+
+    </div>
+
+    {{-- DATA YANG BELUM TERSEDIA --}}
+    <x-dasher.card title="Ketersediaan Data Tambahan" class="dasher:my-6">
+
+        <div class="dasher:grid dasher:gap-3 dasher:md:grid-cols-3">
+
+            {{-- TOTAL BANGUNAN --}}
+            <div class="dasher:rounded-control dasher:bg-subtle dasher:p-3">
+
+                <p class="dasher:text-sm dasher:font-semibold dasher:text-heading">
+                    Total Bangunan
+                </p>
+
+                <p class="dasher:mt-2 dasher:text-2xl dasher:font-bold dasher:text-heading dasher:tabular-nums">
+                    {{ number_format($asset['total'], 0, ',', '.') }}
+                </p>
+
+                <p class="dasher:mt-1 dasher:text-xs dasher:text-muted">
+                    Seluruh data bangunan tersurvei
+                </p>
+
+            </div>
+
+            {{-- JENIS BANGUNAN --}}
+            @foreach ($asset['by_type'] as $type)
+                <div class="dasher:rounded-control dasher:bg-subtle dasher:p-3">
+
+                    <p class="dasher:text-sm dasher:font-semibold dasher:text-heading">
+                        {{ $type['label'] }}
+                    </p>
+
+                    <p class="dasher:mt-2 dasher:text-2xl dasher:font-bold dasher:text-heading dasher:tabular-nums">
+                        {{ number_format($type['count'], 0, ',', '.') }}
+                    </p>
+
+                    <p class="dasher:mt-1 dasher:text-xs dasher:text-muted">
+                        Jumlah aset terdata
+                    </p>
+
+                </div>
+            @endforeach
 
         </div>
 
+    </x-dasher.card>
 
-        {{-- DATA YANG BELUM TERSEDIA --}}
-        <x-dasher.card title="Ketersediaan Data Tambahan">
-            <div class="dasher:grid dasher:gap-3 dasher:md:grid-cols-3">
+    {{-- STATISTIK P3A --}}
+    <div class="dasher:my-6">
 
+        <x-dasher.card title="Statistik P3A">
+
+            <div class="dasher:grid dasher:gap-3 dasher:md:grid-cols-2">
+
+                {{-- TOTAL P3A --}}
                 <div class="dasher:rounded-control dasher:bg-subtle dasher:p-3">
+
                     <p class="dasher:text-sm dasher:font-semibold dasher:text-heading">
-                        Luas Baku
+                        Total P3A
                     </p>
-                    <x-dasher.badge tone="secondary" compact>
-                        Belum tersedia
-                    </x-dasher.badge>
+
+                    <p class="dasher:mt-2 dasher:text-2xl dasher:font-bold dasher:text-heading dasher:tabular-nums">
+                        {{ number_format($p3aSummary['total'], 0, ',', '.') }}
+                    </p>
+
+                    <p class="dasher:mt-1 dasher:text-xs dasher:text-muted">
+                        Jumlah kelompok terdaftar
+                    </p>
+
                 </div>
 
+                {{-- TOTAL LUAS LAYANAN --}}
                 <div class="dasher:rounded-control dasher:bg-subtle dasher:p-3">
+
                     <p class="dasher:text-sm dasher:font-semibold dasher:text-heading">
-                        Kondisi Aset
+                        Total Luas Layanan
                     </p>
-                    <x-dasher.badge tone="secondary" compact>
-                        Belum tersedia
-                    </x-dasher.badge>
+
+                    <p class="dasher:mt-2 dasher:text-2xl dasher:font-bold dasher:text-heading dasher:tabular-nums">
+                        {{ number_format($p3aSummary['total_luas'], 0, ',', '.') }}
+                    </p>
+
+                    <p class="dasher:mt-1 dasher:text-xs dasher:text-muted">
+                        Hektare (ha)
+                    </p>
+
                 </div>
 
+                {{-- JUMLAH DESA --}}
                 <div class="dasher:rounded-control dasher:bg-subtle dasher:p-3">
+
                     <p class="dasher:text-sm dasher:font-semibold dasher:text-heading">
-                        Data P3A
+                        Jumlah Desa
                     </p>
-                    <x-dasher.badge tone="secondary" compact>
-                        Belum tersedia
-                    </x-dasher.badge>
+
+                    <p class="dasher:mt-2 dasher:text-2xl dasher:font-bold dasher:text-heading dasher:tabular-nums">
+                        {{ number_format($p3aSummary['total_desa'], 0, ',', '.') }}
+                    </p>
+
+                    <p class="dasher:mt-1 dasher:text-xs dasher:text-muted">
+                        Wilayah terdata
+                    </p>
+
+                </div>
+
+                {{-- JUMLAH KECAMATAN --}}
+                <div class="dasher:rounded-control dasher:bg-subtle dasher:p-3">
+
+                    <p class="dasher:text-sm dasher:font-semibold dasher:text-heading">
+                        Jumlah Kecamatan
+                    </p>
+
+                    <p class="dasher:mt-2 dasher:text-2xl dasher:font-bold dasher:text-heading dasher:tabular-nums">
+                        {{ number_format($p3aSummary['total_kecamatan'], 0, ',', '.') }}
+                    </p>
+
+                    <p class="dasher:mt-1 dasher:text-xs dasher:text-muted">
+                        Wilayah terdata
+                    </p>
+
                 </div>
 
             </div>
+
         </x-dasher.card>
 
-        {{-- TABEL PER DI --}}
+    </div>
+
+    {{-- TABEL PER DI --}}
+    <div class="dasher:mt-6 dasher:mb-4">
+
         <x-dasher.table caption="Ringkasan Data per Daerah Irigasi">
 
             <x-slot:head>
@@ -215,7 +328,6 @@
                     <th scope="col">Nama Daerah Irigasi</th>
                     <th scope="col">Luas Fungsional</th>
                     <th scope="col">Luas Potensial</th>
-                    <th scope="col">Jumlah Fitur</th>
                     <th scope="col">Panjang Saluran</th>
                 </tr>
             </x-slot:head>
@@ -261,17 +373,13 @@
                     </td>
 
                     <td>
-                        {{ number_format($di['feature_count'], 0, ',', '.') }}
-                    </td>
-
-                    <td>
                         {{ $formatLength($di['canal_length']) }} km
                     </td>
                 </tr>
 
             @empty
                 <tr>
-                    <td colspan="6" class="dasher:py-5 dasher:text-center dasher:text-muted">
+                    <td colspan="5" class="dasher:py-5 dasher:text-center dasher:text-muted">
                         Belum ada data daerah irigasi.
                     </td>
                 </tr>
@@ -280,4 +388,5 @@
         </x-dasher.table>
 
     </div>
+
 @endsection

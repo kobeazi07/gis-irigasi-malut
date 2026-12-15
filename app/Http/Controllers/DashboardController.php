@@ -22,6 +22,8 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use App\Enum\StatusLaporanKerusakan;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 
 
 class DashboardController extends Controller
@@ -29,20 +31,72 @@ class DashboardController extends Controller
     public function __construct(private readonly ArcGISAuthService $arcgisAuth) {}
 
 
+
+
     public function index(
+        Request $request,
         IrrigationDashboardService $irrigationDashboard,
         Survey123Service $surveyService
-    ) {
-        // ==========================================
-        // 1. DATA DASHBOARD IRIGASI
-        // ==========================================
-
-        $dashboard = $irrigationDashboard->getDashboardData();
-
+    ): \Illuminate\Contracts\View\View {
 
         // ==========================================
-        // 2. DEFINISI KONDISI BANGUNAN
-        // Hanya 4 kategori yang ditampilkan
+        // 1. JENIS DATA DASHBOARD
+        // ==========================================
+
+        $jenisData = ucfirst(
+            strtolower($request->query('jenis_data', 'Baru'))
+        );
+
+        if (!in_array($jenisData, ['Baru', 'Awal'], true)) {
+            $jenisData = 'Baru';
+        }
+
+        // ==========================================
+        // 2. DATA DASHBOARD GIS
+        // Filter berdasarkan gis_layers.jenis_data
+        // ==========================================
+
+        $dashboard = $irrigationDashboard->getDashboardData(
+            $jenisData
+        );
+
+        // ==========================================
+        // 3. STATISTIK P3A
+        // ==========================================
+
+        $p3a = P3A::query()->get();
+
+        $p3aSummary = [
+            'total' => $p3a->count(),
+
+            'total_luas' => (float) $p3a->sum('luas_layanan_irigasi'),
+
+            'total_desa' => $p3a
+                ->pluck('desa')
+                ->filter(fn($value) => trim((string) $value) !== '')
+                ->map(fn($value) => strtolower(trim($value)))
+                ->unique()
+                ->count(),
+
+            'total_kecamatan' => $p3a
+                ->pluck('kecamatan')
+                ->filter(fn($value) => trim((string) $value) !== '')
+                ->map(fn($value) => strtolower(trim($value)))
+                ->unique()
+                ->count(),
+        ];
+
+        // ==========================================
+        // 4. DEFINISI JENIS BANGUNAN
+        // ==========================================
+
+        $buildingTypeDefinitions = [
+            'bangunan utama' => 'Bangunan Utama',
+            'bangunan irigasi' => 'Bangunan Irigasi',
+        ];
+
+        // ==========================================
+        // 5. DEFINISI KONDISI BANGUNAN
         // ==========================================
 
         $conditionDefinitions = [
@@ -64,119 +118,181 @@ class DashboardController extends Controller
             ],
         ];
 
-        $conditionCounts = array_fill_keys(
-            array_keys($conditionDefinitions),
-            0
-        );
-
-        // Total seluruh data survei
-        $totalSurveyBuildings = 0;
-
-        // Total bangunan yang memiliki kondisi valid
-        $totalRatedBuildings = 0;
+        // ==========================================
+        // 6. INISIALISASI STATISTIK SURVEY123
+        // ==========================================
 
         $surveyError = null;
 
-
-        // ==========================================
-        // 3. AMBIL DAN HITUNG DATA SURVEI
-        // ==========================================
+        $surveySummary = [
+            'total' => 0,
+            'by_type' => array_fill_keys(
+                array_keys($buildingTypeDefinitions),
+                0
+            ),
+            'by_condition' => array_fill_keys(
+                array_keys($conditionDefinitions),
+                0
+            ),
+        ];
 
         try {
-            $pageSize = 1000;
-            $offset = 0;
-            $maxPages = 100;
-            $page = 0;
 
-            do {
-                $surveyData = $surveyService->getSurveys([
-                    'where' => '1=1',
-                    'outFields' => 'kondisi_bangunan',
-                    'returnGeometry' => 'false',
-                    'resultRecordCount' => $pageSize,
-                    'resultOffset' => $offset,
-                    'orderByFields' => 'objectid ASC',
-                ]);
+            /*
+         * Cache bersama untuk kedua tab karena saat ini
+         * Survey123 belum diketahui memiliki atribut
+         * pembeda Data Baru dan Data Awal.
+         */
 
-                $features = $surveyData['features'] ?? [];
+            $surveySummary = Cache::remember(
+                'dashboard_survey_summary_v2',
+                now()->addMinutes(5),
 
-                $fetched = count($features);
+                function () use (
+                    $surveyService,
+                    $buildingTypeDefinitions,
+                    $conditionDefinitions
+                ) {
 
-                if ($fetched === 0) {
-                    break;
-                }
+                    // ----------------------------------
+                    // A. TOTAL BANGUNAN
+                    // ----------------------------------
 
-                foreach ($features as $feature) {
+                    $totalResponse = $surveyService->getSurveys([
+                        'where' => '1=1',
+                        'returnCountOnly' => 'true',
+                        'returnGeometry' => 'false',
+                    ]);
 
-                    $attributes = $feature['attributes'] ?? [];
+                    $total = (int) ($totalResponse['count'] ?? 0);
 
-                    // Hitung seluruh data survei
-                    $totalSurveyBuildings++;
+                    // ----------------------------------
+                    // B. REKAP JENIS BANGUNAN
+                    // ----------------------------------
 
-                    $condition = strtolower(
-                        trim(
-                            (string) (
-                                $attributes['kondisi_bangunan'] ?? ''
-                            )
-                        )
+                    $typeResponse = $surveyService->getSurveys([
+                        'where' => '1=1',
+                        'outStatistics' => json_encode([
+                            [
+                                'statisticType' => 'count',
+                                'onStatisticField' => 'objectid',
+                                'outStatisticFieldName' => 'total',
+                            ],
+                        ]),
+                        'groupByFieldsForStatistics' => 'jenis_bangunan',
+                        'returnGeometry' => 'false',
+                        'orderByFields' => 'jenis_bangunan ASC',
+                    ]);
+
+                    $typeCounts = array_fill_keys(
+                        array_keys($buildingTypeDefinitions),
+                        0
                     );
 
-                    // Hanya kategori yang ada di conditionDefinitions
-                    // yang akan dihitung.
-                    // Tidak Dinilai, Belum Diisi, dan kategori lainnya
-                    // otomatis dilewati.
+                    foreach ($typeResponse['features'] ?? [] as $feature) {
 
-                    if (!array_key_exists($condition, $conditionDefinitions)) {
-                        continue;
+                        $attributes = $feature['attributes'] ?? [];
+
+                        $type = strtolower(trim(
+                            (string) ($attributes['jenis_bangunan'] ?? '')
+                        ));
+
+                        if (array_key_exists($type, $typeCounts)) {
+                            $typeCounts[$type] += (int) (
+                                $attributes['total'] ?? 0
+                            );
+                        }
                     }
 
-                    // Hitung kondisi bangunan valid
-                    $conditionCounts[$condition]++;
+                    // ----------------------------------
+                    // C. REKAP KONDISI BANGUNAN
+                    // ----------------------------------
 
-                    $totalRatedBuildings++;
+                    $conditionResponse = $surveyService->getSurveys([
+                        'where' => '1=1',
+                        'outStatistics' => json_encode([
+                            [
+                                'statisticType' => 'count',
+                                'onStatisticField' => 'objectid',
+                                'outStatisticFieldName' => 'total',
+                            ],
+                        ]),
+                        'groupByFieldsForStatistics' => 'kondisi_bangunan',
+                        'returnGeometry' => 'false',
+                        'orderByFields' => 'kondisi_bangunan ASC',
+                    ]);
+
+                    $conditionCounts = array_fill_keys(
+                        array_keys($conditionDefinitions),
+                        0
+                    );
+
+                    foreach ($conditionResponse['features'] ?? [] as $feature) {
+
+                        $attributes = $feature['attributes'] ?? [];
+
+                        $condition = strtolower(trim(
+                            (string) ($attributes['kondisi_bangunan'] ?? '')
+                        ));
+
+                        if (array_key_exists($condition, $conditionCounts)) {
+                            $conditionCounts[$condition] += (int) (
+                                $attributes['total'] ?? 0
+                            );
+                        }
+                    }
+
+                    return [
+                        'total' => $total,
+                        'by_type' => $typeCounts,
+                        'by_condition' => $conditionCounts,
+                    ];
                 }
-
-                // Pagination
-                $offset += $fetched;
-
-                $hasMore = (bool) (
-                    $surveyData['exceededTransferLimit'] ?? false
-                );
-
-                $page++;
-            } while (
-                $fetched > 0 &&
-                ($hasMore || $fetched === $pageSize) &&
-                $page < $maxPages
             );
-
-            if ($page >= $maxPages && ($hasMore ?? false)) {
-                throw new \RuntimeException(
-                    'Batas pengambilan halaman survei tercapai.'
-                );
-            }
         } catch (\Throwable $e) {
 
-            logger()->error('Gagal mengambil data kondisi bangunan', [
+            Log::error('Gagal mengambil statistik Survey123', [
+                'jenis_data' => $jenisData,
                 'message' => $e->getMessage(),
             ]);
 
             $surveyError = 'Data kondisi bangunan gagal dimuat.';
         }
 
+        // ==========================================
+        // 7. FORMAT DATA ASET
+        // ==========================================
+
+        $asset = [
+            'total' => $surveySummary['total'],
+            'by_type' => [],
+        ];
+
+        foreach ($buildingTypeDefinitions as $key => $label) {
+
+            $asset['by_type'][] = [
+                'key' => $key,
+                'label' => $label,
+                'count' => $surveySummary['by_type'][$key] ?? 0,
+            ];
+        }
 
         // ==========================================
-        // 4. FORMAT DATA UNTUK BLADE
+        // 8. FORMAT KONDISI BANGUNAN
         // ==========================================
+
+        $conditionCounts = $surveySummary['by_condition'];
+
+        $totalRatedBuildings = array_sum($conditionCounts);
+
+        $totalSurveyBuildings = $surveySummary['total'];
 
         $buildingConditionSummary = [];
 
         foreach ($conditionDefinitions as $key => $definition) {
 
-            $count = $conditionCounts[$key];
+            $count = $conditionCounts[$key] ?? 0;
 
-            // Persentase hanya menggunakan bangunan
-            // yang memiliki kondisi valid.
             $percentage = $totalRatedBuildings > 0
                 ? ($count / $totalRatedBuildings) * 100
                 : 0;
@@ -190,19 +306,73 @@ class DashboardController extends Controller
             ];
         }
 
+        // ==========================================
+        // 9. METRIK DASHBOARD
+        // ==========================================
+
+        $totalDI = count(
+            $dashboard['irrigation_summary'] ?? []
+        );
+
+        $metrics = [
+            [
+                'Luas Baku',
+                number_format(
+                    (float) ($dashboard['standard_area'] ?? 0),
+                    2,
+                    ',',
+                    '.'
+                ),
+                'Hektare (Ha)',
+                'orders',
+            ],
+            [
+                'Luas Potensial',
+                number_format(
+                    (float) ($dashboard['potential_area'] ?? 0),
+                    2,
+                    ',',
+                    '.'
+                ),
+                'Hektare (Ha)',
+                'revenue',
+            ],
+            [
+                'Luas Fungsional',
+                number_format(
+                    (float) ($dashboard['functional_area'] ?? 0),
+                    2,
+                    ',',
+                    '.'
+                ),
+                'Hektare (Ha)',
+                'conversion',
+            ],
+            [
+                'Jumlah Daerah Irigasi',
+                $totalDI,
+                'Daerah Irigasi',
+                'orders',
+            ],
+        ];
 
         // ==========================================
-        // 5. KIRIM DATA KE VIEW
+        // 10. KIRIM DATA KE VIEW
         // ==========================================
 
         return view('dashboard.pages.dashboard', compact(
             'dashboard',
+            'jenisData',
+            'metrics',
+            'asset',
+            'p3aSummary',
             'buildingConditionSummary',
             'totalSurveyBuildings',
             'totalRatedBuildings',
             'surveyError'
         ));
     }
+
 
 
     public function map()
@@ -919,7 +1089,7 @@ class DashboardController extends Controller
     }
     public function PAStore(Request $request)
     {
-        $request->all();
+
         $validated = $request->validate([
             'nama_p3a' => 'required|string|max:255',
             'tanggal_pembentukan' => 'nullable|date',
@@ -929,7 +1099,7 @@ class DashboardController extends Controller
             'provinsi' => 'nullable|string|max:150',
             'luas_layanan_irigasi' => 'nullable|numeric|min:0',
             'nama_ketua' => 'nullable|string|max:255',
-            'nik' => 'nullable|digits:16',
+            'nik' => 'nullable',
             'no_hp' => 'nullable|string|max:20',
             'informasi_tambahan' => 'nullable|string',
         ]);
@@ -949,7 +1119,7 @@ class DashboardController extends Controller
     public function PAUpdate(Request $request, $id)
     {
         $p3a = P3A::findOrFail($id);
-
+        // dd($request->all());
         $validated = $request->validate([
             'nama_p3a' => 'required|string|max:255',
             'tanggal_pembentukan' => 'nullable|date',
@@ -959,7 +1129,7 @@ class DashboardController extends Controller
             'provinsi' => 'nullable|string|max:150',
             'luas_layanan_irigasi' => 'nullable|numeric|min:0',
             'nama_ketua' => 'nullable|string|max:255',
-            'nik' => 'nullable|digits:16',
+            'nik' => 'nullable',
             'no_hp' => 'nullable|string|max:20',
             'informasi_tambahan' => 'nullable|string',
         ]);
