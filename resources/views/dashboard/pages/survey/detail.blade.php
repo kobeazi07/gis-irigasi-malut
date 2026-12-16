@@ -16,11 +16,6 @@
         $jenisOptions = $jenisEnumClass ? $jenisEnumClass::cases() : [];
         $fungsiOptions = $fungsiEnumClass ? $fungsiEnumClass::cases() : [];
         $kondisiOptions = $kondisiEnumClass ? $kondisiEnumClass::cases() : [];
-
-        $pathTandaTangan = $detail->jalur_berkas_tanda_tangan;
-
-        $tandaTanganTersedia =
-            $pathTandaTangan && \Illuminate\Support\Facades\Storage::disk('public')->exists($pathTandaTangan);
     @endphp
 
     <div class="survey-edit-page">
@@ -184,6 +179,28 @@
                 </div>
             </div>
 
+
+            <div class="survey-edit-card">
+                <div class="survey-card-header">
+                    <h5>Dokumentasi</h5>
+                </div>
+
+                <div class="survey-form-grid">
+                    @foreach (\App\Models\Survei::KATEGORI_FOTO as $kategori => $label)
+                        <figure class="survey-documentation-photo">
+                            <figcaption>{{ $label }}</figcaption>
+                            @if ($detail->getAttribute('jalur_berkas_' . $kategori))
+                                @php($urlFoto = route('survey.foto', ['survei' => $detail, 'kategori' => $kategori]))
+                                <a href="{{ $urlFoto }}">
+                                    <img src="{{ $urlFoto }}" alt="{{ $label }}" loading="lazy">
+                                </a>
+                            @else
+                                <small>Belum ada foto.</small>
+                            @endif
+                        </figure>
+                    @endforeach
+                </div>
+            </div>
 
             {{-- INFORMASI STATUS --}}
             <div class="survey-edit-card">
@@ -427,42 +444,29 @@
             color: #fff;
         }
 
-        .survey-signature-container {
-            padding: 22px;
+        .survey-documentation-photo {
+            min-width: 0;
+            margin: 0;
         }
 
-        .survey-signature-image {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            max-width: 420px;
-            min-height: 150px;
-            padding: 16px;
-            border: 1px dashed var(--edit-border);
-            border-radius: 10px;
-            background: #fff;
-        }
-
-        .survey-signature-image img {
-            display: block;
-            max-width: 100%;
-            max-height: 220px;
-            object-fit: contain;
-        }
-
-        .survey-empty {
-            padding: 25px;
-            text-align: center;
-            color: var(--edit-muted);
-        }
-
-        .survey-empty i {
-            font-size: 28px;
-        }
-
-        .survey-empty p {
-            margin: 8px 0 0;
+        .survey-documentation-photo figcaption {
+            margin-bottom: 8px;
             font-size: 13px;
+            font-weight: 600;
+        }
+
+        .survey-documentation-photo img {
+            display: block;
+            width: 100%;
+            height: 220px;
+            object-fit: contain;
+            border: 1px solid var(--edit-border);
+            border-radius: 10px;
+            background: var(--edit-bg);
+        }
+
+        .survey-documentation-photo small {
+            color: var(--edit-muted);
         }
 
         .survey-status-info {

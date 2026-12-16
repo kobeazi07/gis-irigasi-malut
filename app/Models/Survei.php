@@ -21,6 +21,9 @@ use Illuminate\Database\Eloquent\Model;
     'lintang',
     'bujur',
     'jalur_berkas_foto',
+    'jalur_berkas_dokumentasi_bangunan_utama',
+    'jalur_berkas_dokumentasi_bangunan_irigasi',
+    'jalur_berkas_dokumentasi_bangunan_irigasi_sisi_lain',
     'arcgis_object_id',
 ])]
 class Survei extends Model
@@ -31,6 +34,13 @@ class Survei extends Model
     public const CREATED_AT = 'dibuat_pada';
 
     public const UPDATED_AT = 'diperbarui_pada';
+
+    public const KATEGORI_FOTO = [
+        'foto' => 'Foto Kondisi Bangunan',
+        'dokumentasi_bangunan_utama' => 'Dokumentasi Bangunan Utama (Foto dari sisi berbeda)',
+        'dokumentasi_bangunan_irigasi' => 'Dokumentasi Bangunan Irigasi',
+        'dokumentasi_bangunan_irigasi_sisi_lain' => 'Dokumentasi Bangunan Irigasi (Foto dari sisi berbeda)',
+    ];
 
     protected $table = 'survei';
 

@@ -45,16 +45,11 @@
                     @foreach ($maps as $index => $map)
                         <div id="panel-{{ $map->id }}" role="tabpanel" aria-labelledby="tab-{{ $map->id }}"
                             class="{{ $index === 0 ? '' : 'hidden' }}" data-map-panel>
-                            @php
-                                $embedUrl = null;
-
-                                if (preg_match('/src=["\']([^"\']+)["\']/i', $map->embed, $matches)) {
-                                    $embedUrl = html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                                }
-                            @endphp
+                            @php($embedUrl = $map->embedUrl())
 
                             @if ($embedUrl)
-                                <iframe title="Peta 360 {{ $map->di }}" src="{{ $index === 0 ? $embedUrl : '' }}"
+                                <iframe title="Peta 360 {{ $map->di }}"
+                                    @if ($index === 0) src="{{ $embedUrl }}" @endif
                                     data-src="{{ $embedUrl }}" width="100%" height="550" frameborder="0"
                                     allow="autoplay; accelerometer; gyroscope; fullscreen; xr-spatial-tracking"
                                     allowfullscreen loading="lazy" class="block w-full"></iframe>
@@ -108,7 +103,7 @@
                         if (active) {
                             const iframe = panel.querySelector('iframe');
 
-                            if (iframe && !iframe.src) {
+                            if (iframe && !iframe.hasAttribute('src')) {
                                 iframe.src = iframe.dataset.src;
                             }
                         }

@@ -103,11 +103,13 @@
 
                     <x-dasher.card class="survey-form-card">
                         <h2>Dokumentasi</h2>
-                        <p id="survey-photo-help" class="dasher:text-dashboard-label dasher:text-muted">Pilih satu foto
-                            JPEG, PNG, atau WebP, maksimal 10 MB.</p>
-                        <x-dasher.text-input id="survey-photo" type="file" name="foto" label="Foto bangunan"
-                            accept="image/jpeg,image/png,image/webp" aria-describedby="survey-photo-help" :error="$errors->first('foto')"
-                            class="dasher:py-2" required />
+                        <p id="survey-photo-help" class="dasher:text-dashboard-label dasher:text-muted">Unggah satu foto
+                            per kolom dalam format JPEG, PNG, atau WebP. Ukuran maksimal 10 MB per foto.</p>
+                        @foreach (\App\Models\Survei::KATEGORI_FOTO as $field => $label)
+                            <x-dasher.text-input :id="str_replace('_', '-', $field)" type="file" :name="$field" :label="$label"
+                                accept="image/jpeg,image/png,image/webp" aria-describedby="survey-photo-help"
+                                :error="$errors->first($field)" class="dasher:py-2" required />
+                        @endforeach
                     </x-dasher.card>
 
                     <x-dasher.card class="survey-form-card">

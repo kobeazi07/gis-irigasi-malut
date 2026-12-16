@@ -5,6 +5,7 @@ namespace App\Http\Requests;
 use App\Enum\FungsiBangunan;
 use App\Enum\JenisBangunan;
 use App\Enum\KondisiBangunan;
+use App\Models\Survei;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -15,7 +16,7 @@ class SimpanSurveiRequest extends FormRequest
     /** @return array<string, list<mixed>> */
     public function rules(): array
     {
-        return [
+        $rules = [
             'client_uuid' => ['required', 'uuid'],
             'jenis_bangunan' => ['required', Rule::enum(JenisBangunan::class)],
             'tipe_bangunan' => ['required', 'string', 'max:255'],
@@ -24,14 +25,19 @@ class SimpanSurveiRequest extends FormRequest
             'tanggal_survei' => ['required', 'date_format:Y-m-d'],
             'lintang' => ['required', 'numeric', 'between:-90,90'],
             'bujur' => ['required', 'numeric', 'between:-180,180'],
-            'foto' => ['bail', 'required', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'],
         ];
+
+        foreach (array_keys(Survei::KATEGORI_FOTO) as $field) {
+            $rules[$field] = ['bail', 'nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:10240'];
+        }
+
+        return $rules;
     }
 
     /** @return array<string, string> */
     public function messages(): array
     {
-        return [
+        $messages = [
             'client_uuid.required' => 'Identitas draft survei tidak ditemukan.',
             'client_uuid.uuid' => 'Identitas draft survei tidak valid.',
             'jenis_bangunan.required' => 'Pilih jenis bangunan.',
@@ -51,11 +57,15 @@ class SimpanSurveiRequest extends FormRequest
             'bujur.required' => 'Isi bujur bangunan.',
             'bujur.numeric' => 'Bujur harus berupa angka.',
             'bujur.between' => 'Bujur harus berada di antara −180 dan 180.',
-            'foto.required' => 'Pilih satu foto bangunan.',
-            'foto.uploaded' => 'Foto gagal diunggah. Pilih kembali foto dan coba lagi.',
-            'foto.file' => 'Unggah satu berkas foto.',
-            'foto.max' => 'Ukuran foto maksimal 10 MB.',
-            'foto.mimes' => 'Unggah foto dalam format JPEG, PNG, atau WebP.',
         ];
+
+        foreach (array_keys(Survei::KATEGORI_FOTO) as $field) {
+            $messages["{$field}.uploaded"] = 'Foto gagal diunggah. Pilih kembali foto dan coba lagi.';
+            $messages["{$field}.file"] = 'Unggah satu berkas foto.';
+            $messages["{$field}.max"] = 'Ukuran foto maksimal 10 MB.';
+            $messages["{$field}.mimes"] = 'Unggah foto dalam format JPEG, PNG, atau WebP.';
+        }
+
+        return $messages;
     }
 }
