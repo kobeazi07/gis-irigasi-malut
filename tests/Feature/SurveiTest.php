@@ -10,6 +10,8 @@ use App\Models\ArcGISConnection;
 use App\Models\Survei;
 use App\Models\User;
 use App\Services\ArcGIS\Survey123Service;
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\UploadedFile;
@@ -147,6 +149,64 @@ class SurveiTest extends TestCase
             ->assertDontSee($survei->jalur_berkas_foto);
     }
 
+    public function test_empat_foto_survei_tersimpan_dan_tampil_sesuai_kategori(): void
+    {
+        $this->actingAs(User::factory()->create())->withoutVite();
+        $disk = Storage::fake('local');
+        $foto = [
+            'foto' => UploadedFile::fake()->image('kondisi.jpg', 800, 600),
+            'dokumentasi_bangunan_utama' => UploadedFile::fake()->image('bangunan-utama.png', 800, 480),
+            'dokumentasi_bangunan_irigasi' => UploadedFile::fake()->image('irigasi.jpg', 640, 480),
+            'dokumentasi_bangunan_irigasi_sisi_lain' => UploadedFile::fake()->image('irigasi-sisi-lain.png', 640, 360),
+        ];
+        $label = [
+            'Foto Kondisi Bangunan',
+            'Dokumentasi Bangunan Utama (Foto dari sisi berbeda)',
+            'Dokumentasi Bangunan Irigasi',
+            'Dokumentasi Bangunan Irigasi (Foto dari sisi berbeda)',
+        ];
+
+        $form = $this->get('/survey/create')->assertOk()->assertSeeInOrder($label);
+        $dokumen = new DOMDocument;
+        $dokumen->loadHTML($form->getContent(), LIBXML_NOERROR | LIBXML_NOWARNING);
+        $xpath = new DOMXPath($dokumen);
+        foreach (array_keys($foto) as $field) {
+            $this->assertSame(1.0, $xpath->evaluate('count(//input[@type="file" and @name="'.$field.'" and @required])'));
+        }
+
+        $this->post('/survey', [...$this->dataSurvei(), ...$foto])->assertRedirect('/survey');
+
+        $survei = Survei::sole();
+        $detail = $this->get(route('survey.detail', $survei->id))->assertOk()->assertSeeInOrder($label);
+        foreach ($foto as $field => $berkas) {
+            $jalur = $survei->getAttribute('jalur_berkas_'.$field);
+            $disk->assertExists($jalur);
+            $this->assertSame($berkas->get(), $disk->get($jalur));
+
+            $url = route('survey.foto', ['survei' => $survei, 'kategori' => $field]);
+            $detail->assertSeeHtml('src="'.$url.'"')->assertDontSee($jalur);
+            $this->get($url)->assertOk()->assertStreamedContent($berkas->get());
+        }
+    }
+
+    public function test_server_menerima_survei_tanpa_foto(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $disk = Storage::fake('local');
+        $data = $this->dataSurvei();
+
+        $this->postJson('/survey', $data)->assertCreated();
+
+        $this->assertDatabaseHas('survei', [
+            'client_uuid' => $data['client_uuid'],
+            'jalur_berkas_foto' => null,
+            'jalur_berkas_dokumentasi_bangunan_utama' => null,
+            'jalur_berkas_dokumentasi_bangunan_irigasi' => null,
+            'jalur_berkas_dokumentasi_bangunan_irigasi_sisi_lain' => null,
+        ]);
+        $disk->assertDirectoryEmpty('/');
+    }
+
     public function test_sinkronisasi_ulang_uuid_survei_mempertahankan_foto_awal(): void
     {
         $this->actingAs(User::factory()->create());
@@ -171,6 +231,8 @@ class SurveiTest extends TestCase
 
         $this->assertDatabaseCount('survei', 1);
         $this->assertSame([$survei->jalur_berkas_foto], $disk->allFiles());
+        $this->get(route('survey.foto', ['survei' => $survei, 'kategori' => 'foto']))->assertOk();
+        $this->get(route('survey.foto', ['survei' => $survei, 'kategori' => 'dokumentasi_bangunan_utama']))->assertNotFound();
     }
 
     public function test_data_dan_foto_survei_divalidasi_di_backend(): void
@@ -194,13 +256,22 @@ class SurveiTest extends TestCase
             ->assertSessionHasErrors(['jenis_bangunan', 'fungsi_bangunan', 'kondisi_bangunan', 'tipe_bangunan', 'tanggal_survei', 'lintang', 'bujur', 'foto'])
             ->assertSessionHasInput('bujur', '180.000001');
 
-        $this->post('/survey', $this->dataSurvei())
-            ->assertSessionHasErrors('foto');
-
         $this->post('/survey', [
             ...$this->dataSurvei(),
             'foto' => [UploadedFile::fake()->image('satu.jpg'), UploadedFile::fake()->image('dua.jpg')],
         ])->assertSessionHasErrors('foto');
+
+        $this->post('/survey', [
+            ...$this->dataSurvei(),
+            'foto' => UploadedFile::fake()->image('kondisi.jpg'),
+            'dokumentasi_bangunan_utama' => UploadedFile::fake()->image('terlalu-besar.png')->size(10241),
+            'dokumentasi_bangunan_irigasi' => $bukanFoto,
+            'dokumentasi_bangunan_irigasi_sisi_lain' => [UploadedFile::fake()->image('irigasi.jpg')],
+        ])->assertSessionHasErrors([
+            'dokumentasi_bangunan_utama',
+            'dokumentasi_bangunan_irigasi',
+            'dokumentasi_bangunan_irigasi_sisi_lain',
+        ]);
 
         $this->assertDatabaseCount('survei', 0);
         $disk->assertDirectoryEmpty('/');
@@ -220,6 +291,9 @@ class SurveiTest extends TestCase
         $this->post('/survey', [
             ...$this->dataSurvei(),
             'foto' => UploadedFile::fake()->image('pintu-air.png', 800, 600),
+            'dokumentasi_bangunan_utama' => UploadedFile::fake()->image('bangunan-utama.jpg'),
+            'dokumentasi_bangunan_irigasi' => UploadedFile::fake()->image('irigasi.jpg'),
+            'dokumentasi_bangunan_irigasi_sisi_lain' => UploadedFile::fake()->image('irigasi-sisi-lain.jpg'),
         ])->assertRedirect('/survey/create')
             ->assertSessionHasInput('tipe_bangunan', 'Pintu air')
             ->assertSessionHas('error')

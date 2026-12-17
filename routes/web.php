@@ -10,6 +10,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\PelaporanKerusakanController;
 use App\Http\Controllers\SurveiController;
 use App\Models\ArcGISConnection;
+use App\Models\Survei;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Route;
 
@@ -119,6 +120,9 @@ Route::post('/storesurvey', [DashboardController::class, 'storesurvey'])->name('
 Route::prefix('survey')->name('survey.')->middleware('auth:web')->controller(SurveiController::class)->group(function (): void {
     Route::get('/', 'index')->name('index');
     Route::get('/detail/{id}', 'detail')->name('detail');
+    Route::get('/detail/{survei}/foto/{kategori}', 'foto')
+        ->whereIn('kategori', array_keys(Survei::KATEGORI_FOTO))
+        ->name('foto');
     Route::get('/create', 'create')->name('create');
     Route::post('/', 'store')->name('store');
     Route::post('/{id}', 'update')->name('update');

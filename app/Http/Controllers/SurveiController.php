@@ -8,8 +8,8 @@ use App\Services\ArcGIS\ArcGISAuthService;
 use App\Services\ArcGIS\Survey123Service;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use RuntimeException;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use Throwable;
 
 class SurveiController extends Controller
@@ -159,19 +160,31 @@ class SurveiController extends Controller
     public function detail($id)
     {
         $detail = Survei::findorfail($id);
+
         return view('dashboard.pages.survey.detail', compact('detail'));
     }
+
+    public function foto(Survei $survei, string $kategori): StreamedResponse
+    {
+        $jalur = $survei->getAttribute('jalur_berkas_'.$kategori);
+        $disk = Storage::disk('local');
+
+        abort_unless($jalur && $disk->exists($jalur), 404);
+
+        return $disk->response($jalur, headers: ['X-Content-Type-Options' => 'nosniff']);
+    }
+
     public function create(): View
     {
         return view('dashboard.pages.survey.tambah');
     }
 
-
     public function store(SimpanSurveiRequest $request): RedirectResponse|JsonResponse
     {
-        $data = Arr::except($request->validated(), ['foto']);
+        $fieldFoto = array_keys(Survei::KATEGORI_FOTO);
+        $data = Arr::except($request->validated(), $fieldFoto);
         $disk = Storage::disk('local');
-        $jalur = null;
+        $jalurFoto = [];
 
         $clientUuid = $data['client_uuid'];
 
@@ -200,23 +213,29 @@ class SurveiController extends Controller
         }
 
         try {
-            $jalur = $disk->putFile('foto-survei', $request->file('foto'));
+            foreach ($fieldFoto as $field) {
+                $foto = $request->file($field);
+                if ($foto === null) {
+                    continue;
+                }
 
-            if ($jalur === false) {
-                throw new RuntimeException('Berkas foto survei gagal disimpan.');
+                $jalur = $disk->putFile('foto-survei', $foto);
+                if ($jalur === false) {
+                    throw new RuntimeException('Berkas foto survei gagal disimpan.');
+                }
+
+                $jalurFoto['jalur_berkas_'.$field] = $jalur;
             }
 
             $survei = Survei::query()->create([
                 ...$data,
+                ...$jalurFoto,
                 'lintang' => round((float) $data['lintang'], 6),
                 'bujur' => round((float) $data['bujur'], 6),
-                'jalur_berkas_foto' => $jalur,
                 'status' => 'draft',
             ]);
         } catch (Throwable $error) {
-            if (is_string($jalur)) {
-                $disk->delete($jalur);
-            }
+            $disk->delete(array_values($jalurFoto));
 
             // Menangani kemungkinan UUID yang sama masuk bersamaan.
             $surveiLama = Survei::query()

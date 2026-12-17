@@ -42,27 +42,19 @@
                 <div class="overflow-hidden rounded-xl bg-black">
 
                     @foreach ($maps as $index => $map)
-                        @php
-                            $embedUrl = null;
-
-                            if (!empty($map->embed)) {
-                                if (
-                                    preg_match(
-                                        '~<iframe\b[^>]*\bsrc\s*=\s*["\']([^"\']+)["\']~i',
-                                        $map->embed,
-                                        $matches,
-                                    )
-                                ) {
-                                    $embedUrl = html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
-                                }
-                            }
-                        @endphp
-
                         <div id="panel-{{ $map->id }}" role="tabpanel" aria-labelledby="tab-{{ $map->id }}"
                             class="{{ $index === 0 ? '' : 'hidden' }}" data-map-panel>
+                            @php
+                                $embedUrl = null;
+
+                                if (preg_match('/src=["\']([^"\']+)["\']/i', $map->embed, $matches)) {
+                                    $embedUrl = html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+                                }
+                            @endphp
 
                             @if ($embedUrl)
-                                <iframe title="Peta 360 {{ $map->di }}" src="{{ $index === 0 ? $embedUrl : '' }}"
+                                <iframe title="Peta 360 {{ $map->di }}"
+                                    @if ($index === 0) src="{{ $embedUrl }}" @endif
                                     data-src="{{ $embedUrl }}" width="100%" height="550" frameborder="0"
                                     scrolling="no"
                                     allow="autoplay; accelerometer; gyroscope; fullscreen; xr-spatial-tracking"
@@ -94,61 +86,49 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
 
-            const tabs = document.querySelectorAll('[data-tab-target]');
-            const panels = document.querySelectorAll('[data-map-panel]');
+        const tabs = document.querySelectorAll('[data-tab-target]');
+        const panels = document.querySelectorAll('[data-map-panel]');
 
-            function activateTab(tab) {
+        function activateTab(tab) {
 
-                const targetId = tab.dataset.tabTarget;
+            const targetId = tab.dataset.tabTarget;
 
-                // Update tampilan tab.
-                tabs.forEach(function(item) {
+            // Update tampilan tab.
+            tabs.forEach(function(item) {
 
-                    const active = item === tab;
+                const active = item === tab;
 
-                    item.setAttribute(
-                        'aria-selected',
-                        active ? 'true' : 'false'
-                    );
+                item.setAttribute(
+                    'aria-selected',
+                    active ? 'true' : 'false'
+                );
 
-                    item.classList.toggle('active', active);
-                    item.classList.toggle('border-b-2', active);
-                    item.classList.toggle('border-landing-accent', active);
-                    item.classList.toggle('text-landing-accent', active);
-                    item.classList.toggle('text-landing-muted', !active);
-                });
-
-                // Update panel peta.
-                panels.forEach(function(panel) {
-
-                    const active = panel.id === targetId;
-
-                    panel.classList.toggle('hidden', !active);
-
-                    if (active) {
-
-                        const iframe = panel.querySelector('iframe');
-
-                        // Muat iframe ketika tab pertama kali dipilih.
-                        if (
-                            iframe &&
-                            !iframe.getAttribute('src') &&
-                            iframe.dataset.src
-                        ) {
-                            iframe.setAttribute('src', iframe.dataset.src);
-                        }
-                    }
-                });
-            }
-
-            // Event klik tab.
-            tabs.forEach(function(tab) {
-
-                tab.addEventListener('click', function() {
-                    activateTab(tab);
-                });
-
+                item.classList.toggle('active', active);
+                item.classList.toggle('border-b-2', active);
+                item.classList.toggle('border-landing-accent', active);
+                item.classList.toggle('text-landing-accent', active);
+                item.classList.toggle('text-landing-muted', !active);
             });
+
+            // Update panel peta.
+            panels.forEach(function(panel) {
+
+                const active = panel.id === targetId;
+
+                panel.classList.toggle('hidden', !active);
+
+                if (active) {
+
+                    const iframe = panel.querySelector('iframe');
+
+                    if (iframe && !iframe.src) {
+                        iframe.src = iframe.dataset.src;
+                    }
+                }
+            });
+        });
+
+        });
 
         });
     </script>
