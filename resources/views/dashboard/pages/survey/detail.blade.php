@@ -178,9 +178,19 @@
 
                 </div>
             </div>
+            <x-dasher.card class="survey-form-card">
+                <h2>Dokumentasi</h2>
+                <p id="survey-photo-help" class="dasher:text-dashboard-label dasher:text-muted">Unggah satu foto
+                    per kolom dalam format JPEG, PNG, atau WebP. Ukuran maksimal 10 MB per foto.</p>
+                @foreach (\App\Models\Survei::KATEGORI_FOTO as $field => $label)
+                    <x-dasher.text-input :id="str_replace('_', '-', $field)" type="file" :name="$field" :label="$label"
+                        accept="image/jpeg,image/png,image/webp" aria-describedby="survey-photo-help" :error="$errors->first($field)"
+                        class="dasher:py-2" />
+                @endforeach
+            </x-dasher.card>
 
 
-            <div class="survey-edit-card">
+            <div class="survey-edit-card" style="margin-top: 20px;">
                 <div class="survey-card-header">
                     <h5>Dokumentasi</h5>
                 </div>

@@ -3,6 +3,11 @@
 namespace App\Services\ArcGIS;
 
 use Illuminate\Support\Facades\Http;
+use Illuminate\Http\Request;
+use App\Models\Survei;
+use Illuminate\Support\Facades\Storage;
+
+
 use RuntimeException;
 
 class Survey123Service
@@ -232,5 +237,213 @@ class Survey123Service
         }
 
         return $deleteResult;
+    }
+
+
+    // private function updateSurveyPhotos(Request $request, Survei $survei): void
+    // {
+    //     $mappings = [
+    //         'foto' => 'jalur_berkas_foto',
+
+    //         'dokumentasi_bangunan_utama'
+    //         => 'jalur_berkas_dokumentasi_bangunan_utama',
+
+    //         'dokumentasi_bangunan_irigasi'
+    //         => 'jalur_berkas_dokumentasi_bangunan_irigasi',
+
+    //         'dokumentasi_bangunan_irigasi_sisi_lain'
+    //         => 'jalur_berkas_dokumentasi_bangunan_irigasi_sisi_lain',
+    //     ];
+
+    //     $newPaths = [];
+    //     $oldPaths = [];
+
+    //     foreach ($mappings as $input => $column) {
+
+    //         // Pertahankan foto lama jika tidak ada upload baru
+    //         if (!$request->hasFile($input)) {
+    //             continue;
+    //         }
+
+    //         $file = $request->file($input);
+
+    //         if (!$file->isValid()) {
+    //             throw new RuntimeException(
+    //                 "File {$input} tidak valid."
+    //             );
+    //         }
+
+    //         // Simpan foto baru
+    //         $newPath = $file->store('foto-survei', 'local');
+
+    //         if (!$newPath) {
+    //             throw new RuntimeException(
+    //                 "Gagal menyimpan foto {$input}."
+    //             );
+    //         }
+
+    //         $newPaths[$column] = $newPath;
+
+    //         // Simpan path foto lama untuk dibersihkan
+    //         if ($survei->{$column}) {
+    //             $oldPaths[] = $survei->{$column};
+    //         }
+    //     }
+
+    //     // Update database jika terdapat foto baru
+    //     if (!empty($newPaths)) {
+
+    //         foreach ($newPaths as $column => $path) {
+    //             $survei->{$column} = $path;
+    //         }
+
+    //         $survei->save();
+
+    //         // Hapus file lama setelah database berhasil disimpan
+    //         foreach ($oldPaths as $oldPath) {
+    //             Storage::disk('local')->delete($oldPath);
+    //         }
+    //     }
+    // }
+
+
+
+
+
+    public function uploadAttachmentFromPath(
+        int $objectId,
+        string $filePath,
+        string $keywords
+    ): array {
+
+        $absolutePath = Storage::disk('local')->path($filePath);
+
+        if (!is_file($absolutePath)) {
+            throw new RuntimeException(
+                "File attachment tidak ditemukan: {$absolutePath}"
+            );
+        }
+
+        $file = fopen($absolutePath, 'rb');
+
+        if ($file === false) {
+            throw new RuntimeException(
+                "File tidak dapat dibuka: {$filePath}"
+            );
+        }
+
+        try {
+
+            $url = $this->layerUrl()
+                . '/'
+                . $objectId
+                . '/addAttachment';
+
+            $response = Http::timeout(120)
+                ->attach(
+                    'attachment',
+                    $file,
+                    basename($absolutePath)
+                )
+                ->post($url, $this->parameters([
+                    'f' => 'json',
+                    'keywords' => $keywords,
+                ]));
+
+            if (!$response->successful()) {
+                throw new RuntimeException(
+                    'HTTP Error ' . $response->status()
+                        . ': ' . $response->body()
+                );
+            }
+
+            $data = $response->json();
+
+            if (isset($data['error'])) {
+                throw new RuntimeException(
+                    $data['error']['message']
+                        ?? 'ArcGIS attachment error.'
+                );
+            }
+
+            $result = $data['addAttachmentResult'] ?? null;
+
+            if (!$result || !($result['success'] ?? false)) {
+                throw new RuntimeException(
+                    $result['error']['description']
+                        ?? 'Upload attachment gagal.'
+                );
+            }
+
+            return $result;
+        } finally {
+
+            if (is_resource($file)) {
+                fclose($file);
+            }
+        }
+    }
+
+    public function deleteAttachment(
+        int $objectId,
+        int $attachmentId
+    ): array {
+        $url = $this->layerUrl()
+            . '/'
+            . $objectId
+            . '/deleteAttachments';
+
+        $response = Http::asForm()
+            ->timeout(120)
+            ->post($url, $this->parameters([
+                'f' => 'json',
+                'attachmentIds' => (string) $attachmentId,
+            ]));
+
+        if (!$response->successful()) {
+            throw new RuntimeException($response->body());
+        }
+
+        $data = $response->json();
+
+        if (isset($data['error'])) {
+            throw new RuntimeException(
+                $data['error']['message'] ?? 'Gagal menghapus attachment.'
+            );
+        }
+
+        $result = $data['deleteAttachmentResults'][0] ?? null;
+
+        if (!$result || !($result['success'] ?? false)) {
+            throw new RuntimeException(
+                $result['error']['description'] ?? 'Delete attachment gagal.'
+            );
+        }
+
+        return $result;
+    }
+    public function getAttachments(int $objectId): array
+    {
+        $url = $this->layerUrl() . '/queryAttachments';
+
+        $response = Http::get($url, $this->parameters([
+            'f' => 'json',
+            'objectIds' => (string) $objectId,
+            'returnMetadata' => 'true',
+        ]));
+
+        if (!$response->successful()) {
+            throw new RuntimeException($response->body());
+        }
+
+        $data = $response->json();
+
+        if (isset($data['error'])) {
+            throw new RuntimeException(
+                $data['error']['message'] ?? 'Gagal membaca attachment.'
+            );
+        }
+
+        return $data['attachmentGroups'][0]['attachmentInfos'] ?? [];
     }
 }

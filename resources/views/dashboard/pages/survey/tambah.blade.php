@@ -26,8 +26,7 @@
             </header>
 
             <form method="post" action="{{ route('survey.store') }}" enctype="multipart/form-data"
-                class="dasher:grid dasher:gap-5" data-survey-form
-                data-survey-user="{{ auth()->id() }}">
+                class="dasher:grid dasher:gap-5" data-survey-form data-survey-user="{{ auth()->id() }}">
                 @csrf
 
                 <input type="hidden" name="client_uuid"
