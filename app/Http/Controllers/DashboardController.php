@@ -310,6 +310,11 @@ class DashboardController extends Controller
         // 9. METRIK DASHBOARD
         // ==========================================
 
+
+        // ==========================================
+        // 9. METRIK DASHBOARD
+        // ==========================================
+
         $totalDI = count(
             $dashboard['irrigation_summary'] ?? []
         );
@@ -324,7 +329,7 @@ class DashboardController extends Controller
                     '.'
                 ),
                 'Hektare (Ha)',
-                'orders',
+                'padi',
             ],
             [
                 'Luas Potensial',
@@ -335,7 +340,7 @@ class DashboardController extends Controller
                     '.'
                 ),
                 'Hektare (Ha)',
-                'revenue',
+                'growth',
             ],
             [
                 'Luas Fungsional',
@@ -346,13 +351,13 @@ class DashboardController extends Controller
                     '.'
                 ),
                 'Hektare (Ha)',
-                'conversion',
+                'functional',
             ],
             [
                 'Jumlah Daerah Irigasi',
                 $totalDI,
                 'Daerah Irigasi',
-                'orders',
+                'calculator',
             ],
         ];
 

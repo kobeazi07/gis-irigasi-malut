@@ -23,46 +23,57 @@
             @if ($maps->isNotEmpty())
 
                 {{-- Navigation Tabs --}}
-                <div class="flex gap-2 overflow-x-auto border-b border-landing-control-border" role="tablist">
-
+                <div class="flex gap-2 overflow-x-auto border-b border-landing-control-border" role="tablist"
+                    aria-label="Daftar Daerah Irigasi">
                     @foreach ($maps as $index => $map)
                         <button type="button" id="tab-{{ $map->id }}" data-tab-target="panel-{{ $map->id }}"
                             role="tab" aria-controls="panel-{{ $map->id }}"
                             aria-selected="{{ $index === 0 ? 'true' : 'false' }}"
                             class="map-tab shrink-0 px-5 py-3 text-sm font-semibold transition
-                                {{ $index === 0
-                                    ? 'active border-b-2 border-landing-accent text-landing-accent'
-                                    : 'text-landing-muted hover:text-landing-accent' }}">
+                            {{ $index === 0
+                                ? 'active border-b-2 border-landing-accent text-landing-accent'
+                                : 'text-landing-muted hover:text-landing-accent' }}">
                             {{ $map->di }}
                         </button>
                     @endforeach
-
                 </div>
 
                 {{-- Peta Embed --}}
                 <div class="overflow-hidden rounded-xl bg-black">
 
                     @foreach ($maps as $index => $map)
-                        <div id="panel-{{ $map->id }}" role="tabpanel" aria-labelledby="tab-{{ $map->id }}"
-                            class="{{ $index === 0 ? '' : 'hidden' }}" data-map-panel>
-                            @php
-                                $embedUrl = null;
+                        @php
+                            $embedUrl = null;
 
-                                if (preg_match('/src=["\']([^"\']+)["\']/i', $map->embed, $matches)) {
+                            if (!empty($map->embed)) {
+                                if (
+                                    preg_match(
+                                        '~<iframe\b[^>]*\bsrc\s*=\s*["\']([^"\']+)["\']~i',
+                                        $map->embed,
+                                        $matches,
+                                    )
+                                ) {
                                     $embedUrl = html_entity_decode($matches[1], ENT_QUOTES | ENT_HTML5, 'UTF-8');
                                 }
-                            @endphp
+                            }
+                        @endphp
+
+                        <div id="panel-{{ $map->id }}" role="tabpanel" aria-labelledby="tab-{{ $map->id }}"
+                            class="{{ $index === 0 ? '' : 'hidden' }}" data-map-panel>
 
                             @if ($embedUrl)
                                 <iframe title="Peta 360 {{ $map->di }}" src="{{ $index === 0 ? $embedUrl : '' }}"
                                     data-src="{{ $embedUrl }}" width="100%" height="550" frameborder="0"
+                                    scrolling="no"
                                     allow="autoplay; accelerometer; gyroscope; fullscreen; xr-spatial-tracking"
-                                    allowfullscreen loading="lazy" class="block w-full"></iframe>
+                                    allowfullscreen loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+                                    class="block w-full"></iframe>
                             @else
                                 <div class="flex min-h-[300px] items-center justify-center text-white">
                                     Embed Peta 360 belum tersedia.
                                 </div>
                             @endif
+
                         </div>
                     @endforeach
 
@@ -82,39 +93,63 @@
     {{-- Navigation Tabs Script --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+
             const tabs = document.querySelectorAll('[data-tab-target]');
             const panels = document.querySelectorAll('[data-map-panel]');
 
-            tabs.forEach(function(tab) {
-                tab.addEventListener('click', function() {
-                    const targetId = tab.dataset.tabTarget;
+            function activateTab(tab) {
 
-                    tabs.forEach(function(item) {
-                        const active = item === tab;
+                const targetId = tab.dataset.tabTarget;
 
-                        item.setAttribute('aria-selected', active ? 'true' : 'false');
-                        item.classList.toggle('active', active);
-                        item.classList.toggle('border-b-2', active);
-                        item.classList.toggle('border-landing-accent', active);
-                        item.classList.toggle('text-landing-accent', active);
-                        item.classList.toggle('text-landing-muted', !active);
-                    });
+                // Update tampilan tab.
+                tabs.forEach(function(item) {
 
-                    panels.forEach(function(panel) {
-                        const active = panel.id === targetId;
+                    const active = item === tab;
 
-                        panel.classList.toggle('hidden', !active);
+                    item.setAttribute(
+                        'aria-selected',
+                        active ? 'true' : 'false'
+                    );
 
-                        if (active) {
-                            const iframe = panel.querySelector('iframe');
-
-                            if (iframe && !iframe.src) {
-                                iframe.src = iframe.dataset.src;
-                            }
-                        }
-                    });
+                    item.classList.toggle('active', active);
+                    item.classList.toggle('border-b-2', active);
+                    item.classList.toggle('border-landing-accent', active);
+                    item.classList.toggle('text-landing-accent', active);
+                    item.classList.toggle('text-landing-muted', !active);
                 });
+
+                // Update panel peta.
+                panels.forEach(function(panel) {
+
+                    const active = panel.id === targetId;
+
+                    panel.classList.toggle('hidden', !active);
+
+                    if (active) {
+
+                        const iframe = panel.querySelector('iframe');
+
+                        // Muat iframe ketika tab pertama kali dipilih.
+                        if (
+                            iframe &&
+                            !iframe.getAttribute('src') &&
+                            iframe.dataset.src
+                        ) {
+                            iframe.setAttribute('src', iframe.dataset.src);
+                        }
+                    }
+                });
+            }
+
+            // Event klik tab.
+            tabs.forEach(function(tab) {
+
+                tab.addEventListener('click', function() {
+                    activateTab(tab);
+                });
+
             });
+
         });
     </script>
 @endsection
