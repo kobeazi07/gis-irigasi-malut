@@ -19,9 +19,11 @@
 
     <x-dasher.theme-bootstrap />
 
-    @vite(['resources/css/dasher.css', 'resources/css/dashboard-static.css', 'resources/js/dasher.js', 'resources/js/dashboard-static.js'])
+    @vite(['resources/css/dasher.css', 'resources/css/dashboard-static.css', 'resources/css/dashboard-survey-static.css', 'resources/js/dasher.js', 'resources/js/dashboard-static.js', 'resources/js/dashboard-survey-static.js'])
 
     @stack('page-assets')
+
+    {{-- @stack('page-assets') --}}
 </head>
 
 <body class="dasher:min-h-screen dasher:bg-canvas dasher:font-dashboard dasher:text-body dasher:antialiased">

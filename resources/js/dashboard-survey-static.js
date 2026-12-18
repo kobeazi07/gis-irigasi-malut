@@ -265,14 +265,25 @@ window.addEventListener('pageshow', () => {
     syncPendingSurveysGlobal();
 });
 
+// async function getLatestSurveyDraft(userId) {
+//     const drafts = await getAllSurveyDrafts();
+
+//     return drafts
+//         .filter(draft => draft.userId === userId)
+//         .filter(draft => !draft.synced)
+//         .sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null;
+// }
 async function getLatestSurveyDraft(userId) {
     const drafts = await getAllSurveyDrafts();
 
     return drafts
-        .filter(draft => draft.userId === userId)
+        .filter(draft => String(draft.userId) === String(userId))
         .filter(draft => !draft.synced)
+        .filter(draft => draft.pending !== true)
         .sort((a, b) => b.updatedAt - a.updatedAt)[0] ?? null;
 }
+
+
 
 // ======================================================
 // DATATABLE
@@ -1157,14 +1168,26 @@ function showOfflinePopup() {
     }
 }
 
+// offlinePopupButton?.addEventListener('click', () => {
+//     if (offlinePopup?.open) {
+//         offlinePopup.close();
+//     }
+
+//     window.location.assign(
+//         fields.dataset.surveyIndexUrl
+//     );
+//     window.location.reload();
+// });
 offlinePopupButton?.addEventListener('click', () => {
     if (offlinePopup?.open) {
         offlinePopup.close();
     }
 
-    window.location.assign(
-        fields.dataset.surveyIndexUrl
-    );
+    // Tandai agar form berikutnya dibuka dalam keadaan kosong.
+    sessionStorage.setItem('survey_create_new_form', 'true');
+
+    // Arahkan ke halaman daftar survei.
+    window.location.assign(fields.dataset.surveyIndexUrl);
 });
 
     function showOfflinePopup() {
@@ -1524,6 +1547,131 @@ offlinePopupButton?.addEventListener('click', () => {
     // RESTORE DRAFT
     // ==================================================
 
+    // try {
+    //     const previousDraft = await getLatestSurveyDraft(userId);
+
+    //     if (previousDraft) {
+    //         uuidInput.value = previousDraft.clientUuid;
+
+    //         restoreFormData(previousDraft.data);
+
+    //         savedPhotos = previousDraft.photos ?? {};
+
+    //         if (previousDraft.pending) {
+    //             showStatus(
+    //                 'Survei offline dipulihkan. Menunggu sinkronisasi.'
+    //             );
+    //         } else {
+    //             showStatus(
+    //                 'Draft sebelumnya berhasil dipulihkan.'
+    //             );
+    //         }
+    //     } else {
+    //         showStatus('Draft belum disimpan.');
+    //     }
+    // } catch (error) {
+    //     console.error('Gagal memulihkan draft:', error);
+
+    //     showStatus(
+    //         'Penyimpanan lokal tidak dapat diakses.'
+    //     );
+    // }
+    
+
+    // restoring = false;
+    // submit.disabled = false;
+
+    // ==================================================
+// RESTORE DRAFT
+// ==================================================
+
+// const createNewForm = sessionStorage.getItem(
+//     'survey_create_new_form'
+// );
+
+// if (createNewForm === 'true') {
+//     sessionStorage.removeItem('survey_create_new_form');
+
+//     // Form baru tanpa mengambil draft sebelumnya.
+//     fields.reset();
+
+//     // UUID baru untuk survei berikutnya.
+//     uuidInput.value = crypto.randomUUID();
+
+//     // Bersihkan foto dari memori form.
+//     savedPhotos = {};
+
+//     showStatus('Form survei baru siap diisi.');
+
+// } else {
+//     try {
+//         const previousDraft = await getLatestSurveyDraft(userId);
+
+//         if (previousDraft) {
+//             uuidInput.value = previousDraft.clientUuid;
+//             restoreFormData(previousDraft.data);
+//             savedPhotos = previousDraft.photos ?? {};
+
+//             showStatus('Draft sebelumnya berhasil dipulihkan.');
+//         } else {
+//             showStatus('Form survei baru siap diisi.');
+//         }
+
+//     } catch (error) {
+//         console.error('Gagal memulihkan draft:', error);
+//         showStatus('Penyimpanan lokal tidak dapat diakses.');
+//     }
+// }
+
+// restoring = false;
+// submit.disabled = false;
+// ==================================================
+// RESTORE DRAFT
+// ==================================================
+
+const createNewForm = sessionStorage.getItem(
+    'survey_create_new_form'
+);
+
+if (createNewForm === 'true') {
+    sessionStorage.removeItem('survey_create_new_form');
+
+    // Kosongkan seluruh input tanpa menghapus data IndexedDB.
+    for (const element of Array.from(fields.elements)) {
+        if (
+            element.type === 'hidden' ||
+            element.type === 'submit' ||
+            element.type === 'button' ||
+            element.type === 'reset'
+        ) {
+            continue;
+        }
+
+        if (
+            element.type === 'radio' ||
+            element.type === 'checkbox'
+        ) {
+            element.checked = false;
+        } else if (element.type === 'file') {
+            element.value = '';
+        } else if (element.tagName === 'SELECT') {
+            element.selectedIndex = 0;
+        } else {
+            element.value = '';
+        }
+
+        element.setCustomValidity?.('');
+    }
+
+    // Buat UUID baru.
+    uuidInput.value = crypto.randomUUID();
+
+    // Bersihkan foto yang tersimpan di memori form.
+    savedPhotos = {};
+
+    showStatus('Form survei baru siap diisi.');
+
+} else {
     try {
         const previousDraft = await getLatestSurveyDraft(userId);
 
@@ -1534,29 +1682,20 @@ offlinePopupButton?.addEventListener('click', () => {
 
             savedPhotos = previousDraft.photos ?? {};
 
-            if (previousDraft.pending) {
-                showStatus(
-                    'Survei offline dipulihkan. Menunggu sinkronisasi.'
-                );
-            } else {
-                showStatus(
-                    'Draft sebelumnya berhasil dipulihkan.'
-                );
-            }
+            showStatus('Draft sebelumnya berhasil dipulihkan.');
         } else {
-            showStatus('Draft belum disimpan.');
+            showStatus('Form survei baru siap diisi.');
         }
+
     } catch (error) {
         console.error('Gagal memulihkan draft:', error);
 
-        showStatus(
-            'Penyimpanan lokal tidak dapat diakses.'
-        );
+        showStatus('Penyimpanan lokal tidak dapat diakses.');
     }
+}
 
-    restoring = false;
-    submit.disabled = false;
-
+restoring = false;
+submit.disabled = false;
     // ==================================================
     // AUTOSAVE
     // ==================================================
@@ -1664,13 +1803,13 @@ offlinePopupButton?.addEventListener('click', () => {
     // ONLINE / OFFLINE
     // ==================================================
 
-    window.addEventListener('online', () => {
-        showStatus(
-            'Koneksi internet kembali. Memulai sinkronisasi...'
-        );
+    // window.addEventListener('online', () => {
+    //     showStatus(
+    //         'Koneksi internet kembali. Memulai sinkronisasi...'
+    //     );
 
-        syncPendingSurveys();
-    });
+    //     syncPendingSurveys();
+    // });
 
     window.addEventListener('offline', () => {
         showStatus(
@@ -1685,9 +1824,9 @@ offlinePopupButton?.addEventListener('click', () => {
     });
 
     // Coba sinkronisasi antrean ketika halaman dibuka.
-    if (navigator.onLine) {
-        syncPendingSurveys();
-    }
+    // if (navigator.onLine) {
+    //     syncPendingSurveys();
+    // }
 }
 // ======================================================
 // GLOBAL SYNC LISTENER
