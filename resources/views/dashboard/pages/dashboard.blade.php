@@ -14,8 +14,10 @@
     {{-- HEADER --}}
     <div class="dasher:grid dasher:gap-4 dasher:mt-4 dasher:mb-6">
 
-        <div class="dasher:flex dasher:items-center dasher:justify-between dasher:gap-3">
 
+        <div class="dasher:flex dasher:flex-col dasher:gap-4 dasher:md:flex-row dasher:md:items-center">
+
+            {{-- JUDUL DASHBOARD --}}
             <div class="dasher:min-w-0">
                 <h1 class="dasher:text-[1.375rem]/tight dasher:font-bold dasher:text-heading dasher:md:text-dashboard-title">
                     Dashboard Data Irigasi
@@ -26,11 +28,29 @@
                 </p>
             </div>
 
-            <x-dasher.badge tone="success" class="dasher:shrink-0">
-                Data ArcGIS
-            </x-dasher.badge>
+            {{-- BADGE DAN TOMBOL EXPORT DI PALING KANAN --}}
+            <div class="dasher:ml-auto dasher:flex dasher:flex-wrap dasher:items-center dasher:gap-2">
+
+                <x-dasher.badge tone="success" class="dasher:shrink-0">
+                    Data ArcGIS
+                </x-dasher.badge>
+
+                <a href="{{ route('dashboard.export.pdf', ['jenis_data' => 'Baru']) }}"
+                    style="display:inline-flex; align-items:center; gap:8px; padding:9px 16px; background-color:#2563eb; color:#fff; font-size:13px; font-weight:600; border-radius:8px; text-decoration:none; box-shadow:0 2px 4px rgba(0,0,0,.12);">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    Export Data Baru
+                </a>
+
+                <a href="{{ route('dashboard.export.pdf', ['jenis_data' => 'Awal']) }}"
+                    style="display:inline-flex; align-items:center; gap:8px; padding:9px 16px; background-color:#059669; color:#fff; font-size:13px; font-weight:600; border-radius:8px; text-decoration:none; box-shadow:0 2px 4px rgba(0,0,0,.12);">
+                    <i class="fa-solid fa-file-pdf"></i>
+                    Export Data Awal
+                </a>
+
+            </div>
 
         </div>
+
 
         {{-- NAVIGATION TAB --}}
         <div class="dasher:border-b dasher:border-divider">

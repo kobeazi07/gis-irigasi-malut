@@ -24,6 +24,7 @@ use App\Enum\StatusLaporanKerusakan;
 use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 
 class DashboardController extends Controller
@@ -378,7 +379,46 @@ class DashboardController extends Controller
         ));
     }
 
+    public function exportPdf(
+        Request $request,
+        IrrigationDashboardService $irrigationDashboard,
+        Survey123Service $surveyService
+    ) {
+        // Ambil dan validasi jenis data
+        $jenisData = ucfirst(
+            strtolower($request->query('jenis_data', 'Baru'))
+        );
 
+        if (!in_array($jenisData, ['Baru', 'Awal'], true)) {
+            $jenisData = 'Baru';
+        }
+
+        // Samakan parameter request dengan dashboard
+        $request->query->set('jenis_data', $jenisData);
+
+        // Gunakan kembali data yang dibangun oleh dashboard
+        $view = $this->index(
+            $request,
+            $irrigationDashboard,
+            $surveyService
+        );
+
+        // Ambil seluruh data dari View dashboard
+        $data = $view->getData();
+
+        // Tambahkan informasi waktu cetak
+        $data['tanggalCetak'] = now();
+
+        // Generate PDF
+        $pdf = Pdf::loadView(
+            'dashboard.pages.pdf.laporan-irigasi',
+            $data
+        )->setPaper('a4', 'landscape');
+
+        return $pdf->download(
+            'Laporan-Data-' . $jenisData . '-Irigasi.pdf'
+        );
+    }
 
     public function map()
     {

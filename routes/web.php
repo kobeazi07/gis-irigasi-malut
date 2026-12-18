@@ -41,6 +41,10 @@ Route::middleware('auth:web')->group(function (): void {
             Route::get('/ringkasan', 'index')->name('overview');
             Route::get('/dasher-kit', 'dasherKit')->name('dasher-kit');
         });
+    Route::get('/dashboard/export/pdf', [
+        DashboardController::class,
+        'exportPdf',
+    ])->name('dashboard.export.pdf');
     Route::get('/dashboard/map', [DashboardController::class, 'map'])->name('HalamanMap');
 
     Route::get('/arcgis/login', [DashboardController::class, 'login']);

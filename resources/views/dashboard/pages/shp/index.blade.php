@@ -72,7 +72,9 @@
                             <th>Daerah Irigasi</th>
                             <th>Kategori</th>
                             <th>Warna</th>
+
                             <th>Tanggal Upload</th>
+                            <th>Jenis Data</th>
                             <th>Status</th>
                             <th class="text-center">Aksi</th>
                         </tr>
@@ -130,7 +132,11 @@
                                 <td>
                                     {{ $layer->created_at?->format('d-m-Y H:i') ?? '-' }}
                                 </td>
-
+                                <td>
+                                    <span class="badge bg-success-subtle text-success">
+                                        {{ ucfirst($layer->jenis_data) }}
+                                    </span>
+                                </td>
                                 {{-- STATUS --}}
                                 <td>
                                     <span class="badge bg-success-subtle text-success">
@@ -475,8 +481,8 @@
 
         /* AKHIR CSS MODAL */
         /* =====================================
-                                                                                                   THEME
-                                                                                                ===================================== */
+                                                                                                                   THEME
+                                                                                                                ===================================== */
 
         .shp-page {
             --shp-bg: #f5f7fb;
