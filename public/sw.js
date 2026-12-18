@@ -1,53 +1,42 @@
-
 /* =========================================================
    WEBGIS IRIGASI MALUKU UTARA
-   SERVICE WORKER VERSION 12
-
+   SERVICE WORKER VERSION 13
    Laravel + Blade + JavaScript + Vite + PWA
 ========================================================= */
 
-// ==========================================
+// ======================================================
 // 1. CONFIGURATION
-// ==========================================
+// ======================================================
 
-const CACHE_NAME = 'webgis-irigasi-malut-v12';
+const CACHE_NAME = 'webgis-irigasi-malut-v13';
 const CACHE_PREFIX = 'webgis-irigasi-malut-';
 
 const OFFLINE_URL = '/offline.html';
 const VITE_MANIFEST_URL = '/build/manifest.json';
 
-// ==========================================
-// 2. FIXED PAGE CACHE KEYS
-// ==========================================
+// ======================================================
+// 2. PAGE CACHE KEYS
+// ======================================================
 
 const DASHBOARD_CACHE_KEY = '/__pwa_dashboard_cache__';
-
 const SURVEY_INDEX_CACHE_KEY = '/__pwa_survey_index_cache__';
 const SURVEY_CREATE_CACHE_KEY = '/__pwa_survey_create_cache__';
-
 const HOME_CACHE_KEY = '/__pwa_home_cache__';
 const LOGIN_CACHE_KEY = '/__pwa_login_cache__';
-
 const DAMAGE_REPORT_CACHE_KEY = '/__pwa_damage_report_cache__';
-
 const P3A_INDEX_CACHE_KEY = '/__pwa_p3a_index_cache__';
 const P3A_CREATE_CACHE_KEY = '/__pwa_p3a_create_cache__';
-
 const ADMIN_MAPS_CACHE_KEY = '/__pwa_admin_maps_cache__';
-
 const SHP_CACHE_KEY = '/__pwa_shp_cache__';
 const ADD_SHP_CACHE_KEY = '/__pwa_add_shp_cache__';
-
 const ADMIN_USERS_CACHE_KEY = '/__pwa_admin_users_cache__';
 const ADD_USER_CACHE_KEY = '/__pwa_add_user_cache__';
-
 const ADMIN_REPORTS_CACHE_KEY = '/__pwa_admin_reports_cache__';
-
 const RESPONSE_REPORT_CACHE_KEY = '/__pwa_response_report_cache__';
 
-// ==========================================
+// ======================================================
 // 3. DYNAMIC CACHE PREFIXES
-// ==========================================
+// ======================================================
 
 const DYNAMIC_CACHE_PREFIXES = [
     '/__pwa_p3a_edit__/',
@@ -57,9 +46,9 @@ const DYNAMIC_CACHE_PREFIXES = [
     '/__pwa_survey_detail__/'
 ];
 
-// ==========================================
-// 4. STATIC ASSET PATHS
-// ==========================================
+// ======================================================
+// 4. STATIC ASSETS
+// ======================================================
 
 const STATIC_PATHS = [
     '/build/',
@@ -70,10 +59,6 @@ const STATIC_PATHS = [
     '/favicon.ico'
 ];
 
-// ==========================================
-// 5. EXTERNAL STATIC HOSTS
-// ==========================================
-
 const EXTERNAL_STATIC_HOSTS = [
     'cdn.jsdelivr.net',
     'code.jquery.com',
@@ -83,10 +68,6 @@ const EXTERNAL_STATIC_HOSTS = [
     'fonts.gstatic.com'
 ];
 
-// ==========================================
-// 6. ASSET DESTINATIONS
-// ==========================================
-
 const STATIC_DESTINATIONS = [
     'style',
     'script',
@@ -94,45 +75,33 @@ const STATIC_DESTINATIONS = [
     'image'
 ];
 
-// ==========================================
-// 7. PRIVATE CACHE KEYS
-// ==========================================
+// ======================================================
+// 5. PRIVATE CACHE KEYS
+// ======================================================
 
 const PRIVATE_CACHE_KEYS = [
     DASHBOARD_CACHE_KEY,
-
     SURVEY_INDEX_CACHE_KEY,
     SURVEY_CREATE_CACHE_KEY,
-
     DAMAGE_REPORT_CACHE_KEY,
-
     P3A_INDEX_CACHE_KEY,
     P3A_CREATE_CACHE_KEY,
-
     ADMIN_MAPS_CACHE_KEY,
-
     SHP_CACHE_KEY,
     ADD_SHP_CACHE_KEY,
-
     ADMIN_USERS_CACHE_KEY,
     ADD_USER_CACHE_KEY,
-
     ADMIN_REPORTS_CACHE_KEY,
-
     RESPONSE_REPORT_CACHE_KEY
 ];
 
-// ==========================================
-// 8. HELPER: CACHE URL
-// ==========================================
+// ======================================================
+// 6. HELPER FUNCTIONS
+// ======================================================
 
 function getCacheURL(path) {
     return new URL(path, self.location.origin).href;
 }
-
-// ==========================================
-// 9. HELPER: NORMALIZE PATH
-// ==========================================
 
 function normalizePath(path) {
     let normalized = path.split('?')[0];
@@ -144,10 +113,6 @@ function normalizePath(path) {
     return normalized || '/';
 }
 
-// ==========================================
-// 10. HELPER: DYNAMIC CACHE KEY
-// ==========================================
-
 function createDynamicCacheKey(type, path) {
     const normalized = normalizePath(path);
 
@@ -156,186 +121,88 @@ function createDynamicCacheKey(type, path) {
     );
 }
 
-// ==========================================
-// 11. HELPER: PAGE CACHE ROUTING
-// ==========================================
+// ======================================================
+// 7. PAGE CACHE ROUTING
+// ======================================================
 
 function getPageCacheKey(path) {
     const normalized = normalizePath(path);
-
-    // ======================================
-    // HOME
-    // ======================================
 
     if (normalized === '/') {
         return getCacheURL(HOME_CACHE_KEY);
     }
 
-    // ======================================
-    // LOGIN
-    // ======================================
-
     if (normalized === '/login') {
         return getCacheURL(LOGIN_CACHE_KEY);
     }
-
-    // ======================================
-    // DASHBOARD
-    // ======================================
 
     if (normalized === '/dashboard') {
         return getCacheURL(DASHBOARD_CACHE_KEY);
     }
 
-    // ======================================
-    // SURVEY INDEX
-    // ======================================
-
     if (normalized === '/survey') {
         return getCacheURL(SURVEY_INDEX_CACHE_KEY);
     }
-
-    // ======================================
-    // SURVEY CREATE
-    // ======================================
 
     if (normalized === '/survey/create') {
         return getCacheURL(SURVEY_CREATE_CACHE_KEY);
     }
 
-    // ======================================
-    // SURVEY DETAIL
-    // URL: /survey/detail/{id}
-    // ======================================
-
     if (/^\/survey\/detail\/[^/]+$/.test(normalized)) {
-        return createDynamicCacheKey(
-            'survey_detail',
-            normalized
-        );
+        return createDynamicCacheKey('survey_detail', normalized);
     }
-
-    // ======================================
-    // DAMAGE REPORT
-    // ======================================
 
     if (normalized === '/pelaporan-kerusakan') {
         return getCacheURL(DAMAGE_REPORT_CACHE_KEY);
     }
 
-    // ======================================
-    // P3A INDEX
-    // ======================================
-
     if (normalized === '/p3a') {
         return getCacheURL(P3A_INDEX_CACHE_KEY);
     }
-
-    // ======================================
-    // P3A CREATE
-    // URL: /p3a/tambah
-    // ======================================
 
     if (normalized === '/p3a/tambah') {
         return getCacheURL(P3A_CREATE_CACHE_KEY);
     }
 
-    // ======================================
-    // P3A EDIT
-    // URL: /p3a/edit/{id}
-    // ======================================
-
     if (/^\/p3a\/edit\/[^/]+$/.test(normalized)) {
-        return createDynamicCacheKey(
-            'p3a_edit',
-            normalized
-        );
+        return createDynamicCacheKey('p3a_edit', normalized);
     }
-
-    // ======================================
-    // PETA 360
-    // ======================================
 
     if (normalized === '/admin_maps') {
         return getCacheURL(ADMIN_MAPS_CACHE_KEY);
     }
 
     if (/^\/admin_maps\/[^/]+$/.test(normalized)) {
-        return createDynamicCacheKey(
-            'peta360_detail',
-            normalized
-        );
+        return createDynamicCacheKey('peta360_detail', normalized);
     }
-
-    // ======================================
-    // SHP MANAGEMENT
-    // ======================================
 
     if (normalized === '/shp') {
         return getCacheURL(SHP_CACHE_KEY);
     }
 
-    // ======================================
-    // ADD SHP
-    // URL: /tambahshp
-    // ======================================
-
     if (normalized === '/tambahshp') {
         return getCacheURL(ADD_SHP_CACHE_KEY);
     }
-
-    // ======================================
-    // ADMIN USERS
-    // ======================================
 
     if (normalized === '/admin_users') {
         return getCacheURL(ADMIN_USERS_CACHE_KEY);
     }
 
-    // ======================================
-    // ADD USER
-    // URL: /tambah_user
-    // ======================================
-
     if (normalized === '/tambah_user') {
         return getCacheURL(ADD_USER_CACHE_KEY);
     }
 
-    // ======================================
-    // EDIT USER
-    // URL: /edit_user/{id}
-    // ======================================
-
     if (/^\/edit_user\/[^/]+$/.test(normalized)) {
-        return createDynamicCacheKey(
-            'admin_user_edit',
-            normalized
-        );
+        return createDynamicCacheKey('admin_user_edit', normalized);
     }
-
-    // ======================================
-    // ADMIN REPORTS
-    // ======================================
 
     if (normalized === '/admin_laporan') {
         return getCacheURL(ADMIN_REPORTS_CACHE_KEY);
     }
 
-    // ======================================
-    // DETAIL LAPORAN
-    // URL: /detail_laporan/{id}
-    // ======================================
-
     if (/^\/detail_laporan\/[^/]+$/.test(normalized)) {
-        return createDynamicCacheKey(
-            'report_detail',
-            normalized
-        );
+        return createDynamicCacheKey('report_detail', normalized);
     }
-
-    // ======================================
-    // RESPONSE REPORT
-    // ======================================
 
     if (normalized === '/respons-pelaporan') {
         return getCacheURL(RESPONSE_REPORT_CACHE_KEY);
@@ -344,55 +211,33 @@ function getPageCacheKey(path) {
     return null;
 }
 
-// ==========================================
-// 12. HELPER: STATIC ASSET
-// ==========================================
-
 function isStaticAsset(url) {
     return STATIC_PATHS.some(path =>
         url.pathname.startsWith(path)
     );
 }
 
-// ==========================================
-// 13. HELPER: EXTERNAL HOST
-// ==========================================
-
 function isExternalStatic(url) {
     return EXTERNAL_STATIC_HOSTS.includes(url.hostname);
 }
 
-// ==========================================
-// 14. HELPER: ASSET DETECTION
-// ==========================================
-
-function isAssetRequest(
-    request,
-    url,
-    isSameOrigin,
-    isExternal
-) {
+function isAssetRequest(request, url, isSameOrigin, isExternal) {
     const isDestinationAsset =
         STATIC_DESTINATIONS.includes(request.destination);
 
     const isLocalAsset =
         isSameOrigin &&
-        (
-            isDestinationAsset ||
-            isStaticAsset(url)
-        );
+        (isDestinationAsset || isStaticAsset(url));
 
     const isExternalAsset =
-        isExternal &&
-        isDestinationAsset;
+        isExternal && isDestinationAsset;
 
     return isLocalAsset || isExternalAsset;
 }
 
-// ==========================================
-// 15. PRECACHE VITE ASSETS
-// OTOMATIS MEMBACA MANIFEST.JSON
-// ==========================================
+// ======================================================
+// 8. PRECACHE VITE ASSETS
+// ======================================================
 
 async function precacheViteAssets(cache) {
     try {
@@ -400,9 +245,7 @@ async function precacheViteAssets(cache) {
 
         const manifestResponse = await fetch(
             VITE_MANIFEST_URL,
-            {
-                cache: 'no-store'
-            }
+            { cache: 'no-store' }
         );
 
         if (!manifestResponse.ok) {
@@ -410,60 +253,43 @@ async function precacheViteAssets(cache) {
                 '[SW] Manifest tidak ditemukan:',
                 manifestResponse.status
             );
-
             return;
         }
 
         const manifest = await manifestResponse.json();
-
         const assetFiles = new Set();
 
         Object.values(manifest).forEach(entry => {
             if (!entry) return;
 
-            // Main JS
             if (entry.file) {
                 assetFiles.add(entry.file);
             }
 
-            // CSS tambahan
             if (Array.isArray(entry.css)) {
-                entry.css.forEach(file => {
-                    assetFiles.add(file);
-                });
+                entry.css.forEach(file => assetFiles.add(file));
             }
 
-            // Font, image dan asset lainnya
             if (Array.isArray(entry.assets)) {
-                entry.assets.forEach(file => {
-                    assetFiles.add(file);
-                });
+                entry.assets.forEach(file => assetFiles.add(file));
             }
         });
 
-        console.log(
-            '[SW] Total asset Vite:',
-            assetFiles.size
-        );
+        console.log('[SW] Total asset Vite:', assetFiles.size);
 
         const results = await Promise.allSettled(
             Array.from(assetFiles).map(async file => {
-
                 const assetPath = file.startsWith('/')
                     ? file
                     : `/build/${file}`;
 
-                // Hanya cache asset dari /build/
                 if (!assetPath.startsWith('/build/')) {
                     return;
                 }
 
-                const response = await fetch(
-                    assetPath,
-                    {
-                        cache: 'reload'
-                    }
-                );
+                const response = await fetch(assetPath, {
+                    cache: 'reload'
+                });
 
                 if (!response.ok) {
                     throw new Error(
@@ -471,15 +297,9 @@ async function precacheViteAssets(cache) {
                     );
                 }
 
-                await cache.put(
-                    assetPath,
-                    response
-                );
+                await cache.put(assetPath, response);
 
-                console.log(
-                    '[SW] Vite asset cached:',
-                    assetPath
-                );
+                console.log('[SW] Vite asset cached:', assetPath);
             })
         );
 
@@ -491,10 +311,7 @@ async function precacheViteAssets(cache) {
             result => result.status === 'rejected'
         );
 
-        console.log(
-            '[SW] Vite asset berhasil:',
-            success
-        );
+        console.log('[SW] Vite asset berhasil:', success);
 
         if (failed.length > 0) {
             console.warn(
@@ -504,16 +321,13 @@ async function precacheViteAssets(cache) {
         }
 
     } catch (error) {
-        console.error(
-            '[SW] Gagal membaca Vite manifest:',
-            error
-        );
+        console.error('[SW] Gagal membaca Vite manifest:', error);
     }
 }
 
-// ==========================================
-// 16. PRECACHE STATIC FILES
-// ==========================================
+// ======================================================
+// 9. PRECACHE STATIC FILES
+// ======================================================
 
 async function precacheStaticFiles(cache) {
     const urls = [
@@ -530,9 +344,7 @@ async function precacheStaticFiles(cache) {
             });
 
             if (!response.ok) {
-                throw new Error(
-                    `HTTP ${response.status}: ${url}`
-                );
+                throw new Error(`HTTP ${response.status}: ${url}`);
             }
 
             await cache.put(url, response);
@@ -542,13 +354,12 @@ async function precacheStaticFiles(cache) {
     );
 }
 
-// ==========================================
-// 17. CLEAR PRIVATE PAGE CACHE
-// ==========================================
+// ======================================================
+// 10. CLEAR PRIVATE PAGE CACHE
+// ======================================================
 
 async function clearPrivatePageCache() {
     const cache = await caches.open(CACHE_NAME);
-
     const keys = await cache.keys();
 
     const fixedKeys = PRIVATE_CACHE_KEYS.map(getCacheURL);
@@ -578,9 +389,9 @@ async function clearPrivatePageCache() {
     );
 }
 
-// ==========================================
-// 18. INSTALL
-// ==========================================
+// ======================================================
+// 11. INSTALL
+// ======================================================
 
 self.addEventListener('install', event => {
     event.waitUntil(
@@ -589,10 +400,7 @@ self.addEventListener('install', event => {
 
             const cache = await caches.open(CACHE_NAME);
 
-            // Cache halaman offline dan icon
             await precacheStaticFiles(cache);
-
-            // Cache CSS, JS, font dan asset Vite
             await precacheViteAssets(cache);
 
             console.log('[SW] Installation completed');
@@ -602,9 +410,9 @@ self.addEventListener('install', event => {
     );
 });
 
-// ==========================================
-// 19. ACTIVATE
-// ==========================================
+// ======================================================
+// 12. ACTIVATE
+// ======================================================
 
 self.addEventListener('activate', event => {
     event.waitUntil(
@@ -613,12 +421,9 @@ self.addEventListener('activate', event => {
 
             const keys = await caches.keys();
 
-            // Hapus cache versi lama
             await Promise.all(
                 keys
-                    .filter(key =>
-                        key.startsWith(CACHE_PREFIX)
-                    )
+                    .filter(key => key.startsWith(CACHE_PREFIX))
                     .filter(key => key !== CACHE_NAME)
                     .map(key => caches.delete(key))
             );
@@ -630,9 +435,9 @@ self.addEventListener('activate', event => {
     );
 });
 
-// ==========================================
-// 20. FETCH HANDLER
-// ==========================================
+// ======================================================
+// 13. FETCH HANDLER
+// ======================================================
 
 self.addEventListener('fetch', event => {
     const request = event.request;
@@ -644,25 +449,81 @@ self.addEventListener('fetch', event => {
     const isExternal =
         isExternalStatic(url);
 
-    // Abaikan domain eksternal yang tidak didukung
+    // ==============================================
+    // VITE BUILD ASSETS - CACHE FIRST
+    // ==============================================
+
+    if (
+        request.method === 'GET' &&
+        isSameOrigin &&
+        url.pathname.startsWith('/build/')
+    ) {
+        event.respondWith(
+            (async () => {
+                const cache = await caches.open(CACHE_NAME);
+
+                const cachedResponse = await cache.match(
+                    request,
+                    { ignoreSearch: true }
+                );
+
+                if (cachedResponse) {
+                    return cachedResponse;
+                }
+
+                try {
+                    const response = await fetch(request);
+
+                    if (response.ok) {
+                        await cache.put(
+                            request,
+                            response.clone()
+                        );
+                    }
+
+                    return response;
+
+                } catch (error) {
+                    console.error(
+                        '[SW] Vite asset tidak tersedia:',
+                        request.url,
+                        error
+                    );
+
+                    return new Response(
+                        'Asset tidak tersedia secara offline.',
+                        {
+                            status: 503,
+                            headers: {
+                                'Content-Type': 'text/plain; charset=utf-8'
+                            }
+                        }
+                    );
+                }
+            })()
+        );
+
+        return;
+    }
+
+    // ==============================================
+    // IGNORE UNSUPPORTED EXTERNAL HOSTS
+    // ==============================================
+
     if (!isSameOrigin && !isExternal) {
         return;
     }
 
-    // ======================================
+    // ==============================================
     // NON-GET REQUEST
-    // ======================================
+    // ==============================================
 
     if (request.method !== 'GET') {
-
         if (!isSameOrigin) {
             return;
         }
 
-        // ==================================
         // LOGIN
-        // ==================================
-
         if (
             request.method === 'POST' &&
             url.pathname === '/login'
@@ -697,10 +558,7 @@ self.addEventListener('fetch', event => {
             return;
         }
 
-        // ==================================
         // LOGOUT
-        // ==================================
-
         if (
             request.method === 'POST' &&
             url.pathname.endsWith('/logout')
@@ -724,14 +582,13 @@ self.addEventListener('fetch', event => {
             );
         }
 
-        // POST, PUT, PATCH, DELETE lainnya
-        // tetap diteruskan ke jaringan.
+        // POST, PUT, PATCH, DELETE lainnya diteruskan ke jaringan.
         return;
     }
 
-    // ======================================
+    // ==============================================
     // NAVIGATION REQUEST
-    // ======================================
+    // ==============================================
 
     if (
         request.mode === 'navigate' &&
@@ -743,7 +600,6 @@ self.addEventListener('fetch', event => {
                     getPageCacheKey(url.pathname);
 
                 try {
-                    // NETWORK FIRST
                     const response = await fetch(request);
 
                     const contentType =
@@ -776,7 +632,6 @@ self.addEventListener('fetch', event => {
                         url.pathname
                     );
 
-                    // Ambil halaman terakhir dari cache
                     if (pageCacheKey) {
                         const cache = await caches.open(CACHE_NAME);
 
@@ -794,7 +649,6 @@ self.addEventListener('fetch', event => {
                         }
                     }
 
-                    // Offline fallback
                     const cache = await caches.open(CACHE_NAME);
 
                     const offlinePage = await cache.match(
@@ -817,9 +671,9 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // ======================================
+    // ==============================================
     // STATIC ASSET DETECTION
-    // ======================================
+    // ==============================================
 
     const isAsset = isAssetRequest(
         request,
@@ -832,19 +686,18 @@ self.addEventListener('fetch', event => {
         return;
     }
 
-    // ======================================
+    // ==============================================
     // NETWORK FIRST + CACHE FALLBACK
-    // ======================================
+    // UNTUK ASSET NON-VITE / EKSTERNAL
+    // ==============================================
 
     event.respondWith(
         (async () => {
             const cache = await caches.open(CACHE_NAME);
 
             try {
-                // Ambil asset terbaru dari server
                 const response = await fetch(request);
 
-                // Simpan respons yang valid
                 if (
                     response.ok ||
                     response.type === 'opaque'
@@ -872,8 +725,6 @@ self.addEventListener('fetch', event => {
                     return response;
                 }
 
-                // Jika server mengembalikan error,
-                // gunakan cache lama jika tersedia.
                 const cachedResponse = await cache.match(request);
 
                 if (cachedResponse) {
@@ -894,8 +745,6 @@ self.addEventListener('fetch', event => {
                 return response;
 
             } catch (error) {
-
-                // OFFLINE FALLBACK
                 const cachedResponse = await cache.match(request);
 
                 if (cachedResponse) {
@@ -927,6 +776,6 @@ self.addEventListener('fetch', event => {
     );
 });
 
-// ==========================================
-// 21. END SERVICE WORKER
-// ==========================================
+// ======================================================
+// 14. END SERVICE WORKER
+// ======================================================

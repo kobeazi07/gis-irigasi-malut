@@ -15,12 +15,15 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="WebGIS Irigasi">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
-
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="survey-store-url" content="{{ route('survey.store') }}">
+    <meta name="survey-user-id" content="{{ auth()->id() }}">
     <link rel="icon" href="{{ asset('assets/landing/logo-malut.webp') }}" type="image/webp">
 
     <x-dasher.theme-bootstrap />
 
     @vite(['resources/css/dasher.css', 'resources/css/dashboard-static.css', 'resources/js/dasher.js', 'resources/js/dashboard-static.js'])
+
 
     @stack('page-assets')
 </head>

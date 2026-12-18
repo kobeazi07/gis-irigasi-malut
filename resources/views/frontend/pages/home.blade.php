@@ -207,10 +207,7 @@
         </script>
     </section>
 
-
-
     {{-- section perhitungan --}}
-
 
     @php
         $metrics = [

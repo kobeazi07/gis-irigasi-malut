@@ -20,7 +20,7 @@ class HomeController extends Controller
         // 1. DASHBOARD GIS: KHUSUS DATA BARU
         // ==========================================
 
-        $dashboard = $irrigationDashboard->getDashboardData('Baru');
+        $dashboard = $irrigationDashboard->getDashboardData('Awal');
 
         // ==========================================
         // 2. DEFINISI KONDISI BANGUNAN
